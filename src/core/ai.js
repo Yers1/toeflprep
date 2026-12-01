@@ -3,7 +3,7 @@
 //   2. the learner's own API key (sessionStorage by default)
 // The prompt builder is shared with the server function.
 
-import { settings, getApiKey, aiQuota, useAiCheck, setPro, FREE_AI_PER_DAY } from './store.js';
+import { settings, getApiKey, aiQuota, useAiCheck, setPro, FREE_AI_PER_WEEK } from './store.js';
 import { track } from './track.js';
 import { buildPrompt, normalizeResult } from '../shared/prompt.js';
 
@@ -132,7 +132,7 @@ export async function evaluate(payload) {
   if (mode.mode === 'server') {
     const q = aiQuota();
     if (!q.left) {
-      const e = new Error(`You have used today's ${FREE_AI_PER_DAY} free AI checks. Pro removes the limit.`);
+      const e = new Error(`You have used this week's ${FREE_AI_PER_WEEK} free AI checks. Pro removes the limit.`);
       e.quota = true;
       throw e;
     }

@@ -1,5 +1,5 @@
 import { html, mount, $, toast, confirmDialog } from '../core/ui.js';
-import { settings, updateSettings, getApiKey, setApiKey, resetAll, aiQuota, FREE_AI_PER_DAY } from '../core/store.js';
+import { settings, updateSettings, getApiKey, setApiKey, resetAll, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { PROVIDERS, serverAvailable, aiMode, evaluate, explainLang, redeemPro, PRO_OFFER } from '../core/ai.js';
 import { loadVoices, speak, support, hasNaturalVoice } from '../core/audio.js';
 
@@ -40,7 +40,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
         ${proNote || ''}
         <p class="notice ${q.pro ? 'good' : ''}">${q.pro
           ? `Pro active until ${new Date(q.proUntil).toLocaleDateString()}: unlimited AI checks.`
-          : `Free: ${q.left} of ${FREE_AI_PER_DAY} AI checks left today. Pro — unlimited checks, ${PRO_OFFER.price}.`}</p>
+          : `Free: ${q.left} of ${FREE_AI_PER_WEEK} AI checks left this week. Pro — unlimited checks, ${PRO_OFFER.price}.`}</p>
         ${!q.pro ? html`<p><a class="btn btn-primary" href="/api/pro?buy=1">Get Pro — ${PRO_OFFER.price}</a></p>` : ''}
         <label class="field"><span>Pro code</span>
           <input name="code" type="text" placeholder="TP-…" spellcheck="false" autocomplete="off"></label>

@@ -1,5 +1,5 @@
 // Pro purchase through Dodo Payments (merchant of record), no database.
-// GET /api/pro?buy=1          -> 303 to a Dodo hosted checkout
+// GET /api/pro?buy=1[&code=X] -> 303 to a Dodo hosted checkout (X = discount code)
 // GET /api/pro?payment_id=…   -> Dodo's return URL: verifies the payment with
 //                                Dodo, then 303 to Settings with the Pro code.
 // Env: DODO_API_KEY, DODO_PRODUCT_ID (copy from the Dodo dashboard),
@@ -21,7 +21,12 @@ export default async function handler(req, res) {
       const r = await fetch(`${BASE}/checkouts`, {
         method: 'POST',
         headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ product_cart: [{ product_id: PRODUCT, quantity: 1 }], return_url: `${origin}/api/pro` }),
+        // ?code=CLIMB35 pre-applies a Dodo discount code; the field stays editable.
+        body: JSON.stringify({
+          product_cart: [{ product_id: PRODUCT, quantity: 1 }],
+          return_url: `${origin}/api/pro`,
+          ...(/^[A-Z0-9]{3,20}$/.test(String(req.query.code || '')) ? { discount_codes: [String(req.query.code)] } : {}),
+        }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.checkout_url) return res.status(502).send('Could not open the checkout. Please try again.');

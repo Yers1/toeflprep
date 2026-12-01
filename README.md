@@ -101,7 +101,7 @@ Writing and Speaking can be scored by an AI rater in two ways:
 
 1. **Server** — set `DEEPSEEK_API_KEY` (or `ANTHROPIC_API_KEY`; optionally `TOEFL_AI_MODEL`) on the
    deployment; `api/evaluate.js` then scores requests for every visitor. Keep the DeepSeek account
-   prepaid: its balance is the spending cap. Visitors get 3 free AI checks a day (counted in the
+   prepaid: its balance is the spending cap. Visitors get 3 free AI checks a week (counted in the
    browser); a Pro code removes the limit. Set `PRO_SECRET` and make codes with
    `PRO_SECRET=… node tools/make-pro-code.mjs <days> <id>`. Pro is sold through Dodo Payments: set
    `DODO_API_KEY` and `DODO_PRODUCT_ID` (copied from the Dodo dashboard; `DODO_MODE=test` for test

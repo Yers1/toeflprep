@@ -3,8 +3,8 @@
 // ponytail: raw capture endpoint instead of posthog-js; switch to the SDK if
 // we ever need session replay or feature flags.
 
-const KEY = ''; // PostHog project API key (public, phc_…). Empty = tracking off.
-const HOST = 'https://us.i.posthog.com';
+const KEY = 'phc_BgMB7U5L32zKf3YH45yFFmuUujTgzajS9TYn7vXAoqQR'; // PostHog project 6climb (public key)
+const HOST = 'https://eu.i.posthog.com';
 
 function uid() {
   try {

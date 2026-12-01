@@ -162,7 +162,7 @@ export default function practiceTask(outlet, { task }, query) {
           track('paywall_shown', { task });
           mount(btn.parentElement, html`<div class="card">
             <p><strong>${err.message}</strong></p>
-            <p>Pro: unlimited AI checks, ${PRO_OFFER.price}, one payment. Your free checks come back tomorrow.</p>
+            <p>Pro: unlimited AI checks, ${PRO_OFFER.price}, one payment. Your free checks come back on Monday.</p>
             <p class="row gap-s"><a class="btn btn-primary" href="/api/pro?buy=1">Get Pro</a><a class="btn btn-ghost" href="#/settings">I have a code</a></p>
           </div>`);
           return;
