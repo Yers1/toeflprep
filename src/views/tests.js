@@ -2,6 +2,7 @@ import { html, mount, $, on, fmtDate, toast } from '../core/ui.js';
 import { attempts, externalTests, addExternalTest, deleteExternalTest } from '../core/store.js';
 import { SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
+import { testLocked } from '../core/access.js';
 import { fmtBand, CEFR, roundHalf, BANDS } from '../core/scoring.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
@@ -27,7 +28,7 @@ export default function tests(outlet) {
                 <p class="muted small">${SECTIONS[s].minutes} min · ${SECTIONS[s].blurb}</p>
                 <ul class="sec-tests">${TESTS.map((t, k) => {
                   const best = done.filter((a) => a.setId === t.id && a.section === s).map((a) => a.score?.band).filter((b) => b != null);
-                  return html`<li><a href="#/test/${t.id}?section=${s}">${SECTIONS[s].name} Test ${k + 1}</a>${best.length ? html`<span class="chip chip-good">${fmtBand(Math.max(...best))}</span>` : html`<span class="muted small">new</span>`}</li>`;
+                  return html`<li><a href="#/test/${t.id}?section=${s}">${SECTIONS[s].name} Test ${k + 1}${testLocked(k) ? ' · Pro' : ''}</a>${best.length ? html`<span class="chip chip-good">${fmtBand(Math.max(...best))}</span>` : html`<span class="muted small">new</span>`}</li>`;
                 })}</ul>
                 ${s === 'reading' || s === 'listening' ? html`<a class="small" href="#/official">+ 7 official ETS tests →</a>` : ''}
               </article>`)}
@@ -36,14 +37,14 @@ export default function tests(outlet) {
 
         <h2>Full tests</h2>
         <div class="test-grid">
-          ${TESTS.map((t) => {
+          ${TESTS.map((t, k) => {
             const mine = done.filter((a) => a.setId === t.id);
             const best = mine.filter((a) => a.section === 'all').map((a) => a.score?.band).filter((b) => b != null);
             return html`
               <article class="test-card">
                 <div class="test-card-head">
                   <h2>${t.title}</h2>
-                  ${best.length ? html`<span class="chip chip-good">Best ${fmtBand(Math.max(...best))}</span>` : html`<span class="chip">New</span>`}
+                  ${testLocked(k) ? html`<span class="chip">Pro</span>` : best.length ? html`<span class="chip chip-good">Best ${fmtBand(Math.max(...best))}</span>` : html`<span class="chip">New</span>`}
                 </div>
                 <p class="muted">${t.description}</p>
                 <ul class="test-sections">${SECS.map((s) => html`<li><span class="sec-dot sec-${s}"></span>${SECTIONS[s].name} <span class="muted small">${SECTIONS[s].minutes} min</span></li>`)}</ul>

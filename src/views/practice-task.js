@@ -4,6 +4,7 @@ import { html, mount, $, uid, toast, wordCount } from '../core/ui.js';
 import { addAttempt, updateAttempt, seenCount } from '../core/store.js';
 import { aiMode, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
+import { setLocked, lockScreen } from '../core/access.js';
 import { TASKS } from '../tasks/index.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
@@ -41,7 +42,14 @@ export default function practiceTask(outlet, { task }, query) {
   }
   const focus = task === 'reading_academic' && query.focus === 'inference';
   const sets = focus ? focusSets() : BANK[task] || [];
-  const item = pickSet(task, query.set, sets);
+  // Free plan: the first sets of each task type; the rest open with Pro.
+  const open = sets.filter((_, i) => !setLocked(i));
+  const wanted = query.set ? sets.findIndex((s) => s.id === query.set) : -1;
+  if (wanted >= 0 && setLocked(wanted)) {
+    mount(outlet, lockScreen(`${meta.name}, set ${wanted + 1}`, `#/practice/${task}`));
+    return;
+  }
+  const item = pickSet(task, query.set, open);
   const base = `#/practice/${task}?${focus ? 'focus=inference&' : ''}set=`;
   let controller = null;
 
@@ -59,7 +67,7 @@ export default function practiceTask(outlet, { task }, query) {
         <div class="task-head-tools">
           <label class="select-wrap"><span class="sr-only">Choose a set</span>
             <select class="js-set">
-              ${sets.map((s, i) => html`<option value="${s.id}" ${s.id === item?.id ? 'selected' : ''}>${i + 1}. ${setTitle(task, s)}${seenCount(task, s.id) ? ' ✓' : ''}</option>`)}
+              ${sets.map((s, i) => html`<option value="${s.id}" ${s.id === item?.id ? 'selected' : ''}>${i + 1}. ${setTitle(task, s)}${setLocked(i) ? ' · Pro' : ''}${seenCount(task, s.id) ? ' ✓' : ''}</option>`)}
             </select>
           </label>
           ${RUBRICS[task] ? html`<a class="btn btn-ghost" href="#/criteria?task=${task}">Criteria</a>` : ''}
@@ -93,7 +101,7 @@ export default function practiceTask(outlet, { task }, query) {
   };
 
   function nextSetLink() {
-    const next = sets.length > 1 ? pickSet(task, null, sets.filter((s) => s.id !== item.id)) : item;
+    const next = open.length > 1 ? pickSet(task, null, open.filter((s) => s.id !== item.id)) : item;
     return html`<div class="row gap-s wrap">
       <a class="btn btn-primary" href="${base}${encodeURIComponent(next.id)}">Next set</a>
       <a class="btn btn-ghost" href="${base}${encodeURIComponent(item.id)}&r=${Date.now()}">Try this set again</a>

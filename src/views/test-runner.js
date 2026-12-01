@@ -7,6 +7,7 @@ import { getMic, micErrorMessage, support, stopSpeaking } from '../core/audio.js
 import { Countdown, timerPill } from '../core/timer.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
+import { testLocked, lockScreen } from '../core/access.js';
 import {
   SECTION_ORDER, moduleTime, readingBlockTime, ROUTE_THRESHOLD, moduleBlocks, productiveBlocks,
   questionCount, gradeObjective, scoreTest,
@@ -29,6 +30,10 @@ export default function testRunner(outlet, { id }, query) {
   const test = TESTS.find((t) => t.id === id);
   if (!test) {
     mount(outlet, html`<section class="page"><h1>Test not found</h1><p><a href="#/tests">All tests</a></p></section>`);
+    return;
+  }
+  if (testLocked(TESTS.indexOf(test))) {
+    mount(outlet, lockScreen(test.title, '#/tests'));
     return;
   }
   const sections = query.section && SECTION_ORDER.includes(query.section) ? [query.section] : SECTION_ORDER;

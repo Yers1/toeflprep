@@ -816,3 +816,10 @@ details.card[open] > summary { margin-bottom: 1rem; }
 /* insert-sentence questions (ETS 2026: four locations [A]–[D] in the passage) */
 .ins-mark { display: inline-block; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 .3em; margin: 0 .15em; font-size: .85em; }
 .insert-sentence { margin: .4rem 0 .7rem; padding: .6rem .9rem; border-radius: 8px; background: var(--surface-2); color: var(--ink); font-style: italic; }
+
+/* Pro lock screen */
+.lock-card { text-align: center; padding: 2.5rem 1.5rem; }
+.lock-card svg { color: var(--accent); }
+.lock-card h1 { margin: .8rem 0 .6rem; font-size: 1.6rem; }
+.lock-card p { max-width: 52ch; margin-inline: auto; }
+.lock-card .row { justify-content: center; margin-top: 1.2rem; }

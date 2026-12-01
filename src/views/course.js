@@ -7,6 +7,7 @@ import { speak, support } from '../core/audio.js';
 import { todayIso } from '../core/planner.js';
 import { isCorrect, sentenceText } from '../tasks/writing.js';
 import { COURSE, PASS, LESSONS, lessonById, exercises, ALL_EXERCISES } from '../../content/course/index.js';
+import { moduleLocked, lockScreen } from '../core/access.js';
 
 const EXAM_SIZE = 20;
 const ZERO = new Set(['', '-', '—', '–', '0', 'x', 'nothing', 'no article', 'ничего']);
@@ -62,10 +63,12 @@ export default function course(outlet, params) {
   if (id.startsWith('exam-')) {
     const m = moduleOf(id.slice(5));
     if (!m) return showMap(outlet);
+    if (moduleLocked(COURSE.indexOf(m))) return mount(outlet, lockScreen(`Модуль «${m.title}»`, '#/course'));
     const pool = m.lessons.flatMap(exercises);
     return showRun(outlet, { title: `Контрольная: ${m.title}`, module: m, saveAs: id, list: shuffle(pool).slice(0, EXAM_SIZE) });
   }
   const lesson = lessonById(id);
+  if (lesson && moduleLocked(COURSE.indexOf(moduleOf(lesson.module)))) return mount(outlet, lockScreen(`Модуль «${moduleOf(lesson.module).title}»`, '#/course'));
   return lesson ? showLesson(outlet, lesson) : showMap(outlet);
 }
 
@@ -95,7 +98,7 @@ function showMap(outlet) {
       </div>
       ${COURSE.map((m, n) => html`
         <section class="section-block">
-          <div class="section-title"><h2>${n}. ${m.title}</h2></div>
+          <div class="section-title"><h2>${n}. ${m.title}${moduleLocked(n) ? ' · Pro' : ''}</h2></div>
           ${m.blurb ? html`<p class="muted">${m.blurb}</p>` : ''}
           ${m.lessons.length ? html`<ol class="lesson-list">${m.lessons.map((l) => html`
             <li><a href="#/course/${l.id}">${l.title}</a>${chip(l.id)}</li>`)}

@@ -5,6 +5,7 @@ import { html, mount, $, $$, on, pct, toast } from '../core/ui.js';
 import { Countdown, timerPill } from '../core/timer.js';
 import { officialState, officialSave } from '../core/store.js';
 import { OFFICIAL_TESTS, OFFICIAL_MODULES } from '../data/official.js';
+import { officialLocked, lockScreen } from '../core/access.js';
 import { objectiveSectionBand, fmtBand, CEFR } from '../core/scoring.js';
 
 // Reading: each ETS practice module is 10 + 2 + 3 + 5 items, 11:30 at exam
@@ -18,6 +19,10 @@ export default function official(outlet, { id }) {
   const test = OFFICIAL_TESTS.find((t) => t.id === id);
   if (!test) {
     mount(outlet, html`<section class="page"><h1>Test not found</h1><p><a href="#/official">All ETS tests</a></p></section>`);
+    return;
+  }
+  if (officialLocked(OFFICIAL_TESTS.indexOf(test))) {
+    mount(outlet, lockScreen(test.name, '#/official'));
     return;
   }
   return sheet(outlet, test);
@@ -74,10 +79,10 @@ function list(outlet) {
         <p class="lead">Семь официальных тестов ETS в формате 21 января 2026 года: PDF с заданиями, аудио и ключи к Reading, Listening и Build a Sentence. Отвечаешь здесь, в бланке, потом вставляешь ключ из PDF, и сайт показывает ошибки.</p>
       </header>
       <div class="off-list">
-        ${OFFICIAL_TESTS.map((t) => html`
+        ${OFFICIAL_TESTS.map((t, k) => html`
           <a class="card off-card" href="#/official/${t.id}">
             <h3>${t.name}</h3>
-            <p class="small muted">${summary(t.id)}</p>
+            <p class="small muted">${officialLocked(k) ? 'Pro' : summary(t.id)}</p>
           </a>`)}
       </div>
       <p class="small muted">Тесты и ключи принадлежат ETS, поэтому здесь только ссылки на ets.org. Твои ответы и вставленные ключи хранятся только в этом браузере.</p>
