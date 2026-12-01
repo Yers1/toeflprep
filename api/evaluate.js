@@ -57,10 +57,12 @@ async function deepseek(model, prompt) {
     }),
   });
   if (!r.ok) return null;
-  const msg = (await r.json()).choices?.[0]?.message || {};
-  const m = String(msg.content || '').match(/\{[\s\S]*\}/);
+  const j = await r.json();
+  usage = j.usage || usage;
+  const m = String(j.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/);
   try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
 }
+let usage = null; // last DeepSeek token usage, sent back in a header for cost checks
 
 async function ask(prompt) {
   if (DEEPSEEK) {
@@ -109,6 +111,7 @@ export default async function handler(req, res) {
   try {
     const { json, model } = await ask(buildPrompt({ task, item, response, metrics, lang }));
     res.setHeader('x-ai-model', model);
+    if (usage) res.setHeader('x-ai-tokens', `${usage.prompt_tokens || 0} in / ${usage.completion_tokens || 0} out`);
     // Raw rubric JSON; the client normalizes it with normalizeResult().
     return res.status(200).json(json);
   } catch (err) {
