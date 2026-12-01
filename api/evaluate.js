@@ -51,7 +51,10 @@ async function deepseek(model, prompt) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${DEEPSEEK}` },
     body: JSON.stringify({
       model,
-      max_tokens: model.includes('pro') ? 8000 : 2500,
+      // Thinking off: the rubric JSON needs no long reasoning, and it would
+      // cost ~12 ₸ and ~50 s per check on v4-pro (measured 1 Dec 2026).
+      reasoning_effort: 'none',
+      max_tokens: 3000,
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
     }),
