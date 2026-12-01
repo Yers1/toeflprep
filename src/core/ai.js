@@ -112,7 +112,7 @@ export function explainLang() {
 }
 
 // Pro offer shown when the free checks run out; checkout is /api/pro?buy=1.
-export const PRO_OFFER = { price: '$4.99 for 30 days' };
+export const PRO_OFFER = { price: '$2.99 for 30 days' };
 
 // Checks a Pro code on the server and saves it in this browser.
 export async function redeemPro(code) {
