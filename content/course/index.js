@@ -13,8 +13,9 @@ import bas from './m6-build-sentence.js';
 import linking from './m7-linking.js';
 import style from './m8-style.js';
 import assembly from './m9-assembly.js';
+import complex from './m10-complex.js';
 
-export const COURSE = [diagnostic, sentence, articles, prepositions, punctuation, verbs, bas, linking, style, assembly];
+export const COURSE = [diagnostic, sentence, articles, prepositions, punctuation, verbs, bas, linking, style, assembly, complex];
 export const PASS = 85;
 
 export const LESSONS = COURSE.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.id })));

@@ -70,6 +70,8 @@ ${isSpeaking ? 'You receive an automatic transcript, not audio. Recognition erro
 Write feedback for the learner in clear, simple English. Be specific: quote their words.${lang === 'ru' ? '\nThe learner is a Russian/Kazakh speaker: write every corrections[].why and fixes[].how in simple Russian (the rule and why it matters); keep everything else in English.' : ''}
 Reply with one JSON object only, no markdown.`;
 
+  // The schema line is what the model follows most closely, so the language goes there too.
+  const ru = lang === 'ru' ? ', written in simple Russian' : '';
   const user = `${rubricText(task)}
 
 --- PROMPT SHOWN TO THE TEST TAKER ---
@@ -86,8 +88,8 @@ Return JSON with exactly these keys:
   "level_summary": "one sentence: why this level and not the next one up",
   "criteria": [${criteriaIds.map((id) => `{"id":"${id}","score":0-5 (halves allowed),"comment":"1-2 sentences with evidence"}`).join(',')}],
   "strengths": ["up to 3 short items"],
-  "fixes": [{"issue":"what limits the score","how":"concrete instruction or example sentence"}] (top 3, most score-relevant first),
-  "corrections": [{"original":"exact words from the response","corrected":"fixed version","type":"one of: ${ERROR_TYPES.join(', ')}","why":"short rule"}] (up to 8 real errors; empty if none; missing_be = a missing form of "to be", word_choice includes calques),
+  "fixes": [{"issue":"what limits the score","how":"concrete instruction or example sentence${ru}"}] (top 3, most score-relevant first),
+  "corrections": [{"original":"exact words from the response","corrected":"fixed version","type":"one of: ${ERROR_TYPES.join(', ')}","why":"short rule${ru}"}] (up to 8 real errors; empty if none; missing_be = a missing form of "to be", word_choice includes calques),
   "improved": "${isSpeaking ? 'a model spoken answer (about 100 words) that keeps the learner\'s ideas' : 'a rewrite at level 5 that keeps the learner\'s ideas and length range'}",
   "next_level": "the single most important change to reach the next score"
 }`;
