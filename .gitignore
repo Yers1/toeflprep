@@ -13,3 +13,4 @@ tools/tts-tests.json
 .impeccable/questions/
 .impeccable/hook.cache.json
 docs/memos/
+.playwright-mcp/

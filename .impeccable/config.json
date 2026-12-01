@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-01T16:41:11.167Z",
         "reason": "agent, reviewed 2026-12-01 on the redesign: full-bleed marquee band must run past the edges; rubric meter fills its track; full-bleed pricing band insets via .wrap"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "assets/social/tiktok-1/slides.html"
+        ],
+        "createdAt": "2026-12-01T18:44:53.415Z",
+        "reason": "agent: flagged lines are full-bleed 1080x1920 slide sections whose blurred background layer is meant to touch the edges; text sits in .wrap with 70px inset and white notes with 40px padding"
       }
     ]
   }
