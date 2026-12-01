@@ -4,24 +4,6 @@
     "ignoreFiles": [],
     "ignoreValues": [
       {
-        "rule": "cramped-padding",
-        "value": "*",
-        "files": [
-          "index.html"
-        ],
-        "createdAt": "2026-12-01T16:00:24.659Z",
-        "reason": "agent: hairline-ruled lists (steps, pricing rows) are flush by design; full-bleed pricing section insets via .wrap"
-      },
-      {
-        "rule": "overused-font",
-        "value": "*",
-        "files": [
-          "index.html"
-        ],
-        "createdAt": "2026-12-01T16:00:25.000Z",
-        "reason": "agent: DESIGN.md sets Geist Mono for every compared number (scores, rates)"
-      },
-      {
         "rule": "pulsing-dot",
         "value": "*",
         "files": [
@@ -65,6 +47,15 @@
         ],
         "createdAt": "2026-12-01T16:26:36.110Z",
         "reason": "user asked for 21st.dev animations; Sliding Number spring overshoot, disabled under reduced motion"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T16:41:11.167Z",
+        "reason": "agent, reviewed 2026-12-01 on the redesign: full-bleed marquee band must run past the edges; rubric meter fills its track; full-bleed pricing band insets via .wrap"
       }
     ]
   }
