@@ -43,20 +43,33 @@ export function checkProCode(code, secret, now = new Date()) {
   return until > now.getTime() ? until : null;
 }
 
+// One DeepSeek call; returns the parsed rubric JSON or null when the answer
+// has no JSON (a reasoning model can spend its budget thinking).
+async function deepseek(model, prompt) {
+  const r = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${DEEPSEEK}` },
+    body: JSON.stringify({
+      model,
+      max_tokens: model.includes('pro') ? 8000 : 2500,
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
+    }),
+  });
+  if (!r.ok) return null;
+  const msg = (await r.json()).choices?.[0]?.message || {};
+  const m = String(msg.content || '').match(/\{[\s\S]*\}/);
+  try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
+}
+
 async function ask(prompt) {
   if (DEEPSEEK) {
-    const r = await fetch('https://api.deepseek.com/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${DEEPSEEK}` },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 2000,
-        response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
-      }),
-    });
-    if (!r.ok) throw new Error(`AI provider error ${r.status}`);
-    return (await r.json()).choices?.[0]?.message?.content || '';
+    // Strong model first; the fast one answers if it fails, so a check never dies.
+    const main = await deepseek(MODEL, prompt);
+    if (main) return { json: main, model: MODEL };
+    const fallback = await deepseek('deepseek-flash', prompt);
+    if (fallback) return { json: fallback, model: 'deepseek-flash' };
+    throw new Error('AI provider error');
   }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -64,7 +77,9 @@ async function ask(prompt) {
     body: JSON.stringify({ model: MODEL, max_tokens: 2000, system: prompt.system, messages: [{ role: 'user', content: prompt.user }] }),
   });
   if (!r.ok) throw new Error(`AI provider error ${r.status}`);
-  return (await r.json()).content.map((b) => b.text || '').join('');
+  const m = (await r.json()).content.map((b) => b.text || '').join('').match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('AI provider error: unreadable answer');
+  return { json: JSON.parse(m[0]), model: MODEL };
 }
 
 export default async function handler(req, res) {
@@ -92,11 +107,10 @@ export default async function handler(req, res) {
   if (response.length > 8000) return res.status(413).json({ error: 'Response is too long.' });
 
   try {
-    const text = await ask(buildPrompt({ task, item, response, metrics, lang }));
-    const match = text.match(/\{[\s\S]*\}/);
-    if (!match) return res.status(502).json({ error: 'Unreadable AI answer.' });
+    const { json, model } = await ask(buildPrompt({ task, item, response, metrics, lang }));
+    res.setHeader('x-ai-model', model);
     // Raw rubric JSON; the client normalizes it with normalizeResult().
-    return res.status(200).json(JSON.parse(match[0]));
+    return res.status(200).json(json);
   } catch (err) {
     return res.status(502).json({ error: err.message?.startsWith('AI provider') ? err.message : 'AI feedback failed.' });
   }
