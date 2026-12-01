@@ -29,6 +29,42 @@
         ],
         "createdAt": "2026-12-01T16:01:48.616Z",
         "reason": "agent: the pulse is the live mic-recording indicator (.stage-card.is-recording), tied to real recording state"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T16:25:51.061Z",
+        "reason": "user asked for GoPrep-style animations with 21st.dev marquee; pauses on hover, off under reduced motion"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T16:25:51.408Z",
+        "reason": "user asked for 21st.dev animations; Sliding Number spring overshoot, disabled under reduced motion"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T16:25:51.779Z",
+        "reason": "agent: inactive tab panels of the platform preview crossfade; the active one is visible"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "*",
+        "files": [
+          "styles/landing.css"
+        ],
+        "createdAt": "2026-12-01T16:26:36.110Z",
+        "reason": "user asked for 21st.dev animations; Sliding Number spring overshoot, disabled under reduced motion"
       }
     ]
   }

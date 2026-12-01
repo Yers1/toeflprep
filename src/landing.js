@@ -1,20 +1,66 @@
-// Landing: RU/EN switch and the report's week switch (bars settle from
-// week 1 to week 4 once on load; the switch replays it).
+// Landing interactions. Vanilla ports of 21st.dev patterns: Sliding Number
+// (Motion Primitives, MIT) for the hero score, Text Rotate for the section
+// word, Marquee and Container Scroll (CSS only, see landing.css).
 import { track } from './core/track.js';
 
 const root = document.documentElement;
-const MAX = 6; // errors per 100 words at a full bar
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+// ---- language -------------------------------------------------------------
 function setLang(l) {
   root.dataset.lang = l;
   root.lang = l;
   try { localStorage.setItem('6c:lang', l); } catch { /* private mode */ }
-  document.querySelectorAll('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
+  $$('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
+}
+setLang(root.dataset.lang || 'ru');
+
+// ---- sliding number: the hero band climbs 3.5 -> 6.0 ----------------------
+const digits = $$('.score .digit');
+digits.forEach((d) => {
+  d.innerHTML = `<span>${[...'0123456789'].map((n) => `<span>${n}</span>`).join('')}</span>`;
+});
+function showScore(v) {
+  const [a, b] = v.toFixed(1).split('.');
+  [a, b].forEach((n, i) => { digits[i].firstChild.style.transform = `translateY(-${Number(n) * 10}%)`; });
+}
+const steps = [3.5, 4, 4.5, 5, 5.5, 6];
+if (calm) showScore(6);
+else {
+  showScore(steps[0]);
+  steps.slice(1).forEach((v, i) => setTimeout(() => showScore(v), 600 + i * 420));
 }
 
+// ---- rotating section word -----------------------------------------------
+const WORDS = [['Writing', 'writing'], ['Speaking', 'speaking'], ['Reading', 'reading'], ['Listening', 'listening']];
+$$('.rotate').forEach((box) => {
+  box.innerHTML = WORDS.map(([w, c], i) => `<span class="w-${c}${i ? ' in' : ''}">${w}</span>`).join('');
+  if (calm) return;
+  let i = 0;
+  setInterval(() => {
+    const items = box.children;
+    items[i].classList.add('out');
+    const next = (i + 1) % items.length;
+    items[next].classList.remove('out', 'in');
+    const prev = i;
+    setTimeout(() => { items[prev].classList.remove('out'); items[prev].classList.add('in'); }, 650);
+    i = next;
+  }, 2200);
+});
+
+// ---- platform tabs --------------------------------------------------------
+$$('.tabs [data-shot]').forEach((tab) => tab.addEventListener('click', () => {
+  $$('.tabs [data-shot]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+  $$('.device-screen img').forEach((img) => img.classList.toggle('is-on', img.dataset.name === tab.dataset.shot));
+  track('landing_tab', { tab: tab.dataset.shot });
+}));
+
+// ---- error report: bars settle from week 1 to the latest week --------------
+const MAX = 6;
 function showWeek(w) {
-  document.querySelectorAll('[data-week]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.week === String(w))));
-  document.querySelectorAll('.report-table tr[data-w1]').forEach((row) => {
+  $$('[data-week]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.week === String(w))));
+  $$('.rows li[data-w1]').forEach((row) => {
     const w1 = Number(row.dataset.w1);
     const v = Number(w === 1 ? w1 : row.dataset.w4);
     row.querySelector('.bar-ghost').style.width = `${(w1 / MAX) * 100}%`;
@@ -23,9 +69,8 @@ function showWeek(w) {
     now.textContent = v.toFixed(1);
     now.classList.toggle('down', v < w1);
   });
-  document.querySelector('.report').classList.toggle('is-week1', w === 1);
 }
-
+showWeek(4); // final numbers are right even if nothing animates
 document.addEventListener('click', (e) => {
   const lang = e.target.closest('[data-set-lang]');
   if (lang) setLang(lang.dataset.setLang);
@@ -33,13 +78,22 @@ document.addEventListener('click', (e) => {
   if (week) showWeek(Number(week.dataset.week));
 });
 
-setLang(root.dataset.lang || 'ru');
-// The final state is set first, so the numbers are right even if the
-// animation never plays; the bars then settle from week 1 to week 4.
-showWeek(4);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelectorAll('.report-table tr[data-w1] .bar-fill').forEach((el) => {
-    el.animate([{ width: el.previousElementSibling.style.width }, { width: el.style.width }], { duration: 1400, delay: 250, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+// ---- draw charts when they scroll into view --------------------------------
+const io = 'IntersectionObserver' in window && !calm ? new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    const ease = 'cubic-bezier(.16,1,.3,1)';
+    const fade = (el, delay) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay, easing: ease, fill: 'backwards' });
+    $$('.line-chart .line', en.target).forEach((el) => el.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1600, easing: ease, fill: 'backwards' }));
+    $$('.line-chart .pts circle', en.target).forEach((el, i) => fade(el, 150 + i * 220));
+    $$('.line-chart .area, .line-chart .tag', en.target).forEach((el) => fade(el, 1300));
+    $$('.meters span', en.target).forEach((el, i) => el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 1200, delay: i * 100, easing: ease, fill: 'backwards', pseudoElement: '::before' }));
+    if (en.target.classList.contains('report')) {
+      $$('.rows .bar-fill', en.target).forEach((el) => el.animate([{ width: el.previousElementSibling.style.width }, { width: el.style.width }], { duration: 1300, easing: 'cubic-bezier(.16,1,.3,1)' }));
+    }
+    io.unobserve(en.target);
   });
-}
+}, { threshold: 0.35 }) : null;
+if (io) $$('.chart-card, .report, .t-rubric').forEach((el) => io.observe(el));
+
 track('$pageview', { route: 'landing' });

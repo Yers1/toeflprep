@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>6climb — подготовка к TOEFL iBT 2026, где видно прогресс</title>
-  <meta name="description" content="Тренажёр нового TOEFL iBT (с 21 января 2026): все 12 типов заданий, адаптивные пробные тесты и ИИ-разбор Writing по критериям ETS. 6climb собирает твои повторяющиеся ошибки и показывает, как их становится меньше.">
-  <meta name="theme-color" content="#031f42">
+  <title>6climb — подними балл TOEFL iBT 2026 до шестёрки</title>
+  <meta name="description" content="Тренажёр нового TOEFL iBT (с 21 января 2026): все 12 типов заданий, адаптивные пробные тесты, ИИ-разбор Writing и Speaking по критериям ETS и трекер повторяющихся ошибок с правилами по-русски.">
+  <meta name="theme-color" content="#f5f7fb">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     // Old app links (/#/practice/…) now live in app.html.
@@ -14,7 +14,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/landing.css">
 </head>
 <body>
@@ -23,11 +23,12 @@
   <header class="top">
     <div class="wrap top-row">
       <a class="logo" href="/" aria-label="6climb">
-        <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><g fill="#1f5fb0"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>
-        <span>6<em>climb</em></span>
+        <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><g fill="#1f5fb0"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>
+        <span>6climb</span>
       </a>
       <nav class="top-nav" aria-label="Main">
-        <a href="#how"><span lang="ru">Как это работает</span><span lang="en">How it works</span></a>
+        <a href="#platform"><span lang="ru">Платформа</span><span lang="en">Platform</span></a>
+        <a href="#progress"><span lang="ru">Прогресс</span><span lang="en">Progress</span></a>
         <a href="#pricing"><span lang="ru">Цена</span><span lang="en">Pricing</span></a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -35,180 +36,269 @@
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-set-lang="ru">RU</button><button type="button" data-set-lang="en">EN</button>
         </div>
-        <a class="btn btn-sm" href="app.html"><span lang="ru">Начать</span><span lang="en">Start</span></a>
+        <a class="btn btn-sm" href="app.html"><span lang="ru">Начать</span><span lang="en">Start</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero wrap">
-      <div class="hero-copy">
+    <!-- hero -->
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <p class="pill"><i class="pill-dot"></i><span lang="ru">Новый TOEFL iBT · формат с 21 января 2026</span><span lang="en">The new TOEFL iBT · format since January 21, 2026</span></p>
+
+        <div class="score" aria-label="6.0">
+          <svg class="stairs stairs-l" viewBox="0 0 160 150" aria-hidden="true"><rect x="0" y="112" width="30" height="38" rx="8"/><rect x="42" y="84" width="30" height="66" rx="8"/><rect x="84" y="54" width="30" height="96" rx="8"/><rect x="126" y="20" width="30" height="130" rx="8" class="top-step"/></svg>
+          <div class="score-num" aria-hidden="true"><span class="digit" data-digit="0"></span><span class="score-dot">.</span><span class="digit" data-digit="1"></span></div>
+          <svg class="stairs stairs-r" viewBox="0 0 160 150" aria-hidden="true"><rect x="0" y="112" width="30" height="38" rx="8"/><rect x="42" y="84" width="30" height="66" rx="8"/><rect x="84" y="54" width="30" height="96" rx="8"/><rect x="126" y="20" width="30" height="130" rx="8" class="top-step"/></svg>
+        </div>
+
         <h1>
-          <span lang="ru">Не балл.<br>Прогресс.</span>
-          <span lang="en"><span class="nw">Not a score.</span><br>Progress.</span>
+          <span lang="ru">Подними <span class="rotate" aria-hidden="true"></span><span class="sr">Writing, Speaking, Reading и Listening</span><br>до шестёрки</span>
+          <span lang="en">Climb your <span class="rotate" aria-hidden="true"></span><span class="sr">Writing, Speaking, Reading and Listening</span><br>to a 6</span>
         </h1>
         <p class="lead">
-          <span lang="ru">Тренажёр нового TOEFL iBT, который запоминает твои ошибки в Writing и каждую неделю показывает, каких стало меньше. Правило — по-русски, прямо под исправлением.</span>
-          <span lang="en">Practice for the new TOEFL iBT that remembers your Writing mistakes and shows, week by week, which ones are going away. Every correction comes with its rule, explained in Russian or English.</span>
+          <span lang="ru">ИИ-разбор по критериям ETS, все 12 типов заданий нового TOEFL и трекер твоих повторяющихся ошибок — с правилом по-русски под каждым исправлением.</span>
+          <span lang="en">AI feedback on the ETS criteria, all 12 task types of the new TOEFL, and a tracker of your repeating mistakes, with the rule under every correction.</span>
         </p>
         <div class="hero-actions">
-          <a class="btn btn-lg" href="app.html"><span lang="ru">Начать бесплатно</span><span lang="en">Start free</span></a>
-          <a class="link-arrow" href="#how"><span lang="ru">Как это работает</span><span lang="en">How it works</span></a>
+          <a class="btn btn-lg" href="app.html"><span lang="ru">Начать бесплатно</span><span lang="en">Start free</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="btn btn-lg btn-ghost" href="#platform"><span lang="ru">Платформа</span><span lang="en">Platform</span></a>
         </div>
-        <p class="fine"><span lang="ru">Без регистрации. Прогресс хранится в твоём браузере.</span><span lang="en">No signup. Your progress stays in your browser.</span></p>
+        <p class="fine"><span lang="ru">Без регистрации · 3 ИИ-проверки в день бесплатно</span><span lang="en">No signup · 3 free AI checks a day</span></p>
       </div>
 
-      <figure class="report" aria-labelledby="report-title">
-        <header class="report-head">
-          <div>
-            <p class="report-title" id="report-title"><span lang="ru">Отчёт по Writing</span><span lang="en">Writing report</span></p>
-            <p class="report-sub"><span lang="ru">Пример · ошибок на 100 слов</span><span lang="en">Example · errors per 100 words</span></p>
-          </div>
-          <div class="week-switch" role="group" aria-label="Week">
-            <button type="button" data-week="1"><span lang="ru">Неделя 1</span><span lang="en">Week 1</span></button>
-            <button type="button" data-week="4" aria-pressed="true"><span lang="ru">Неделя 4</span><span lang="en">Week 4</span></button>
-          </div>
-        </header>
-        <table class="report-table">
-          <thead>
-            <tr><th scope="col"><span lang="ru">Тип ошибки</span><span lang="en">Error type</span></th><th scope="col" class="num"><span lang="ru">Было</span><span lang="en">Week 1</span></th><th scope="col" class="bar-col"><span class="sr"><span lang="ru">Шкала</span><span lang="en">Scale</span></span></th><th scope="col" class="num"><span class="w4-only"><span lang="ru">Неделя 4</span><span lang="en">Week 4</span></span><span class="w1-only"><span lang="ru">Неделя 1</span><span lang="en">Week 1</span></span></th></tr>
-          </thead>
-          <tbody>
-            <tr data-w1="6.0" data-w4="2.1">
-              <th scope="row"><span lang="ru">Артикли</span><span lang="en">Articles</span></th>
-              <td class="num was">6.0</td>
-              <td class="bar-col"><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span></td>
-              <td class="num now"></td>
-            </tr>
-            <tr class="open-row"><td colspan="4">
-              <p class="fix"><del>It is complex issue</del> <span class="to" aria-hidden="true">→</span> <ins>It is <b>a</b> complex issue</ins></p>
-              <p class="rule">Перед исчисляемым существительным в единственном числе нужен <i>a/an</i>, даже если перед ним есть прилагательное.<span lang="en" class="gloss">A singular countable noun needs <i>a/an</i>, even after an adjective.</span></p>
-            </td></tr>
-            <tr data-w1="3.2" data-w4="0.4">
-              <th scope="row"><span lang="ru">Пропуск <i>be</i></span><span lang="en">Missing <i>be</i></span></th>
-              <td class="num was">3.2</td>
-              <td class="bar-col"><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span></td>
-              <td class="num now"></td>
-            </tr>
-            <tr data-w1="4.1" data-w4="2.6">
-              <th scope="row"><span lang="ru">Предлоги</span><span lang="en">Prepositions</span></th>
-              <td class="num was">4.1</td>
-              <td class="bar-col"><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span></td>
-              <td class="num now"></td>
-            </tr>
-            <tr data-w1="2.4" data-w4="0.9">
-              <th scope="row">Comma splice</th>
-              <td class="num was">2.4</td>
-              <td class="bar-col"><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span></td>
-              <td class="num now"></td>
-            </tr>
-          </tbody>
-        </table>
-        <figcaption class="report-foot">
-          <span class="w4-only"><span lang="ru">Ошибка №1 на этой неделе: <b>предлоги</b>. Следующее задание: Academic Discussion, 10 минут.</span><span lang="en">This week's #1 error: <b>prepositions</b>. Next task: Academic Discussion, 10 minutes.</span></span>
-          <span class="w1-only"><span lang="ru">Ошибка №1 на неделе 1: <b>артикли</b>. Следующее задание: Write an Email, 7 минут.</span><span lang="en">Week 1's #1 error: <b>articles</b>. Next task: Write an Email, 7 minutes.</span></span>
-        </figcaption>
-      </figure>
+      <div class="marquee" aria-label="Task types">
+        <div class="marquee-track">
+          <ul class="chips">
+            <li><i class="dot reading"></i>Complete the Words</li><li><i class="dot reading"></i>Read in Daily Life</li><li><i class="dot reading"></i>Academic Passage</li>
+            <li><i class="dot listening"></i>Choose a Response</li><li><i class="dot listening"></i>Conversation</li><li><i class="dot listening"></i>Announcement</li><li><i class="dot listening"></i>Academic Talk</li>
+            <li><i class="dot writing"></i>Build a Sentence</li><li><i class="dot writing"></i>Write an Email</li><li><i class="dot writing"></i>Academic Discussion</li>
+            <li><i class="dot speaking"></i>Listen and Repeat</li><li><i class="dot speaking"></i>Take an Interview</li>
+          </ul>
+          <ul class="chips" aria-hidden="true">
+            <li><i class="dot reading"></i>Complete the Words</li><li><i class="dot reading"></i>Read in Daily Life</li><li><i class="dot reading"></i>Academic Passage</li>
+            <li><i class="dot listening"></i>Choose a Response</li><li><i class="dot listening"></i>Conversation</li><li><i class="dot listening"></i>Announcement</li><li><i class="dot listening"></i>Academic Talk</li>
+            <li><i class="dot writing"></i>Build a Sentence</li><li><i class="dot writing"></i>Write an Email</li><li><i class="dot writing"></i>Academic Discussion</li>
+            <li><i class="dot speaking"></i>Listen and Repeat</li><li><i class="dot speaking"></i>Take an Interview</li>
+          </ul>
+        </div>
+        <div class="marquee-track reverse" aria-hidden="true">
+          <ul class="chips fixes">
+            <li><del>it uncomfortable</del><b>it is uncomfortable</b></li><li><del>complex issue</del><b>a complex issue</b></li><li><del>interested on</del><b>interested in</b></li><li><del>people who works</del><b>people who work</b></li><li><del>do you know what time is it</del><b>what time it is</b></li><li><del>there is no enough</del><b>there is not enough</b></li><li><del>recommend to take</del><b>recommend taking</b></li>
+          </ul>
+          <ul class="chips fixes">
+            <li><del>it uncomfortable</del><b>it is uncomfortable</b></li><li><del>complex issue</del><b>a complex issue</b></li><li><del>interested on</del><b>interested in</b></li><li><del>people who works</del><b>people who work</b></li><li><del>do you know what time is it</del><b>what time it is</b></li><li><del>there is no enough</del><b>there is not enough</b></li><li><del>recommend to take</del><b>recommend taking</b></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <section class="how" id="how" aria-labelledby="how-title">
+    <!-- platform preview -->
+    <section class="platform" id="platform" aria-labelledby="platform-title">
       <div class="wrap">
-        <h2 id="how-title"><span lang="ru">Три шага, которые повторяются каждый день</span><span lang="en">Three steps you repeat every day</span></h2>
-        <ol class="steps">
-          <li>
-            <h3><span lang="ru">Пишешь как на экзамене</span><span lang="en">Write like on test day</span></h3>
-            <p><span lang="ru">Email за 7 минут, Academic Discussion за 10. Те же форматы, что в TOEFL с 21 января 2026, и тот же таймер.</span><span lang="en">An email in 7 minutes, an Academic Discussion in 10. The same formats as the TOEFL since January 21, 2026, on the same clock.</span></p>
-          </li>
-          <li>
-            <h3><span lang="ru">ИИ проверяет по критериям ETS</span><span lang="en">AI scores it on the ETS criteria</span></h3>
-            <p><span lang="ru">Балл по каждому критерию рубрики, исправления с типом ошибки и правилом, версия на 5 из 5 на основе твоих же идей.</span><span lang="en">A score for each rubric criterion, corrections tagged by error type with the rule, and a level-5 rewrite built from your own ideas.</span></p>
-          </li>
-          <li>
-            <h3><span lang="ru">Видишь, что уходит</span><span lang="en">See what is going away</span></h3>
-            <p><span lang="ru">Раздел «Мои ошибки» сравнивает эту неделю с прошлой на 100 слов. Ты тренируешь то, что повторяется, а не всё подряд.</span><span lang="en">“My errors” compares this week with last week, per 100 words. You drill what keeps coming back, not everything at once.</span></p>
-          </li>
-        </ol>
+        <h2 id="platform-title"><span lang="ru">Загляни внутрь платформы</span><span lang="en">Take a look inside</span></h2>
+        <div class="tabs" role="tablist" aria-label="Screens">
+          <button role="tab" aria-selected="true" aria-controls="shot" data-shot="dashboard"><span lang="ru">Дашборд</span><span lang="en">Dashboard</span></button>
+          <button role="tab" aria-selected="false" aria-controls="shot" data-shot="errors"><span lang="ru">Мои ошибки</span><span lang="en">My errors</span></button>
+          <button role="tab" aria-selected="false" aria-controls="shot" data-shot="email"><span lang="ru">Writing на время</span><span lang="en">Timed Writing</span></button>
+          <button role="tab" aria-selected="false" aria-controls="shot" data-shot="tests"><span lang="ru">Пробные тесты</span><span lang="en">Mock tests</span></button>
+        </div>
+        <div class="device-stage">
+          <figure class="device" id="shot" role="tabpanel">
+            <div class="device-bar"><i></i><i></i><i></i><span>6climb.com/app</span></div>
+            <div class="device-screen">
+              <img src="assets/landing/dashboard.webp" data-name="dashboard" alt="Dashboard: band estimate per section, next steps and the #1 repeating error" width="1512" height="686" class="is-on">
+              <img src="assets/landing/errors.webp" data-name="errors" alt="My repeating errors: articles and prepositions falling per 100 words, with Russian rules" width="1512" height="686" loading="lazy">
+              <img src="assets/landing/email.webp" data-name="email" alt="Write an Email task with a 7-minute timer, as on the real test" width="1512" height="686" loading="lazy">
+              <img src="assets/landing/tests.webp" data-name="tests" alt="Practice tests by section and two full adaptive mock tests" width="1512" height="686" loading="lazy">
+            </div>
+          </figure>
+        </div>
+        <p class="fine center"><span lang="ru">Скриншоты приложения с демо-данными.</span><span lang="en">App screenshots with demo data.</span></p>
       </div>
     </section>
 
-    <section class="inside wrap" aria-labelledby="inside-title">
-      <h2 id="inside-title"><span lang="ru">Весь новый формат в одном месте</span><span lang="en">The whole new format in one place</span></h2>
-      <div class="sheet">
-        <table class="sheet-table">
-          <tbody>
-            <tr><th scope="row"><i class="dot reading"></i>Reading</th><td>Complete the Words · Read in Daily Life · Read an Academic Passage</td></tr>
-            <tr><th scope="row"><i class="dot listening"></i>Listening</th><td>Listen and Choose a Response · Conversation · Announcement · Academic Talk</td></tr>
-            <tr><th scope="row"><i class="dot writing"></i>Writing</th><td>Build a Sentence · Write an Email · Academic Discussion</td></tr>
-            <tr><th scope="row"><i class="dot speaking"></i>Speaking</th><td>Listen and Repeat · Take an Interview</td></tr>
-          </tbody>
-          <tbody class="sheet-part">
-            <tr><th scope="row"><span lang="ru">Пробные тесты</span><span lang="en">Mock tests</span></th><td><span lang="ru">Два полных адаптивных теста: второй модуль Reading и Listening зависит от первого, как на экзамене.</span><span lang="en">Two full adaptive tests: module 2 of Reading and Listening depends on module 1, as on the real test.</span></td></tr>
-            <tr><th scope="row"><span lang="ru">Тесты ETS</span><span lang="en">ETS tests</span></th><td><span lang="ru">Бланки ответов к семи бесплатным пробным тестам ETS с проверкой по ключу.</span><span lang="en">Answer sheets for the seven free ETS practice tests, checked against the key.</span></td></tr>
-            <tr><th scope="row"><span lang="ru">Курс Writing</span><span lang="en">Writing course</span></th><td><span lang="ru">48 уроков с упражнениями и карточками слов.</span><span lang="en">48 lessons with exercises and word cards.</span></td></tr>
-            <tr><th scope="row"><span lang="ru">Шкала</span><span lang="en">Scale</span></th><td><span lang="ru">Новая шкала 1–6 в каждом отчёте, с CEFR и примерным баллом 0–120.</span><span lang="en">The new 1–6 scale in every report, with CEFR and an approximate 0–120.</span></td></tr>
-          </tbody>
-        </table>
+    <!-- progress charts -->
+    <section class="progress" id="progress" aria-labelledby="progress-title">
+      <div class="wrap">
+        <h2 id="progress-title"><span lang="ru">Балл вверх. Ошибки вниз.</span><span lang="en">Score up. Mistakes down.</span></h2>
+        <p class="section-lead"><span lang="ru">Каждый ИИ-разбор помечает тип ошибки. Через неделю видно, что уходит, а что повторяется, и тренировать нужно именно это.</span><span lang="en">Every AI check tags each mistake by type. After a week you can see what is going away and what keeps coming back, and that is what you drill.</span></p>
+        <div class="progress-grid">
+          <figure class="card chart-card">
+            <figcaption><b>Writing</b> <span class="muted"><span lang="ru">балл по неделям · пример</span><span lang="en">band by week · example</span></span></figcaption>
+            <svg class="line-chart" viewBox="0 0 520 260" role="img" aria-label="Writing band by week: 2.5, 3.0, 3.0, 3.5, 3.5, 4.0">
+              <g class="grid">
+                <line x1="40" x2="510" y1="30" y2="30"/><line x1="40" x2="510" y1="80" y2="80"/><line x1="40" x2="510" y1="130" y2="130"/><line x1="40" x2="510" y1="180" y2="180"/><line x1="40" x2="510" y1="230" y2="230"/>
+              </g>
+              <g class="axis"><text x="28" y="34">5</text><text x="28" y="84">4</text><text x="28" y="134">3</text><text x="28" y="184">2</text><text x="28" y="234">1</text></g>
+              <path class="area" d="M60 155 L150 130 L240 130 L330 105 L420 105 L500 80 L500 230 L60 230 Z"/>
+              <path class="line" pathLength="1" d="M60 155 L150 130 L240 130 L330 105 L420 105 L500 80"/>
+              <g class="pts"><circle cx="60" cy="155" r="6"/><circle cx="150" cy="130" r="6"/><circle cx="240" cy="130" r="6"/><circle cx="330" cy="105" r="6"/><circle cx="420" cy="105" r="6"/><circle cx="500" cy="80" r="8" class="last"/></g>
+              <g class="weeks"><text x="60" y="254">1</text><text x="150" y="254">2</text><text x="240" y="254">3</text><text x="330" y="254">4</text><text x="420" y="254">5</text><text x="500" y="254">6</text></g>
+              <g class="tag" transform="translate(500 80)"><rect x="-34" y="-46" width="68" height="30" rx="15"/><text x="0" y="-26">4.0</text></g>
+            </svg>
+          </figure>
+
+          <figure class="card report" aria-labelledby="report-title">
+            <header class="report-head">
+              <div>
+                <p class="report-title" id="report-title"><span lang="ru">Ошибок на 100 слов</span><span lang="en">Errors per 100 words</span></p>
+                <p class="muted small"><span lang="ru">Пример отчёта</span><span lang="en">Example report</span></p>
+              </div>
+              <div class="week-switch" role="group" aria-label="Week">
+                <button type="button" data-week="1"><span lang="ru">Неделя 1</span><span lang="en">Week 1</span></button>
+                <button type="button" data-week="4" aria-pressed="true"><span lang="ru">Неделя 6</span><span lang="en">Week 6</span></button>
+              </div>
+            </header>
+            <ul class="rows">
+              <li data-w1="6.0" data-w4="2.1"><span><span lang="ru">Артикли</span><span lang="en">Articles</span></span><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span><b class="now"></b></li>
+              <li data-w1="3.2" data-w4="0.4"><span><span lang="ru">Пропуск <i>be</i></span><span lang="en">Missing <i>be</i></span></span><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span><b class="now"></b></li>
+              <li data-w1="4.1" data-w4="2.6"><span><span lang="ru">Предлоги</span><span lang="en">Prepositions</span></span><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span><b class="now"></b></li>
+              <li data-w1="2.4" data-w4="0.9"><span>Comma splice</span><span class="bar"><span class="bar-ghost"></span><span class="bar-fill"></span></span><b class="now"></b></li>
+            </ul>
+            <div class="fix-card">
+              <p class="fix"><del>It is complex issue</del><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg><ins>It is <b>a</b> complex issue</ins></p>
+              <p class="rule">Перед исчисляемым существительным в единственном числе нужен <i>a/an</i>, даже если перед ним есть прилагательное.<span lang="en" class="gloss">A singular countable noun needs <i>a/an</i>, even after an adjective.</span></p>
+            </div>
+          </figure>
+        </div>
       </div>
-      <p class="fine"><span lang="ru">Плюс Listening Drill, карточки академической лексики и записанные нейросетевые голоса для каждого аудиозадания.</span><span lang="en">Plus a Listening Drill, academic vocabulary flashcards and recorded neural voices for every audio prompt.</span></p>
     </section>
 
+    <!-- bento -->
+    <section class="bento-sec" aria-labelledby="bento-title">
+      <div class="wrap">
+        <h2 id="bento-title"><span lang="ru">Всё для нового формата</span><span lang="en">Everything for the new format</span></h2>
+        <div class="bento">
+          <article class="tile t-rubric">
+            <div class="ill ill-rubric" aria-hidden="true">
+              <div class="chip-score">4<small>/5</small></div>
+              <div class="meters">
+                <span style="--v:.8"><em>Task</em></span><span style="--v:.6"><em>Elaboration</em></span><span style="--v:.7"><em>Language</em></span><span style="--v:.5"><em>Accuracy</em></span>
+              </div>
+            </div>
+            <h3><span lang="ru">ИИ-разбор по рубрике ETS</span><span lang="en">AI feedback on the ETS rubric</span></h3>
+            <p><span lang="ru">Балл по каждому критерию, исправления с типом ошибки и версия на 5 из 5 из твоих же идей. При сомнении ставит ниже.</span><span lang="en">A score per criterion, corrections tagged by type, and a level-5 rewrite from your own ideas. Rounds down when unsure.</span></p>
+          </article>
+
+          <article class="tile t-adaptive">
+            <svg class="ill ill-adaptive" viewBox="0 0 240 120" aria-hidden="true">
+              <rect x="6" y="44" width="70" height="32" rx="10" class="m1"/><text x="41" y="65">Module 1</text>
+              <path d="M76 60 C110 60 110 24 150 24" class="flow"/><path d="M76 60 C110 60 110 96 150 96" class="flow dim"/>
+              <rect x="150" y="8" width="84" height="32" rx="10" class="m2"/><text x="192" y="29">Harder</text>
+              <rect x="150" y="80" width="84" height="32" rx="10" class="m2 dim"/><text x="192" y="101">Easier</text>
+            </svg>
+            <h3><span lang="ru">Адаптивные пробные тесты</span><span lang="en">Adaptive mock tests</span></h3>
+            <p><span lang="ru">Второй модуль Reading и Listening зависит от первого, как на экзамене. Отчёт по шкале 1–6.</span><span lang="en">Module 2 of Reading and Listening depends on module 1, as on test day. A report on the 1–6 scale.</span></p>
+          </article>
+
+          <article class="tile t-ru">
+            <div class="ill ill-ru" aria-hidden="true">
+              <p class="bubble"><del>there is no enough time</del><br><ins>there is not enough time</ins></p>
+              <p class="bubble ru">После <b>there is</b> отрицание с существительным — <b>not enough</b> или <b>no</b>, но не «no enough».</p>
+            </div>
+            <h3><span lang="ru">Правило по-русски</span><span lang="en">Rules in Russian</span></h3>
+            <p><span lang="ru">Ошибки русско- и казахоязычных — пропуск be, артикли, кальки — объяснены на родном языке.</span><span lang="en">The mistakes Russian and Kazakh speakers make (missing be, articles, calques) explained in their own language.</span></p>
+          </article>
+
+          <article class="tile t-drill">
+            <div class="ill ill-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h3>Listening Drill</h3>
+            <p><span lang="ru">Услышал фразу один раз — повтори вслух. Скорость регулируется, голоса записаны нейросетью.</span><span lang="en">Hear a sentence once, repeat it aloud. Adjustable speed, recorded neural voices.</span></p>
+          </article>
+
+          <article class="tile t-course">
+            <div class="ill ill-stack" aria-hidden="true"><span>Articles</span><span>Prepositions</span><span>Comma splices</span></div>
+            <h3><span lang="ru">Курс Writing — 48 уроков</span><span lang="en">Writing course, 48 lessons</span></h3>
+            <p><span lang="ru">Диагностика на 40 вопросов показывает, какие темы стоят тебе баллов.</span><span lang="en">A 40-question diagnostic shows which topics cost you points.</span></p>
+          </article>
+
+          <article class="tile t-ets">
+            <div class="ill ill-sheet" aria-hidden="true"><span>A</span><span class="on">B</span><span>C</span><span>D</span><span class="on">A</span><span>B</span><span>C</span><span class="on">D</span></div>
+            <h3><span lang="ru">7 тестов ETS с проверкой</span><span lang="en">7 ETS tests, checked</span></h3>
+            <p><span lang="ru">Бланки ответов к бесплатным пробным тестам ETS и прогноз балла по секции.</span><span lang="en">Answer sheets for the free ETS practice tests, with a predicted section band.</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- pricing -->
     <section class="pricing" id="pricing" aria-labelledby="pricing-title">
       <div class="wrap">
         <h2 id="pricing-title"><span lang="ru">Цена</span><span lang="en">Pricing</span></h2>
-        <div class="sheet price-sheet">
-          <table class="sheet-table compare">
-            <thead>
-              <tr><th scope="col"><span class="sr"><span lang="ru">Что входит</span><span lang="en">What you get</span></span></th><th scope="col">Free</th><th scope="col" class="pro-col">Pro</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row"><span lang="ru">Все 12 типов заданий и пробные тесты</span><span lang="en">All 12 task types and the mock tests</span></th><td><i class="tick" aria-label="yes"></i></td><td class="pro-col"><i class="tick" aria-label="yes"></i></td></tr>
-              <tr><th scope="row"><span lang="ru">Офлайн-оценка Writing и Speaking по рубрике</span><span lang="en">Offline rubric estimate for Writing and Speaking</span></th><td><i class="tick" aria-label="yes"></i></td><td class="pro-col"><i class="tick" aria-label="yes"></i></td></tr>
-              <tr><th scope="row"><span lang="ru">Трекер «Мои ошибки»</span><span lang="en">The “My errors” tracker</span></th><td><i class="tick" aria-label="yes"></i></td><td class="pro-col"><i class="tick" aria-label="yes"></i></td></tr>
-              <tr><th scope="row"><span lang="ru">ИИ-проверки Writing и Speaking</span><span lang="en">AI checks for Writing and Speaking</span></th><td><span lang="ru">3 в день</span><span lang="en">3 a day</span></td><td class="pro-col"><b><span lang="ru">Без лимита</span><span lang="en">Unlimited</span></b></td></tr>
-              <tr><th scope="row"><span lang="ru">Оплата</span><span lang="en">Payment</span></th><td>—</td><td class="pro-col"><span lang="ru">Один раз, без подписки</span><span lang="en">Once, no subscription</span></td></tr>
-            </tbody>
-            <tfoot>
-              <tr><th scope="row"><span lang="ru">Цена</span><span lang="en">Price</span></th><td><p class="price"><b>$0</b></p><a class="btn btn-ghost" href="app.html"><span lang="ru">Начать бесплатно</span><span lang="en">Start free</span></a></td><td class="pro-col"><p class="price"><b>$4.99</b> <span lang="ru">за 30 дней</span><span lang="en">for 30 days</span></p><a class="btn" href="/api/pro?buy=1"><span lang="ru">Купить Pro</span><span lang="en">Get Pro</span></a></td></tr>
-            </tfoot>
-          </table>
-          <p class="fine"><span lang="ru">Оплата картой через Dodo Payments. Код Pro приходит сразу после оплаты.</span><span lang="en">Card payment through Dodo Payments. Your Pro code arrives right after payment.</span></p>
+        <div class="plans">
+          <article class="plan">
+            <h3>Free</h3>
+            <p class="price"><b>$0</b></p>
+            <ul>
+              <li><span lang="ru">Все 12 типов заданий и пробные тесты</span><span lang="en">All 12 task types and the mock tests</span></li>
+              <li><span lang="ru">Офлайн-оценка Writing и Speaking</span><span lang="en">Offline Writing and Speaking estimate</span></li>
+              <li><span lang="ru">Трекер «Мои ошибки»</span><span lang="en">The “My errors” tracker</span></li>
+              <li><span lang="ru"><b>3</b> ИИ-проверки в день</span><span lang="en"><b>3</b> AI checks a day</span></li>
+            </ul>
+            <a class="btn btn-ghost" href="app.html"><span lang="ru">Начать бесплатно</span><span lang="en">Start free</span></a>
+          </article>
+          <article class="plan plan-pro">
+            <p class="badge"><span lang="ru">Для тех, кто сдаёт скоро</span><span lang="en">For a close test date</span></p>
+            <h3>Pro</h3>
+            <p class="price"><b>$4.99</b> <span><span lang="ru">за 30 дней</span><span lang="en">for 30 days</span></span></p>
+            <ul>
+              <li><span lang="ru"><b>Безлимитные</b> ИИ-проверки</span><span lang="en"><b>Unlimited</b> AI checks</span></li>
+              <li><span lang="ru">Всё, что есть во Free</span><span lang="en">Everything in Free</span></li>
+              <li><span lang="ru">Один платёж, без подписки</span><span lang="en">One payment, no subscription</span></li>
+              <li><span lang="ru">Код Pro приходит сразу</span><span lang="en">Your Pro code arrives instantly</span></li>
+            </ul>
+            <a class="btn" href="/api/pro?buy=1"><span lang="ru">Купить Pro</span><span lang="en">Get Pro</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            <p class="fine"><span lang="ru">Оплата картой через Dodo Payments.</span><span lang="en">Card payment through Dodo Payments.</span></p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">FAQ</h2>
-      <details>
-        <summary><span lang="ru">Это официальный сайт TOEFL?</span><span lang="en">Is this an official TOEFL site?</span></summary>
-        <p><span lang="ru">Нет. 6climb — независимый тренажёр, все задания написаны для проекта по открытому описанию формата ETS. Баллы здесь — тренировочная оценка, официальный балл выдаёт только ETS.</span><span lang="en">No. 6climb is an independent practice tool; every item is written for this project from ETS's public format description. Scores here are practice estimates; only ETS issues official scores.</span></p>
-      </details>
-      <details>
-        <summary><span lang="ru">Нужна регистрация?</span><span lang="en">Do I need an account?</span></summary>
-        <p><span lang="ru">Нет. История, план и ошибки хранятся в твоём браузере. Чтобы перенести их на другое устройство, используй экспорт в разделе History.</span><span lang="en">No. History, plan and errors live in your browser. To move them to another device, use the export in History.</span></p>
-      </details>
-      <details>
-        <summary><span lang="ru">Насколько точна ИИ-оценка?</span><span lang="en">How accurate is the AI score?</span></summary>
-        <p><span lang="ru">ИИ оценивает по тем же критериям, что эксперты ETS, и при сомнении ставит балл ниже. Это ориентир для тренировки, а не прогноз официального результата.</span><span lang="en">The AI scores on the same criteria ETS raters use and rounds down when unsure. It is a guide for practice, not a prediction of your official result.</span></p>
-      </details>
-      <details>
-        <summary><span lang="ru">Для какого формата задания?</span><span lang="en">Which test format is this for?</span></summary>
-        <p><span lang="ru">Для TOEFL iBT, который сдают с 21 января 2026: новые типы заданий, адаптивные модули и шкала 1–6.</span><span lang="en">For the TOEFL iBT given since January 21, 2026: the new task types, adaptive modules and the 1–6 scale.</span></p>
-      </details>
-      <details>
-        <summary><span lang="ru">Как получить Pro после оплаты?</span><span lang="en">How do I get Pro after paying?</span></summary>
-        <p><span lang="ru">После оплаты ты вернёшься на сайт, и Pro включится сам на этом устройстве. Код Pro покажется на экране: сохрани его, чтобы включить Pro на другом устройстве (Settings → Pro code).</span><span lang="en">After payment you return to the site and Pro turns on by itself on that device. Your Pro code is shown on screen: keep it to turn Pro on elsewhere (Settings → Pro code).</span></p>
-      </details>
+    <!-- faq -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-inner">
+        <h2 id="faq-title"><span lang="ru">Частые вопросы</span><span lang="en">Questions</span></h2>
+        <div>
+          <details>
+            <summary><span lang="ru">Это официальный сайт TOEFL?</span><span lang="en">Is this an official TOEFL site?</span></summary>
+            <p><span lang="ru">Нет. 6climb — независимый тренажёр, все задания написаны для проекта по открытому описанию формата ETS. Баллы здесь — тренировочная оценка, официальный балл выдаёт только ETS.</span><span lang="en">No. 6climb is an independent practice tool; every item is written for this project from ETS's public format description. Scores here are practice estimates; only ETS issues official scores.</span></p>
+          </details>
+          <details>
+            <summary><span lang="ru">Нужна регистрация?</span><span lang="en">Do I need an account?</span></summary>
+            <p><span lang="ru">Нет. История, план и ошибки хранятся в твоём браузере. Чтобы перенести их на другое устройство, используй экспорт в разделе History.</span><span lang="en">No. History, plan and errors live in your browser. To move them to another device, use the export in History.</span></p>
+          </details>
+          <details>
+            <summary><span lang="ru">Насколько точна ИИ-оценка?</span><span lang="en">How accurate is the AI score?</span></summary>
+            <p><span lang="ru">ИИ оценивает по тем же критериям, что эксперты ETS, и при сомнении ставит балл ниже. Это ориентир для тренировки, а не прогноз официального результата.</span><span lang="en">The AI scores on the same criteria ETS raters use and rounds down when unsure. It is a guide for practice, not a prediction of your official result.</span></p>
+          </details>
+          <details>
+            <summary><span lang="ru">Для какого формата задания?</span><span lang="en">Which test format is this for?</span></summary>
+            <p><span lang="ru">Для TOEFL iBT, который сдают с 21 января 2026: новые типы заданий, адаптивные модули и шкала 1–6.</span><span lang="en">For the TOEFL iBT given since January 21, 2026: the new task types, adaptive modules and the 1–6 scale.</span></p>
+          </details>
+          <details>
+            <summary><span lang="ru">Как получить Pro после оплаты?</span><span lang="en">How do I get Pro after paying?</span></summary>
+            <p><span lang="ru">После оплаты ты вернёшься на сайт, и Pro включится сам на этом устройстве. Код Pro покажется на экране: сохрани его, чтобы включить Pro на другом устройстве (Settings → Pro code).</span><span lang="en">After payment you return to the site and Pro turns on by itself on that device. Your Pro code is shown on screen: keep it to turn Pro on elsewhere (Settings → Pro code).</span></p>
+          </details>
+        </div>
+      </div>
     </section>
 
-    <section class="close wrap" aria-labelledby="close-title">
-      <h2 id="close-title"><span lang="ru">Первое письмо — сегодня.</span><span lang="en">Write the first email today.</span></h2>
-      <p><span lang="ru">Через неделю у тебя будет первый отчёт.</span><span lang="en">In a week you will have your first report.</span></p>
-      <a class="btn btn-lg" href="app.html#/practice/writing_email"><span lang="ru">Написать письмо</span><span lang="en">Write an email</span></a>
+    <!-- close -->
+    <section class="close">
+      <div class="wrap close-inner">
+        <svg class="stairs close-stairs" viewBox="0 0 160 150" aria-hidden="true"><rect x="0" y="112" width="30" height="38" rx="8"/><rect x="42" y="84" width="30" height="66" rx="8"/><rect x="84" y="54" width="30" height="96" rx="8"/><rect x="126" y="20" width="30" height="130" rx="8" class="top-step"/></svg>
+        <h2><span lang="ru">Первое письмо —<br>сегодня</span><span lang="en">Write the first<br>email today</span></h2>
+        <p><span lang="ru">Через неделю у тебя будет первый отчёт об ошибках.</span><span lang="en">In a week you will have your first mistakes report.</span></p>
+        <a class="btn btn-lg" href="app.html#/practice/writing_email"><span lang="ru">Написать письмо</span><span lang="en">Write an email</span><svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap foot-row">
+      <a class="logo" href="/" aria-label="6climb"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><g fill="#6ea8f5"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".35"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".65"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg><span>6climb</span></a>
       <p><a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
       <p class="legal"><span lang="ru">6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS.</span><span lang="en">6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS.</span></p>
     </div>
