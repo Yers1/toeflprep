@@ -71,6 +71,7 @@ export default function practiceTask(outlet, { task }, query) {
             </select>
           </label>
           ${RUBRICS[task] ? html`<a class="btn btn-ghost" href="#/criteria?task=${task}">Criteria</a>` : ''}
+          <a class="btn btn-ghost" href="#/feedback?task=${task}&set=${encodeURIComponent(item?.id || '')}">Report a mistake</a>
         </div>
       </header>
       <div class="task-body"></div>

@@ -11,7 +11,7 @@ export const PROVIDERS = {
   anthropic: { label: 'Anthropic (Claude)', model: 'claude-sonnet-5', keyHint: 'sk-ant-…', docs: 'https://console.anthropic.com/settings/keys' },
   openai: { label: 'OpenAI', model: 'gpt-4.1-mini', url: 'https://api.openai.com/v1/chat/completions', keyHint: 'sk-…', docs: 'https://platform.openai.com/api-keys' },
   gemini: { label: 'Google Gemini', model: 'gemini-2.5-flash', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', keyHint: 'AIza…', docs: 'https://aistudio.google.com/app/apikey' },
-  deepseek: { label: 'DeepSeek', model: 'deepseek-chat', url: 'https://api.deepseek.com/v1/chat/completions', keyHint: 'sk-…', docs: 'https://platform.deepseek.com/api_keys' },
+  deepseek: { label: 'DeepSeek', model: 'deepseek-flash', url: 'https://api.deepseek.com/v1/chat/completions', keyHint: 'sk-…', docs: 'https://platform.deepseek.com/api_keys' },
   github: { label: 'GitHub Models (free tier)', model: 'openai/gpt-4.1-mini', url: 'https://models.github.ai/inference/chat/completions', keyHint: 'github_pat_…', docs: 'https://github.com/settings/personal-access-tokens' },
 };
 

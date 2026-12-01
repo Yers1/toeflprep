@@ -11,7 +11,7 @@ import { RUBRICS } from '../src/data/rubrics.js';
 
 const DEEPSEEK = process.env.DEEPSEEK_API_KEY;
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY;
-const MODEL = process.env.TOEFL_AI_MODEL || (DEEPSEEK ? 'deepseek-chat' : 'claude-sonnet-5');
+const MODEL = process.env.TOEFL_AI_MODEL || (DEEPSEEK ? 'deepseek-v4-pro' : 'claude-sonnet-5');
 const LIMIT_PER_HOUR = Number(process.env.TOEFL_AI_HOURLY_LIMIT || 200);
 const hits = new Map(); // ponytail: per-instance only; the prepaid balance is the real cap
 

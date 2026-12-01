@@ -24,6 +24,7 @@ const routes = [
   { path: /^\/criteria\/?$/, view: () => import('./views/criteria.js'), nav: 'criteria', title: 'Scoring criteria' },
   { path: /^\/plan\/?$/, view: () => import('./views/plan.js'), nav: 'plan', title: 'Study plan' },
   { path: /^\/resources\/?$/, view: () => import('./views/resources.js'), nav: 'resources', title: 'Resources' },
+  { path: /^\/feedback\/?$/, view: () => import('./views/feedback.js'), nav: 'feedback', title: 'Feedback' },
   { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
   { path: /^\/settings\/?$/, view: () => import('./views/settings.js'), nav: 'settings', title: 'Settings' },

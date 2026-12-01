@@ -1,0 +1,12 @@
+# Never deploy personal or working files.
+Yersultan_Mukatay_Portfolio_EN-RU.pdf
+error-log.md
+.env.local
+.env*
+.claude
+.gstack
+.impeccable
+.playwright-mcp
+assets/social
+docs/memos
+tools/*.json
