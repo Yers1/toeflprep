@@ -3,6 +3,7 @@
 import { settings } from './core/store.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
+import { track } from './core/track.js';
 
 const routes = [
   { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Dashboard' },
@@ -23,6 +24,7 @@ const routes = [
   { path: /^\/criteria\/?$/, view: () => import('./views/criteria.js'), nav: 'criteria', title: 'Scoring criteria' },
   { path: /^\/plan\/?$/, view: () => import('./views/plan.js'), nav: 'plan', title: 'Study plan' },
   { path: /^\/resources\/?$/, view: () => import('./views/resources.js'), nav: 'resources', title: 'Resources' },
+  { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
   { path: /^\/settings\/?$/, view: () => import('./views/settings.js'), nav: 'settings', title: 'Settings' },
 ];
@@ -59,7 +61,8 @@ async function render() {
   const params = {};
   const m = path.match(route.path);
   (route.keys || []).forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
-  document.title = `${route.title} · TOEFL Prep 2026`;
+  document.title = `${route.title} · 6climb`;
+  track('$pageview', { route: route.nav, ...params });
 
   try {
     const mod = await route.view();

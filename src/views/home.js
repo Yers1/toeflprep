@@ -9,6 +9,7 @@ import { VOCAB } from '../../content/vocab.js';
 import { LESSONS, lessonById, exercises, COURSE } from '../../content/course/index.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { estimateSections } from './estimates.js';
+import { errorStats, ERROR_LABELS, trend } from './errors.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
 
@@ -136,6 +137,7 @@ export default function home(outlet) {
 
   const fmtDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const weak = weakSpots();
+  const topError = errorStats(all).types[0];
   const lessonsDone = LESSONS.filter((l) => courseState().lessons[l.id]?.done).length;
   const steps = today && !today.rest
     ? today.items.map((it, i) => ({ label: it.label, meta: it.minutes ? `${it.minutes} min` : '', href: planItemHref(it), done: itemDone(p, today, i) }))
@@ -181,6 +183,9 @@ export default function home(outlet) {
         </section>
         <section class="card">
           <h2>Weak spots</h2>
+          ${topError ? html`
+            <p><a href="#/errors">Your #1 repeating error: <strong>${ERROR_LABELS[topError.type]}</strong></a>
+            ${topError.rateNow != null ? html`<span class="muted small"> · ${topError.rateNow} per 100 words${topError.ratePrev != null ? html` (last week ${topError.ratePrev}) ${trend(topError)}` : ''}</span>` : ''}</p>` : ''}
           ${weak ? html`
             <p class="muted small">From your writing diagnostic</p>
             <ul class="weak-list">${weak.map((w) => html`<li><a href="#/course">${w.name}</a><b>${w.ok} / ${w.n}</b></li>`)}</ul>`

@@ -1,0 +1,43 @@
+// Pro purchase through Dodo Payments (merchant of record), no database.
+// GET /api/pro?buy=1          -> 303 to a Dodo hosted checkout
+// GET /api/pro?payment_id=…   -> Dodo's return URL: verifies the payment with
+//                                Dodo, then 303 to Settings with the Pro code.
+// Env: DODO_API_KEY, DODO_PRODUCT_ID (copy from the Dodo dashboard),
+//      PRO_SECRET, optional DODO_MODE=test.
+import { makeProCode } from './evaluate.js';
+
+const BASE = process.env.DODO_MODE === 'test' ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
+const KEY = process.env.DODO_API_KEY;
+const PRODUCT = process.env.DODO_PRODUCT_ID;
+const PRO_DAYS = 30;
+
+export default async function handler(req, res) {
+  res.setHeader('cache-control', 'no-store');
+  if (!KEY || !PRODUCT || !process.env.PRO_SECRET) return res.status(503).send('Payments are not set up yet. Write to hello@6climb.com.');
+  const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+
+  try {
+    if (req.query.buy != null) {
+      const r = await fetch(`${BASE}/checkouts`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ product_cart: [{ product_id: PRODUCT, quantity: 1 }], return_url: `${origin}/api/pro` }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.checkout_url) return res.status(502).send('Could not open the checkout. Please try again.');
+      return res.redirect(303, j.checkout_url);
+    }
+
+    const id = String(req.query.payment_id || '');
+    if (!/^pay_\w{4,60}$/.test(id)) return res.redirect(303, '/#pricing');
+    const r = await fetch(`${BASE}/payments/${id}`, { headers: { authorization: `Bearer ${KEY}` } });
+    const p = await r.json().catch(() => ({}));
+    const paid = r.ok && p.status === 'succeeded' && (p.product_cart || []).some((i) => i.product_id === PRODUCT);
+    if (!paid) return res.redirect(303, '/app.html#/settings?pro=pending');
+    // Same payment -> same code: the term starts at the payment date.
+    const code = makeProCode(PRO_DAYS, id.slice(4, 24), process.env.PRO_SECRET, new Date(p.created_at || Date.now()));
+    return res.redirect(303, `/app.html#/settings?pro=${encodeURIComponent(code)}`);
+  } catch {
+    return res.status(502).send('Payment service is not responding. Please try again in a minute.');
+  }
+}

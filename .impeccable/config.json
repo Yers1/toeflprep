@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T16:00:24.659Z",
+        "reason": "agent: hairline-ruled lists (steps, pricing rows) are flush by design; full-bleed pricing section insets via .wrap"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-01T16:00:25.000Z",
+        "reason": "agent: DESIGN.md sets Geist Mono for every compared number (scores, rates)"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "app.html"
+        ],
+        "createdAt": "2026-12-01T16:01:48.616Z",
+        "reason": "agent: the pulse is the live mic-recording indicator (.stage-card.is-recording), tied to real recording state"
+      }
+    ]
+  }
+}

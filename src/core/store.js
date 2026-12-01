@@ -2,6 +2,7 @@
 // except the text sent for optional AI feedback.
 
 import { uid } from './ui.js';
+import { track } from './track.js';
 
 const KEY = 'tp3:data';
 const KEY_SECRET = 'tp3:apikey';
@@ -17,6 +18,7 @@ const DEFAULT_SETTINGS = {
   theme: 'light',         // system | light | dark (ETS Classic is a light design)
   targetBand: 5,
   testDate: '',
+  explainLang: '',        // ru | en; empty = from the browser language
 };
 
 function blank() {
@@ -80,7 +82,33 @@ export function addAttempt(attempt) {
   if (cache.attempts.length > 800) cache.attempts.length = 800;
   markSeen(entry.task, entry.setId);
   persist();
+  track('task_completed', { kind: entry.kind, task: entry.task, section: entry.section });
   return entry;
+}
+
+// ---- AI quota and Pro --------------------------------------------------------
+// ponytail: free quota lives in this browser, so clearing storage resets it.
+// The real spend cap is the prepaid DeepSeek balance. Move the count to the
+// server (KV) if PostHog shows abuse or there are 50+ paying users.
+export const FREE_AI_PER_DAY = 3;
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function aiQuota() {
+  const q = (load().ai ||= {});
+  if (q.day !== today()) { q.day = today(); q.used = 0; }
+  const pro = (q.proUntil || 0) > Date.now();
+  return { used: q.used, left: pro ? Infinity : Math.max(0, FREE_AI_PER_DAY - q.used), pro, proUntil: q.proUntil || 0 };
+}
+
+export function useAiCheck() {
+  aiQuota();
+  cache.ai.used += 1;
+  persist();
+}
+
+export function setPro(code, until) {
+  Object.assign((load().ai ||= {}), { code, proUntil: until });
+  persist();
 }
 
 export function updateAttempt(id, patch) {

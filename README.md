@@ -39,7 +39,7 @@ See [`docs/RESEARCH.md`](docs/RESEARCH.md) for the format/scoring research and
   days is visible.
 - Local history, JSON export/import, and a log for tests you take elsewhere (ETS, Magoosh, etc.).
 
-Live app: https://toeflprep-omega.vercel.app
+Live app: https://toeflprep-omega.vercel.app (landing at `/`, the app at `/app`)
 
 ## Run locally
 
@@ -99,8 +99,14 @@ parse grammar:
 
 Writing and Speaking can be scored by an AI rater in two ways:
 
-1. **Server** — set `ANTHROPIC_API_KEY` (and optionally `TOEFL_AI_MODEL`) on the deployment;
-   `api/evaluate.js` then scores requests for every visitor with a small per-IP rate limit.
+1. **Server** — set `DEEPSEEK_API_KEY` (or `ANTHROPIC_API_KEY`; optionally `TOEFL_AI_MODEL`) on the
+   deployment; `api/evaluate.js` then scores requests for every visitor. Keep the DeepSeek account
+   prepaid: its balance is the spending cap. Visitors get 3 free AI checks a day (counted in the
+   browser); a Pro code removes the limit. Set `PRO_SECRET` and make codes with
+   `PRO_SECRET=… node tools/make-pro-code.mjs <days> <id>`. Pro is sold through Dodo Payments: set
+   `DODO_API_KEY` and `DODO_PRODUCT_ID` (copied from the Dodo dashboard; `DODO_MODE=test` for test
+   mode). `/api/pro?buy=1` opens the checkout; Dodo returns to `/api/pro`, which checks the payment
+   with Dodo and turns Pro on in Settings.
 2. **Bring your own key** — in Settings, paste a key for Anthropic, OpenAI, Gemini, DeepSeek or
    GitHub Models. By default the key lives only in `sessionStorage` and disappears when the tab
    closes; permanent storage is opt-in and should not be used on shared computers.
@@ -127,7 +133,9 @@ study, never an official result. Only ETS can issue TOEFL scores.
 
 ## Privacy
 
-Progress, plan and history live only in this browser's `localStorage`. Recordings made during
+Progress, plan and history live only in this browser's `localStorage`. If a PostHog key is set in
+`src/core/track.js`, the app sends anonymous usage events (page, task type, AI check used) with a
+random per-browser id; never response text or recordings. Recordings made during
 Speaking practice stay in memory for the current tab and are never uploaded; only the text sent
 for optional AI feedback leaves your device.
 

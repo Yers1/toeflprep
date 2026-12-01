@@ -3,7 +3,8 @@
 //   2. the learner's own API key (sessionStorage by default)
 // The prompt builder is shared with the server function.
 
-import { settings, getApiKey } from './store.js';
+import { settings, getApiKey, aiQuota, useAiCheck, setPro, FREE_AI_PER_DAY } from './store.js';
+import { track } from './track.js';
 import { buildPrompt, normalizeResult } from '../shared/prompt.js';
 
 export const PROVIDERS = {
@@ -105,11 +106,36 @@ function parseJson(raw) {
   return JSON.parse(m[0]);
 }
 
+// Language for correction rules ("why") and fix instructions.
+export function explainLang() {
+  return settings().explainLang || (/^(ru|kk)/i.test(navigator.language || '') ? 'ru' : 'en');
+}
+
+// Pro offer shown when the free checks run out; checkout is /api/pro?buy=1.
+export const PRO_OFFER = { price: '$4.99 for 30 days' };
+
+// Checks a Pro code on the server and saves it in this browser.
+export async function redeemPro(code) {
+  const r = await fetch(`/api/evaluate?code=${encodeURIComponent(code.trim())}`);
+  const j = await r.json().catch(() => ({}));
+  track('pro_code_entered', { ok: !!j.pro });
+  if (!j.pro) throw new Error('This code is not valid or has expired.');
+  setPro(code.trim(), j.until);
+  return j.until;
+}
+
 // payload: { task, item, response, metrics, local }
 export async function evaluate(payload) {
   const mode = await aiMode();
   if (mode.mode === 'off') throw new Error('AI feedback is not set up. Add a key in Settings.');
+  payload = { ...payload, lang: explainLang() };
   if (mode.mode === 'server') {
+    const q = aiQuota();
+    if (!q.left) {
+      const e = new Error(`You have used today's ${FREE_AI_PER_DAY} free AI checks. Pro removes the limit.`);
+      e.quota = true;
+      throw e;
+    }
     const r = await fetch('/api/evaluate', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -117,6 +143,8 @@ export async function evaluate(payload) {
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `Server error ${r.status}`);
+    useAiCheck();
+    track('ai_check', { task: payload.task, plan: q.pro ? 'pro' : 'free' });
     return { ...normalizeResult(j, payload.task), method: 'ai', provider: 'server' };
   }
   const prompt = buildPrompt(payload);

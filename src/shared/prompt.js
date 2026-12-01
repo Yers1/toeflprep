@@ -54,7 +54,9 @@ function metricsText(task, metrics) {
   return `Word count: ${metrics.words}`;
 }
 
-export function buildPrompt({ task, item, response, metrics }) {
+export const ERROR_TYPES = ['article', 'preposition', 'verb_form', 'agreement', 'missing_be', 'word_order', 'comma_splice', 'word_choice', 'spelling', 'punctuation', 'other'];
+
+export function buildPrompt({ task, item, response, metrics, lang }) {
   const isSpeaking = task.startsWith('speaking');
   const criteriaIds = RUBRICS[task].criteria.map((c) => c.id);
   const system = `You are a calibrated TOEFL iBT rater trained on the ETS scoring guides for the January 2026 test.
@@ -65,7 +67,7 @@ Hard rules:
 - Count every grammar, article, preposition and word-choice error. Calques from another language ("increased twice", "spend accurately", "invest into") are word-choice errors, not style.
 ${SCORING_RULES[task] || ''}
 ${isSpeaking ? 'You receive an automatic transcript, not audio. Recognition errors can appear as odd words: do not penalize a word that is obviously misrecognized. Judge fluency from the measured timing data. Judge intelligibility cautiously from the recognizer confidence and transcript coherence, never above 4 from a transcript alone, and say that it is an estimate.' : ''}
-Write feedback for the learner in clear, simple English. Be specific: quote their words.
+Write feedback for the learner in clear, simple English. Be specific: quote their words.${lang === 'ru' ? '\nThe learner is a Russian/Kazakh speaker: write every corrections[].why and fixes[].how in simple Russian (the rule and why it matters); keep everything else in English.' : ''}
 Reply with one JSON object only, no markdown.`;
 
   const user = `${rubricText(task)}
@@ -85,7 +87,7 @@ Return JSON with exactly these keys:
   "criteria": [${criteriaIds.map((id) => `{"id":"${id}","score":0-5 (halves allowed),"comment":"1-2 sentences with evidence"}`).join(',')}],
   "strengths": ["up to 3 short items"],
   "fixes": [{"issue":"what limits the score","how":"concrete instruction or example sentence"}] (top 3, most score-relevant first),
-  "corrections": [{"original":"exact words from the response","corrected":"fixed version","why":"short rule"}] (up to 8 real errors; empty if none),
+  "corrections": [{"original":"exact words from the response","corrected":"fixed version","type":"one of: ${ERROR_TYPES.join(', ')}","why":"short rule"}] (up to 8 real errors; empty if none; missing_be = a missing form of "to be", word_choice includes calques),
   "improved": "${isSpeaking ? 'a model spoken answer (about 100 words) that keeps the learner\'s ideas' : 'a rewrite at level 5 that keeps the learner\'s ideas and length range'}",
   "next_level": "the single most important change to reach the next score"
 }`;
@@ -115,7 +117,7 @@ export function normalizeResult(j, task) {
     comments,
     strengths: arr(j.strengths).map(String).slice(0, 4),
     fixes: arr(j.fixes).filter((f) => f && f.issue).map((f) => ({ issue: String(f.issue), how: String(f.how || '') })).slice(0, 4),
-    corrections: arr(j.corrections).filter((c) => c && c.original).map((c) => ({ original: String(c.original), corrected: String(c.corrected || ''), why: String(c.why || '') })).slice(0, 10),
+    corrections: arr(j.corrections).filter((c) => c && c.original).map((c) => ({ original: String(c.original), corrected: String(c.corrected || ''), type: ERROR_TYPES.includes(c.type) ? c.type : 'other', why: String(c.why || '') })).slice(0, 10),
     improved: String(j.improved || ''),
     nextLevel: String(j.next_level || ''),
   };

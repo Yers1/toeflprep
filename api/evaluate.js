@@ -1,14 +1,19 @@
-// Optional server-side AI scoring for Vercel.
-// Enabled only when ANTHROPIC_API_KEY is set in the project environment.
-// GET  /api/evaluate  -> { enabled }
-// POST /api/evaluate  -> normalized rubric result
+// Server-side AI scoring for Vercel, so learners need no API key.
+// Uses DEEPSEEK_API_KEY if set, otherwise ANTHROPIC_API_KEY.
+// GET  /api/evaluate          -> { enabled }
+// GET  /api/evaluate?code=…   -> { pro, until } (checks a Pro code)
+// POST /api/evaluate          -> normalized rubric result
+// Spend cap: the DeepSeek account is prepaid, so the worst case is its balance.
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { buildPrompt } from '../src/shared/prompt.js';
 import { RUBRICS } from '../src/data/rubrics.js';
 
-const MODEL = process.env.TOEFL_AI_MODEL || 'claude-sonnet-5';
+const DEEPSEEK = process.env.DEEPSEEK_API_KEY;
+const ANTHROPIC = process.env.ANTHROPIC_API_KEY;
+const MODEL = process.env.TOEFL_AI_MODEL || (DEEPSEEK ? 'deepseek-chat' : 'claude-sonnet-5');
 const LIMIT_PER_HOUR = Number(process.env.TOEFL_AI_HOURLY_LIMIT || 30);
-const hits = new Map(); // best-effort per-instance rate limit
+const hits = new Map(); // ponytail: per-instance only; the prepaid balance is the real cap
 
 function limited(ip) {
   const now = Date.now();
@@ -18,47 +23,81 @@ function limited(ip) {
   return list.length > LIMIT_PER_HOUR;
 }
 
+// Pro code: TP-<YYYYMMDD expiry>-<id>-<signature>. No database: the signature
+// proves we issued it. Make codes with `node tools/make-pro-code.mjs <days> <id>`.
+const sig = (body, secret) => createHmac('sha256', secret).update(body).digest('base64url').slice(0, 12);
+
+export function makeProCode(days, id, secret, now = new Date()) {
+  const exp = new Date(now.getTime() + days * 86400000).toISOString().slice(0, 10).replaceAll('-', '');
+  const body = `${exp}-${String(id).replace(/[^\w]/g, '').slice(0, 20) || 'x'}`;
+  return `TP-${body}-${sig(body, secret)}`;
+}
+
+export function checkProCode(code, secret, now = new Date()) {
+  const m = /^TP-(\d{8})-(\w{1,20})-([\w-]{12})$/.exec(String(code || '').trim());
+  if (!m || !secret) return null;
+  const want = Buffer.from(sig(`${m[1]}-${m[2]}`, secret));
+  const got = Buffer.from(m[3]);
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+  const until = Date.UTC(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6, 8), 23, 59, 59);
+  return until > now.getTime() ? until : null;
+}
+
+async function ask(prompt) {
+  if (DEEPSEEK) {
+    const r = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${DEEPSEEK}` },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 2000,
+        response_format: { type: 'json_object' },
+        messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
+      }),
+    });
+    if (!r.ok) throw new Error(`AI provider error ${r.status}`);
+    return (await r.json()).choices?.[0]?.message?.content || '';
+  }
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: MODEL, max_tokens: 2000, system: prompt.system, messages: [{ role: 'user', content: prompt.user }] }),
+  });
+  if (!r.ok) throw new Error(`AI provider error ${r.status}`);
+  return (await r.json()).content.map((b) => b.text || '').join('');
+}
+
 export default async function handler(req, res) {
-  const enabled = !!process.env.ANTHROPIC_API_KEY;
+  const enabled = !!(DEEPSEEK || ANTHROPIC);
   res.setHeader('cache-control', 'no-store');
 
-  if (req.method === 'GET') return res.status(200).json({ enabled });
+  if (req.method === 'GET') {
+    if (req.query?.code != null) {
+      const until = checkProCode(req.query.code, process.env.PRO_SECRET);
+      return res.status(until ? 200 : 403).json({ pro: !!until, until });
+    }
+    return res.status(200).json({ enabled });
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!enabled) return res.status(503).json({ error: 'Server-side AI feedback is not configured.' });
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (limited(ip)) return res.status(429).json({ error: 'Hourly limit reached. Try again later or add your own key in Settings.' });
+  if (limited(ip)) return res.status(429).json({ error: 'Hourly limit reached. Try again later.' });
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const { task, item, response, metrics } = body;
+  let body;
+  try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { body = {}; }
+  const { task, item, response, metrics, lang } = body;
   if (!RUBRICS[task]) return res.status(400).json({ error: 'Unknown task.' });
   if (!item || typeof response !== 'string') return res.status(400).json({ error: 'Missing item or response.' });
   if (response.length > 8000) return res.status(413).json({ error: 'Response is too long.' });
 
-  const prompt = buildPrompt({ task, item, response, metrics });
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 2000,
-        system: prompt.system,
-        messages: [{ role: 'user', content: prompt.user }],
-      }),
-    });
-    if (!r.ok) return res.status(502).json({ error: `AI provider error ${r.status}` });
-    const j = await r.json();
-    const text = j.content.map((b) => b.text || '').join('');
+    const text = await ask(buildPrompt({ task, item, response, metrics, lang }));
     const match = text.match(/\{[\s\S]*\}/);
     if (!match) return res.status(502).json({ error: 'Unreadable AI answer.' });
     // Raw rubric JSON; the client normalizes it with normalizeResult().
     return res.status(200).json(JSON.parse(match[0]));
-  } catch {
-    return res.status(500).json({ error: 'AI feedback failed.' });
+  } catch (err) {
+    return res.status(502).json({ error: err.message?.startsWith('AI provider') ? err.message : 'AI feedback failed.' });
   }
 }

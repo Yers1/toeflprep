@@ -2,7 +2,8 @@
 
 import { html, mount, $, uid, toast, wordCount } from '../core/ui.js';
 import { addAttempt, updateAttempt, seenCount } from '../core/store.js';
-import { aiMode, evaluate } from '../core/ai.js';
+import { aiMode, evaluate, PRO_OFFER } from '../core/ai.js';
+import { track } from '../core/track.js';
 import { TASKS } from '../tasks/index.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
@@ -157,6 +158,15 @@ export default function practiceTask(outlet, { task }, query) {
         draw();
         btn.textContent = 'AI feedback added';
       } catch (err) {
+        if (err.quota) {
+          track('paywall_shown', { task });
+          mount(btn.parentElement, html`<div class="card">
+            <p><strong>${err.message}</strong></p>
+            <p>Pro: unlimited AI checks, ${PRO_OFFER.price}, one payment. Your free checks come back tomorrow.</p>
+            <p class="row gap-s"><a class="btn btn-primary" href="/api/pro?buy=1">Get Pro</a><a class="btn btn-ghost" href="#/settings">I have a code</a></p>
+          </div>`);
+          return;
+        }
         toast(err.message, 'error');
         btn.disabled = false;
         btn.textContent = 'Get AI rater feedback';

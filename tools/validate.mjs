@@ -205,6 +205,24 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   }
 }
 
+// ---- Pro codes and the error tracker ------------------------------------
+{
+  const { makeProCode, checkProCode } = await import('../api/evaluate.js');
+  const { errorStats } = await import('../src/views/errors.js');
+  const now = new Date('2026-12-01T10:00:00Z');
+  const code = makeProCode(30, 'kaspi01', 's3cret', now);
+  check(checkProCode(code, 's3cret', now) > now.getTime(), 'pro: a fresh code must be valid');
+  check(checkProCode(code, 'other', now) === null, 'pro: a code must fail with another secret');
+  check(checkProCode(code.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')), 's3cret', now) === null, 'pro: a tampered code must fail');
+  check(checkProCode(code, 's3cret', new Date('2027-02-01')) === null, 'pro: an expired code must fail');
+  const t = now.getTime(), D = 86400000;
+  const att = (ts, words, types) => ({ ts, detail: { words, result: { method: 'ai', corrections: types.map((type) => ({ original: 'x', corrected: 'y', type })) } } });
+  const st = errorStats([att(t - D, 100, ['article']), att(t - 8 * D, 100, ['article', 'article', 'bogus']), { ts: t, detail: { words: 50, result: { method: 'local' } } }], t);
+  const art = st.types.find((g) => g.type === 'article');
+  check(st.responses === 2 && art.total === 3 && art.rateNow === 1 && art.ratePrev === 2, 'errors: per-100-word rates this week vs last week');
+  check(st.types.some((g) => g.type === 'other'), 'errors: unknown types fall back to other');
+}
+
 // ---- scoring calibration --------------------------------------------------
 const cal = runCalibration(check);
 
