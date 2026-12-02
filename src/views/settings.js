@@ -2,6 +2,7 @@ import { html, mount, $, toast, confirmDialog } from '../core/ui.js';
 import { settings, updateSettings, getApiKey, setApiKey, resetAll, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { PROVIDERS, serverAvailable, aiMode, evaluate, explainLang } from '../core/ai.js';
 import { loadVoices, speak, support, hasNaturalVoice } from '../core/audio.js';
+import { ready, currentUser, signIn, signOut, deleteCloud } from '../core/account.js';
 
 function statusLine(mode) {
   if (mode.mode === 'server') return { tone: 'good', text: 'Active: server-side AI — no key needed for this deployment.' };
@@ -21,6 +22,8 @@ export default async function settingsView(outlet, params = {}, query = {}) {
   const key = getApiKey();
   const q = aiQuota();
   const lang = explainLang();
+  await ready;
+  const user = currentUser();
 
   mount(outlet, html`
     <section class="page narrow">
@@ -88,7 +91,10 @@ export default async function settingsView(outlet, params = {}, query = {}) {
 
       <section class="card">
         <h2>Data</h2>
-        <p class="muted">Progress is saved only in this browser. Export it from <a href="#/history">History</a> to move it to another device.</p>
+        ${user ? html`<p class="notice good">Signed in as ${user.email}. Progress and Pro are saved to this account and appear on any device where you sign in.</p>
+          <p><button class="btn btn-ghost js-signout" type="button">Sign out</button></p>`
+        : html`<p class="muted">Progress is saved only in this browser. Sign in with Google to keep it on all your devices (optional; practice stays free without an account).</p>
+          <p><button class="btn btn-primary js-signin" type="button">Sign in with Google</button></p>`}
         <button class="btn btn-danger js-reset" type="button">Delete all progress</button>
       </section>
     </section>`);
@@ -145,8 +151,11 @@ export default async function settingsView(outlet, params = {}, query = {}) {
   });
 
   $('.js-theme-form', outlet).addEventListener('change', (e) => updateSettings({ theme: e.target.value }));
+  $('.js-signin', outlet)?.addEventListener('click', () => signIn('#/settings').catch((err) => toast(err.message, 'error')));
+  $('.js-signout', outlet)?.addEventListener('click', async () => { await signOut(); toast('Signed out. Progress stays on this device too.'); settingsView(outlet); });
   $('.js-reset', outlet).addEventListener('click', async () => {
-    if (await confirmDialog('Delete all attempts, tests, plan and settings on this device? This cannot be undone.', { okLabel: 'Delete everything', danger: true })) {
+    if (await confirmDialog(`Delete all attempts, tests, plan and settings on this device${user ? ' and in your account' : ''}? This cannot be undone.`, { okLabel: 'Delete everything', danger: true })) {
+      if (user) await deleteCloud();
       resetAll();
       setApiKey('', false);
       toast('All progress deleted');

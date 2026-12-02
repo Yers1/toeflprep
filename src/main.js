@@ -4,6 +4,7 @@ import { settings, aiQuota } from './core/store.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
 import { track } from './core/track.js';
+import './core/account.js'; // optional Google account: starts syncing if this browser signed in before
 
 const routes = [
   { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Dashboard' },
@@ -55,14 +56,7 @@ async function render() {
 
   $$('.nav a').forEach((a) => a.setAttribute('aria-current', route && a.dataset.nav === route.nav ? 'page' : 'false'));
   document.body.classList.toggle('focus-mode', !!route?.focus);
-  // Top "Get Pro" button on every page; a quiet Pro badge once bought; none on the Pro page itself.
-  const proTop = $('.js-pro-top');
-  if (proTop) {
-    const pro = aiQuota().pro;
-    proTop.textContent = pro ? 'Pro ✓' : 'Get Pro · $2.99';
-    proTop.classList.toggle('is-pro', pro);
-    proTop.hidden = route?.nav === 'pro';
-  }
+  proButton(route);
 
   if (!route) {
     mount(outlet, html`<section class="page"><h1>Page not found</h1><p><a href="#/">Back to the dashboard</a></p></section>`);
@@ -90,6 +84,16 @@ async function render() {
   outlet.focus({ preventScroll: true });
 }
 
+// Top "Get Pro" button on every page; a quiet Pro badge once bought; none on the Pro page itself.
+function proButton(route = routes.find((r) => r.path.test(parseHash().path))) {
+  const proTop = $('.js-pro-top');
+  if (!proTop) return;
+  const pro = aiQuota().pro;
+  proTop.textContent = pro ? 'Pro ✓' : 'Get Pro · $2.99';
+  proTop.classList.toggle('is-pro', pro);
+  proTop.hidden = route?.nav === 'pro';
+}
+
 function applyTheme() {
   const t = settings().theme;
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
@@ -97,7 +101,7 @@ function applyTheme() {
 }
 
 window.addEventListener('hashchange', render);
-window.addEventListener('tp:data', applyTheme);
+window.addEventListener('tp:data', () => { applyTheme(); proButton(); });
 
 $('.nav-toggle')?.addEventListener('click', (e) => {
   const open = document.body.classList.toggle('nav-open');

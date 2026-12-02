@@ -5,6 +5,7 @@
 import { html, raw, mount, $, toast } from '../core/ui.js';
 import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro } from '../core/ai.js';
+import { ready, currentUser, signIn } from '../core/account.js';
 import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { TESTS } from '../../content/index.js';
@@ -38,6 +39,7 @@ const FAQ = [
   ['Will it charge me again?', 'No. One payment for 30 days. Nothing renews; when it ends, the free plan stays.'],
   ['Which cards work?', 'Visa and Mastercard from most banks, plus Apple Pay and Google Pay. Cards issued in Russia are not accepted by our payment provider.'],
   ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate against the ETS criteria, made to show your repeating mistakes. Only ETS gives official scores.'],
+  ['Can I use Pro on my phone too?', 'Yes. You sign in with Google before paying, and Pro is saved to that account. Sign in with the same account on any device; your progress comes along.'],
   ['I already have a code', 'Type it in the promo field: a Pro code turns Pro on at once, a discount code is applied at checkout.'],
 ];
 
@@ -73,11 +75,18 @@ export default async function proView(outlet, params, query) {
   else if (query.pro) {
     try {
       await redeemPro(query.pro);
-      note = html`<p class="notice good">Pro is on. Your code: <code>${query.pro}</code>. Save it: enter it here on another device to turn Pro on there.</p>`;
+      note = html`<p class="notice good">Pro is on and saved to your Google account: sign in with it on your phone to use Pro there. Backup code: <code>${query.pro}</code></p>`;
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
       note = html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
     }
+  }
+  await ready;
+  const user = currentUser();
+  // Back from the Google sign-in that the buy button started: go on to the checkout.
+  if (user && query.checkout != null && !aiQuota().pro) {
+    location.href = `/api/pro?buy=1${/^[A-Z0-9]{3,20}$/.test(query.checkout) ? `&code=${query.checkout}` : ''}`;
+    return;
   }
   const q = aiQuota();
   const free = [
@@ -127,7 +136,7 @@ export default async function proView(outlet, params, query) {
             <label class="field"><span>Promo code (optional)</span>
               <input name="code" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. CLIMB35"></label>
             <button class="btn pro-cta" type="submit">Get Pro · $2.99</button>
-            <p class="small">One card payment, no subscription. Through Dodo Payments; your Pro code appears right after paying.</p>
+            <p class="small">${user ? `Signed in as ${user.email}: Pro is saved to this account.` : 'First you sign in with Google, so Pro and your progress work on your phone and laptop.'} One card payment through Dodo Payments, no subscription.</p>
             <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
           </form>`}
         </article>
@@ -161,6 +170,9 @@ export default async function proView(outlet, params, query) {
     code = code.toUpperCase();
     if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return toast('This promo code is not valid.', 'error');
     btn.disabled = true;
+    if (!currentUser()) {
+      return signIn(`#/pro?checkout=${code}`).catch((err) => { btn.disabled = false; toast(err.message, 'error'); });
+    }
     location.href = `/api/pro?buy=1${code ? `&code=${code}` : ''}`;
   });
 }

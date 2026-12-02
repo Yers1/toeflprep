@@ -1,5 +1,6 @@
 // Local persistence. Everything lives in this browser; nothing is sent anywhere
-// except the text sent for optional AI feedback.
+// except the text sent for optional AI feedback, and, after an optional Google
+// sign-in, this same data to the user's own row in Supabase (core/account.js).
 
 import { uid } from './ui.js';
 import { track } from './track.js';
@@ -56,10 +57,13 @@ export function load() {
   return cache;
 }
 
-function persist() {
+function save() {
   if (!safeSet(localStorage, KEY, JSON.stringify(cache))) {
     console.warn('Could not save progress (storage full or blocked).');
   }
+}
+function persist() {
+  save();
   window.dispatchEvent(new CustomEvent('tp:data'));
 }
 
@@ -195,22 +199,33 @@ export function exportData() {
 }
 
 export function importData(text) {
-  const parsed = JSON.parse(text);
+  return mergeData(JSON.parse(text));
+}
+
+// Adds what this device lacks from another copy (an export file or the account's
+// cloud row); what is here wins. Pro: the later end date wins. silent = no tp:data.
+export function mergeData(parsed, { silent = false } = {}) {
   if (!parsed || !Array.isArray(parsed.attempts)) throw new Error('This file is not a TOEFL Prep export.');
   const d = load();
-  const known = new Set(d.attempts.map((a) => a.id));
-  const incoming = parsed.attempts.filter((a) => a && a.id && !known.has(a.id));
-  d.attempts = [...incoming, ...d.attempts].sort((a, b) => b.ts - a.ts);
-  if (Array.isArray(parsed.external)) {
-    const ext = new Set(d.external.map((x) => x.id));
-    d.external = [...parsed.external.filter((x) => x && !ext.has(x.id)), ...d.external];
-  }
+  const fresh = (list, add) => { const ids = new Set(list.map((x) => x.id)); return (add || []).filter((x) => x?.id && !ids.has(x.id)); };
+  const incoming = fresh(d.attempts, parsed.attempts);
+  d.attempts = [...incoming, ...d.attempts].sort((a, b) => b.ts - a.ts).slice(0, 800);
+  d.external = [...fresh(d.external, parsed.external), ...d.external];
+  d.custom.push(...fresh(d.custom, parsed.custom));
   if (!d.plan && parsed.plan) d.plan = parsed.plan;
-  if (parsed.cards) for (const [id, st] of Object.entries(parsed.cards)) if (!d.cards[id]) d.cards[id] = st;
-  if (Array.isArray(parsed.custom)) { const ids = new Set(d.custom.map((c) => c.id)); d.custom.push(...parsed.custom.filter((c) => c?.id && !ids.has(c.id))); }
-  if (parsed.drill?.log) for (const [day, st] of Object.entries(parsed.drill.log)) if (!d.drill.log[day]) d.drill.log[day] = st;
-  persist();
+  for (const k of ['cards', 'drill', 'course', 'official', 'seen']) if (parsed[k]) d[k] = fill(d[k] || {}, parsed[k]);
+  if ((parsed.ai?.proUntil || 0) > (d.ai?.proUntil || 0)) Object.assign((d.ai ||= {}), { code: parsed.ai.code, proUntil: parsed.ai.proUntil });
+  if (silent) save(); else persist();
   return incoming.length;
+}
+
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+function fill(dst, src) {
+  for (const [k, v] of Object.entries(src)) {
+    if (!(k in dst)) dst[k] = v;
+    else if (isObj(dst[k]) && isObj(v)) fill(dst[k], v);
+  }
+  return dst;
 }
 
 export function resetAll() {
