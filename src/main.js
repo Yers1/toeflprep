@@ -1,6 +1,6 @@
 // App entry: hash router, shell navigation, theme.
 
-import { settings } from './core/store.js';
+import { settings, aiQuota } from './core/store.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
 import { track } from './core/track.js';
@@ -55,6 +55,14 @@ async function render() {
 
   $$('.nav a').forEach((a) => a.setAttribute('aria-current', route && a.dataset.nav === route.nav ? 'page' : 'false'));
   document.body.classList.toggle('focus-mode', !!route?.focus);
+  // Top "Get Pro" button on every page; a quiet Pro badge once bought; none on the Pro page itself.
+  const proTop = $('.js-pro-top');
+  if (proTop) {
+    const pro = aiQuota().pro;
+    proTop.textContent = pro ? 'Pro ✓' : 'Get Pro · $2.99';
+    proTop.classList.toggle('is-pro', pro);
+    proTop.hidden = route?.nav === 'pro';
+  }
 
   if (!route) {
     mount(outlet, html`<section class="page"><h1>Page not found</h1><p><a href="#/">Back to the dashboard</a></p></section>`);

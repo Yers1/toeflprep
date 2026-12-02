@@ -917,3 +917,10 @@ details.card[open] > summary { margin-bottom: 1rem; }
 /* In a full test the exam bar owns Hide Time; the task's own button would be a second one. */
 .exam .js-hide-time { display: none; }
 @media (max-width: 800px) { .set-menu { left: 0; right: auto; } }
+
+/* Top bar with the Get Pro button on every app page */
+.topbar { display: flex; justify-content: flex-end; padding: .75rem clamp(16px, 3vw, 32px) 0; }
+.pro-top { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); font-weight: 800; min-height: 40px; padding-inline: 1rem; }
+.pro-top:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
+.pro-top.is-pro { background: var(--good-soft); border-color: var(--good-soft); color: var(--good); }
+body.focus-mode .topbar { display: none; }
