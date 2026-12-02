@@ -64,7 +64,8 @@ async function deepseek(model, prompt) {
     });
   } catch (e) { console.error('deepseek', model, e.name); return null; }
   if (!r.ok) { console.error('deepseek', model, r.status); return null; }
-  const j = await r.json();
+  const j = await r.json().catch(() => null);
+  if (!j) { console.error('deepseek', model, 'unreadable body'); return null; }
   const m = String(j.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/);
   try { return { json: JSON.parse(m[0]), usage: j.usage }; } catch {
     console.error('deepseek', model, 'no JSON, finish_reason', j.choices?.[0]?.finish_reason);

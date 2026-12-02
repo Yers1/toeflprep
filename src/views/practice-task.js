@@ -94,22 +94,28 @@ export default function practiceTask(outlet, { task }, query) {
         </div>
       </header>
       <div class="ets-frame">
-        ${meta.kind === 'objective' && task !== 'writing_sentence' ? html`<div class="task-bar"><span class="eyebrow"><b>${SECTIONS[meta.section].name}</b> | ${meta.name}</span><span class="bar-tools"><span class="timer-pill js-clock" role="timer" aria-label="Time spent">00:00:00</span>${raw(hideTimeButton)}</span></div>` : ''}
+        ${meta.kind === 'objective' && task !== 'writing_sentence' ? html`<div class="task-bar"><span class="eyebrow"><b>${SECTIONS[meta.section].name}</b> | ${meta.name}</span><span class="bar-tools"><span class="timer-pill js-timer js-clock" role="timer" aria-label="Time spent">00:00:00</span>${raw(hideTimeButton)}</span></div>` : ''}
         <div class="task-body"></div>
       </div>
       <div class="task-actions"></div>
       <div class="task-feedback" aria-live="polite"></div>
     </section>`);
 
-  const picker = $('.set-pick', outlet);
-  const closePicker = (e) => { if (picker.open && (e.type === 'click' ? !picker.contains(e.target) || e.target.closest('.set-row') : e.key === 'Escape')) picker.open = false; };
-  document.addEventListener('click', closePicker);
-  document.addEventListener('keydown', closePicker);
-
   if (!item) {
     mount($('.task-body', outlet), html`<p class="notice">No practice sets for this task yet.</p>`);
     return;
   }
+
+  const picker = $('.set-pick', outlet);
+  const closePicker = (e) => {
+    if (!picker.open) return;
+    if (e.type === 'click' ? !picker.contains(e.target) || e.target.closest('.set-row') : e.key === 'Escape') {
+      picker.open = false;
+      if (e.key === 'Escape') $('summary', picker).focus();
+    }
+  };
+  document.addEventListener('click', closePicker);
+  document.addEventListener('keydown', closePicker);
 
   const body = $('.task-body', outlet);
   const actions = $('.task-actions', outlet);
@@ -139,7 +145,7 @@ export default function practiceTask(outlet, { task }, query) {
     controller?.destroy?.();
     const timed = clockHandle != null;
     clearInterval(clockHandle);
-    $('.js-clock', outlet)?.remove();
+    $('.js-clock', outlet)?.closest('.bar-tools')?.remove();
     addAttempt({
       kind: 'task', task, section: meta.section, setId: item.id, title: setTitle(task, item),
       score: { correct: g.correct, total: g.total }, detail: { response },

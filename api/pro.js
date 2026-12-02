@@ -29,6 +29,8 @@ export default async function handler(req, res) {
         }),
       });
       const j = await r.json().catch(() => ({}));
+      // A code Dodo does not know: back to the Pro page with a message, not a bare error.
+      if (!r.ok && req.query.code) return res.redirect(303, '/app#/pro?promo=invalid');
       if (!r.ok || !j.checkout_url) return res.status(502).send('Could not open the checkout. Please try again.');
       return res.redirect(303, j.checkout_url);
     }
@@ -38,7 +40,7 @@ export default async function handler(req, res) {
     const r = await fetch(`${BASE}/payments/${id}`, { headers: { authorization: `Bearer ${KEY}` } });
     const p = await r.json().catch(() => ({}));
     const paid = r.ok && p.status === 'succeeded' && (p.product_cart || []).some((i) => i.product_id === PRODUCT);
-    if (!paid) return res.redirect(303, '/app#/pro?pro=pending');
+    if (!paid) return res.redirect(303, `/app#/pro?pro=pending&pid=${encodeURIComponent(id)}`);
     // Same payment -> same code: the term starts at the payment date.
     const code = makeProCode(PRO_DAYS, id.slice(4, 24), process.env.PRO_SECRET, new Date(p.created_at || Date.now()));
     return res.redirect(303, `/app#/pro?pro=${encodeURIComponent(code)}`);

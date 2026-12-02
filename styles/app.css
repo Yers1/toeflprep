@@ -913,3 +913,7 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .pro-paid input { background: #0b2c55; border-color: #2b4a73; color: #fff; }
 .pro-paid input::placeholder { color: #8aa0bf; }
 .pro-paid .small { color: #9fb3cf; margin: 0; }
+
+/* In a full test the exam bar owns Hide Time; the task's own button would be a second one. */
+.exam .js-hide-time { display: none; }
+@media (max-width: 800px) { .set-menu { left: 0; right: auto; } }

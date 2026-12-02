@@ -29,13 +29,18 @@ const PRO_YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 export default async function proView(outlet, params, query) {
   // Return from the Dodo checkout: /api/pro sends the buyer here with ?pro=<code>.
   let note = '';
-  if (query.pro === 'pending') note = html`<p class="notice">Payment is not confirmed yet. Reload this page in a minute. If nothing changes, write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
+  if (query.promo === 'invalid') note = html`<p class="notice">This promo code was not found or has expired. Check the spelling, or buy without a code.</p>`;
+  else if (query.pro === 'pending') {
+    const pid = /^pay_\w{4,60}$/.test(query.pid || '') ? query.pid : '';
+    note = html`<p class="notice">Payment is not confirmed yet. ${pid ? html`Wait a minute, then <a href="/api/pro?payment_id=${pid}">check again</a>.` : 'Reload this page in a minute.'} If nothing changes, write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>${pid ? html` and mention <code>${pid}</code>` : ''}.</p>`;
+  }
   else if (query.pro) {
     try {
       await redeemPro(query.pro);
       note = html`<p class="notice good">Pro is on. Your code: <code>${query.pro}</code>. Save it: enter it here on another device to turn Pro on there.</p>`;
+      history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
-      note = html`<p class="notice">${err.message} Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
+      note = html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
     }
   }
   const q = aiQuota();
