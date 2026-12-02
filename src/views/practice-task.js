@@ -35,6 +35,28 @@ function setTitle(task, item) {
   return item.title || item.topic || item.scene || item.course || TASKS[task].name;
 }
 
+const CHECK = '<svg class="set-ico" viewBox="0 0 16 16" role="img" aria-label="done"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOCK = '<svg class="set-ico" viewBox="0 0 24 24" role="img" aria-label="Pro"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// Set picker: the free sets, then the Pro ones greyed with a lock and an Unlock link.
+function setPicker(task, sets, item, base) {
+  const row = (s, i) => html`<a class="set-row ${s.id === item?.id ? 'is-current' : ''} ${setLocked(i) ? 'is-locked' : ''}" href="${base}${encodeURIComponent(s.id)}"
+    ${s.id === item?.id ? raw('aria-current="true"') : ''}><span class="set-n">${i + 1}</span><span class="set-name">${setTitle(task, s)}</span>${seenCount(task, s.id) ? raw(CHECK) : ''}${setLocked(i) ? raw(LOCK) : ''}</a>`;
+  const idx = sets.map((_, i) => i);
+  const free = idx.filter((i) => !setLocked(i));
+  const pro = idx.filter((i) => setLocked(i));
+  const cur = sets.indexOf(item);
+  return html`
+    <details class="set-pick">
+      <summary><span>${cur + 1}. ${item ? setTitle(task, item) : 'Choose a set'}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="set-menu">
+        <p class="set-group">${pro.length ? 'Free' : 'Sets'}</p>
+        ${free.map((i) => row(sets[i], i))}
+        ${pro.length ? html`<div class="set-group set-group-pro"><span>Pro · ${pro.length} more sets</span><a href="#/pro">Unlock</a></div>${pro.map((i) => row(sets[i], i))}` : ''}
+      </div>
+    </details>`;
+}
+
 export default function practiceTask(outlet, { task }, query) {
   const meta = TASKS[task];
   if (!meta) {
@@ -66,11 +88,7 @@ export default function practiceTask(outlet, { task }, query) {
             : html`<a href="#/practice/reading_academic?focus=inference">Inference &amp; purpose drill</a> — only the question types you miss most.`}</p>` : ''}
         </div>
         <div class="task-head-tools">
-          <label class="select-wrap"><span class="sr-only">Choose a set</span>
-            <select class="js-set">
-              ${sets.map((s, i) => html`<option value="${s.id}" ${s.id === item?.id ? 'selected' : ''}>${i + 1}. ${setTitle(task, s)}${setLocked(i) ? ' 🔒' : ''}${seenCount(task, s.id) ? ' ✓' : ''}</option>`)}
-            </select>
-          </label>
+          ${setPicker(task, sets, item, base)}
           ${RUBRICS[task] ? html`<a class="btn btn-ghost" href="#/criteria?task=${task}">Criteria</a>` : ''}
           <a class="btn btn-ghost" href="#/feedback?task=${task}&set=${encodeURIComponent(item?.id || '')}">Report a mistake</a>
         </div>
@@ -83,9 +101,10 @@ export default function practiceTask(outlet, { task }, query) {
       <div class="task-feedback" aria-live="polite"></div>
     </section>`);
 
-  $('.js-set', outlet).addEventListener('change', (e) => {
-    location.hash = `${base}${encodeURIComponent(e.target.value)}`;
-  });
+  const picker = $('.set-pick', outlet);
+  const closePicker = (e) => { if (picker.open && (e.type === 'click' ? !picker.contains(e.target) || e.target.closest('.set-row') : e.key === 'Escape')) picker.open = false; };
+  document.addEventListener('click', closePicker);
+  document.addEventListener('keydown', closePicker);
 
   if (!item) {
     mount($('.task-body', outlet), html`<p class="notice">No practice sets for this task yet.</p>`);
@@ -237,7 +256,10 @@ export default function practiceTask(outlet, { task }, query) {
     clockHandle = setInterval(() => { const el = $('.js-clock', outlet); if (el) el.textContent = spent(); }, 1000);
   }
 
-  return () => { clearInterval(clockHandle); controller?.destroy?.(); };
+  return () => {
+    clearInterval(clockHandle); controller?.destroy?.();
+    document.removeEventListener('click', closePicker); document.removeEventListener('keydown', closePicker);
+  };
 }
 
 function slim(result) {
