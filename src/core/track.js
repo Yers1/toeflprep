@@ -17,12 +17,27 @@ function uid() {
   } catch { return 'anon'; }
 }
 
+// Where this browser first came from: the referring site (tiktok.com, threads.net…)
+// and any utm_* tags in the link. Saved on the first visit, sent with every event.
+function source() {
+  try {
+    const saved = localStorage.getItem('tp3:src');
+    if (saved) return JSON.parse(saved);
+    const ref = document.referrer ? new URL(document.referrer).hostname : '';
+    const s = { $initial_referring_domain: ref && ref !== location.hostname ? ref : '$direct' };
+    const q = new URLSearchParams(location.search);
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (q.get(k)) s[`$initial_${k}`] = q.get(k);
+    localStorage.setItem('tp3:src', JSON.stringify(s));
+    return s;
+  } catch { return {}; }
+}
+
 const off = () => !KEY || location.hostname === 'localhost' || location.protocol === 'file:';
 const payload = (event, props) => JSON.stringify({
   api_key: KEY,
   event,
   distinct_id: uid(),
-  properties: { ...props, $current_url: location.href, $process_person_profile: false },
+  properties: { ...source(), ...props, $current_url: location.href, $process_person_profile: false },
 });
 
 export function track(event, props = {}) {
