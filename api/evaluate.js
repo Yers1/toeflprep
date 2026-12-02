@@ -43,37 +43,42 @@ export function checkProCode(code, secret, now = new Date()) {
   return until > now.getTime() ? until : null;
 }
 
-// One DeepSeek call; returns the parsed rubric JSON or null when the answer
-// has no JSON (a reasoning model can spend its budget thinking).
+// One DeepSeek call; returns { json, usage }, or null when it fails, hangs or
+// returns no JSON (so the caller can fall back). Failures are logged for Vercel logs.
 async function deepseek(model, prompt) {
-  const r = await fetch('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${DEEPSEEK}` },
-    body: JSON.stringify({
-      model,
-      // Thinking off: the rubric JSON needs no long reasoning, and it would
-      // cost ~12 ₸ and ~50 s per check on v4-pro (measured 1 Dec 2026).
-      reasoning_effort: 'none',
-      max_tokens: 3000,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
-    }),
-  });
-  if (!r.ok) return null;
+  let r;
+  try {
+    r = await fetch('https://api.deepseek.com/chat/completions', {
+      signal: AbortSignal.timeout(60_000),
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${DEEPSEEK}` },
+      body: JSON.stringify({
+        model,
+        // Thinking off: the rubric JSON needs no long reasoning, and it would
+        // cost ~12 ₸ and ~50 s per check on v4-pro (measured 1 Dec 2026).
+        reasoning_effort: 'none',
+        max_tokens: 3000,
+        response_format: { type: 'json_object' },
+        messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
+      }),
+    });
+  } catch (e) { console.error('deepseek', model, e.name); return null; }
+  if (!r.ok) { console.error('deepseek', model, r.status); return null; }
   const j = await r.json();
-  usage = j.usage || usage;
   const m = String(j.choices?.[0]?.message?.content || '').match(/\{[\s\S]*\}/);
-  try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
+  try { return { json: JSON.parse(m[0]), usage: j.usage }; } catch {
+    console.error('deepseek', model, 'no JSON, finish_reason', j.choices?.[0]?.finish_reason);
+    return null;
+  }
 }
-let usage = null; // last DeepSeek token usage, sent back in a header for cost checks
 
 async function ask(prompt) {
   if (DEEPSEEK) {
     // Strong model first; the fast one answers if it fails, so a check never dies.
     const main = await deepseek(MODEL, prompt);
-    if (main) return { json: main, model: MODEL };
+    if (main) return { ...main, model: MODEL };
     const fallback = await deepseek('deepseek-flash', prompt);
-    if (fallback) return { json: fallback, model: 'deepseek-flash' };
+    if (fallback) return { ...fallback, model: 'deepseek-flash' };
     throw new Error('AI provider error');
   }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -110,9 +115,11 @@ export default async function handler(req, res) {
   if (!RUBRICS[task]) return res.status(400).json({ error: 'Unknown task.' });
   if (!item || typeof response !== 'string') return res.status(400).json({ error: 'Missing item or response.' });
   if (response.length > 8000) return res.status(413).json({ error: 'Response is too long.' });
+  // item and metrics also go into the prompt: cap the whole body so nobody pays us by the megabyte.
+  if (JSON.stringify(body).length > 20000) return res.status(413).json({ error: 'Request is too large.' });
 
   try {
-    const { json, model } = await ask(buildPrompt({ task, item, response, metrics, lang }));
+    const { json, model, usage } = await ask(buildPrompt({ task, item, response, metrics, lang }));
     res.setHeader('x-ai-model', model);
     if (usage) res.setHeader('x-ai-tokens', `${usage.prompt_tokens || 0} in / ${usage.completion_tokens || 0} out`);
     // Raw rubric JSON; the client normalizes it with normalizeResult().

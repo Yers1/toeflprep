@@ -57,10 +57,30 @@ export class Countdown {
   }
 }
 
+// ETS shows the clock as 00:06:51.
+export function etsClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
+}
+
 // Renders a timer pill that turns amber in the last 20% and red in the last 10%.
 export function timerPill(el, left, total) {
   const s = Math.max(0, Math.ceil(left));
-  el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  el.textContent = etsClock(s);
   const r = total ? left / total : 1;
   el.dataset.state = r <= 0.1 ? 'critical' : r <= 0.2 ? 'warn' : 'ok';
+}
+
+// ETS "Hide Time": a .js-hide-time button hides the .js-timer in the same bar.
+export const hideTimeButton = '<button class="ets-link js-hide-time" type="button" aria-pressed="false">Hide Time</button>';
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.js-hide-time');
+    const t = b?.parentElement.querySelector('.js-timer');
+    if (!t) return;
+    const off = t.classList.toggle('is-hidden');
+    b.textContent = off ? 'Show Time' : 'Hide Time';
+    b.setAttribute('aria-pressed', String(off));
+  });
 }

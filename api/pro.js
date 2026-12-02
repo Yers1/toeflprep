@@ -1,7 +1,7 @@
 // Pro purchase through Dodo Payments (merchant of record), no database.
 // GET /api/pro?buy=1[&code=X] -> 303 to a Dodo hosted checkout (X = discount code)
 // GET /api/pro?payment_id=…   -> Dodo's return URL: verifies the payment with
-//                                Dodo, then 303 to Settings with the Pro code.
+//                                Dodo, then 303 to #/pro with the Pro code.
 // Env: DODO_API_KEY, DODO_PRODUCT_ID (copy from the Dodo dashboard),
 //      PRO_SECRET, optional DODO_MODE=test.
 import { makeProCode } from './evaluate.js';
@@ -38,10 +38,10 @@ export default async function handler(req, res) {
     const r = await fetch(`${BASE}/payments/${id}`, { headers: { authorization: `Bearer ${KEY}` } });
     const p = await r.json().catch(() => ({}));
     const paid = r.ok && p.status === 'succeeded' && (p.product_cart || []).some((i) => i.product_id === PRODUCT);
-    if (!paid) return res.redirect(303, '/app.html#/settings?pro=pending');
+    if (!paid) return res.redirect(303, '/app#/pro?pro=pending');
     // Same payment -> same code: the term starts at the payment date.
     const code = makeProCode(PRO_DAYS, id.slice(4, 24), process.env.PRO_SECRET, new Date(p.created_at || Date.now()));
-    return res.redirect(303, `/app.html#/settings?pro=${encodeURIComponent(code)}`);
+    return res.redirect(303, `/app#/pro?pro=${encodeURIComponent(code)}`);
   } catch {
     return res.status(502).send('Payment service is not responding. Please try again in a minute.');
   }

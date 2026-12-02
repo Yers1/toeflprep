@@ -559,7 +559,7 @@ audio { width: 100%; max-width: 420px; height: 40px; }
 
 /* exam */
 /* ETS-style bar: the same deep blue in both themes, white controls. */
-.exam { padding: 0 0 64px; --ets: #1f5fb0; --ets-ink: #ffffff; }
+.exam { padding: 0 0 64px; --ets: #0d6f79; --ets-ink: #ffffff; }
 .exam-stage { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
 .exam-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .75rem 1rem; padding: .55rem clamp(12px, 2.5vw, 24px); background: var(--ets); color: var(--ets-ink); margin-bottom: 1.5rem; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .exam-where { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: .3rem .9rem; flex-wrap: wrap; text-align: center; }
@@ -573,7 +573,7 @@ audio { width: 100%; max-width: 420px; height: 40px; }
 .ets-btn:disabled { opacity: .45; cursor: default; }
 .ets-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .ets-next { background: #fff; color: var(--ets); border-color: #fff; }
-.ets-next:hover:not(:disabled) { background: #e8f0fb; }
+.ets-next:hover:not(:disabled) { background: #e3f3f4; }
 .exam-bar .timer-pill { background: transparent; color: var(--ets-ink); padding: .3rem .4rem; min-width: 0; font-size: 1.05rem; }
 .exam-bar .timer-pill[data-state="warn"] { background: #fde68a; color: #7c2d12; }
 .exam-bar .timer-pill[data-state="critical"] { background: #fecaca; color: #991b1b; }
@@ -588,7 +588,7 @@ audio { width: 100%; max-width: 420px; height: 40px; }
 .ets-legend .unseen::before, .ets-grid .unseen { background: #9ca3af; }
 .ets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .45rem; margin-bottom: 1.2rem; }
 .ets-grid button { border: 0; color: #fff; font-weight: 700; border-radius: 6px; padding: .6rem 0; cursor: pointer; }
-.ets-grid button.current { outline: 3px solid var(--ets, #1f5fb0); outline-offset: 2px; }
+.ets-grid button.current { outline: 3px solid var(--ets, #0d6f79); outline-offset: 2px; }
 .exam-card { max-width: 720px; margin: 2rem auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 4vw, 36px); box-shadow: var(--shadow); }
 .exam-sections { list-style: none; padding: 0; }
 .exam-sections li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
@@ -618,7 +618,9 @@ audio { width: 100%; max-width: 420px; height: 40px; }
 /* criteria */
 .tabs { display: flex; gap: .35rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 1.5rem; }
 .tab { background: none; border: 0; font: inherit; font-weight: 550; color: var(--muted); padding: .7rem .9rem; border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px; }
-.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab[aria-selected="true"], .tab[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+a.tab { text-decoration: none; }
+.pro-table td:first-child { font-weight: 550; }
 .crit-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
 .crit-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
 .crit-card p { font-size: .92rem; margin: 0; }
@@ -701,7 +703,7 @@ details.card[open] > summary { margin-bottom: 1rem; }
 }
 @media (max-width: 560px) {
   .dash-meta { gap: 1rem; }
-  .exam-bar { top: 53px; }
+  .exam-bar, .ets-frame .task-bar { top: 53px; }
   body.focus-mode .exam-bar { top: 0; }
   .exam-where { order: -1; flex-basis: 100%; }
   .exam-tools { flex: 1; justify-content: space-between; }
@@ -823,3 +825,36 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .lock-card h1 { margin: .8rem 0 .6rem; font-size: 1.6rem; }
 .lock-card p { max-width: 52ch; margin-inline: auto; }
 .lock-card .row { justify-content: center; margin-top: 1.2rem; }
+
+/* ETS-style exam window for practice (looks like the TOEFL iBT 2026 screens) */
+.ets-frame { --teal: #0d6f79; --teal-ink: #fff; --tool-off: #e4e7ea; --tool-off-ink: #6b7280; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: clip; margin-bottom: 1rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ets-frame { --teal: #3fb0ba; --teal-ink: #06252a; --tool-off: #24344b; --tool-off-ink: #9aa7b8; } }
+:root[data-theme="dark"] .ets-frame { --teal: #3fb0ba; --teal-ink: #06252a; --tool-off: #24344b; --tool-off-ink: #9aa7b8; }
+.ets-frame .task-bar { margin: 0; padding: .45rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 5; }
+.ets-frame .task-bar .eyebrow { text-transform: none; letter-spacing: 0; font-size: .92rem; color: var(--text); font-weight: 400; }
+.ets-frame .task-bar .eyebrow b { font-weight: 650; }
+.bar-tools { display: inline-flex; align-items: center; gap: .6rem; }
+.ets-frame .timer-pill { background: none; padding: .2rem .3rem; min-width: 0; font-size: .95rem; }
+.timer-pill.is-hidden, .ets-wc.is-hidden { visibility: hidden; }
+.ets-link { background: none; border: 0; padding: .2rem .1rem; font: 600 .85rem/1 var(--font); color: var(--teal, var(--accent)); cursor: pointer; }
+.ets-link:hover { text-decoration: underline; }
+.ets-frame .task-body { padding: 1.1rem 1.25rem 1.25rem; }
+.ets-frame .task-body > .free > .task-bar, .ets-frame .task-body > .bas > .task-bar, .ets-frame .task-body > div > .task-bar:first-child { margin: -1.1rem -1.25rem 1.1rem; }
+.ets-frame .prompt-card, .ets-frame .passage { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+.ets-frame .split { gap: 0; }
+.ets-frame .split-left { padding-right: 1.25rem; top: 52px; }
+.ets-frame .split-right { padding-left: 1.25rem; border-left: 1px solid var(--line); min-height: 100%; }
+@media (max-width: 900px) { .ets-frame .split-left { padding-right: 0; } .ets-frame .split-right { padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 1rem; } }
+.ets-frame .email-head { background: none; border: 0; padding: 0 0 .75rem; font-size: .95rem; }
+.ets-frame .email-head span { color: var(--text); width: auto; margin-right: .3rem; text-decoration: underline; }
+.your-label { margin: 0 0 .5rem; }
+.ets-toolbar { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; padding: .5rem; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--surface-2); }
+.ets-tool { background: var(--teal, var(--accent)); color: var(--teal-ink, #fff); border: 0; border-radius: 6px; padding: .45rem .8rem; font: 600 .85rem/1 var(--font); cursor: pointer; min-height: 34px; }
+.ets-tool:disabled { background: var(--tool-off, #e4e7ea); color: var(--tool-off-ink, #6b7280); cursor: default; }
+.ets-toolbar .js-hide-wc { margin-left: auto; }
+.ets-wc { font: 600 .9rem/1 var(--mono); min-width: 2.5ch; text-align: right; }
+.ets-toolbar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; border-color: var(--teal, var(--accent)); }
+.ets-frame .composer-foot { margin: .4rem 0 .9rem; }
+.discussion-students .post { border-top: 0; padding: 0 0 .9rem; }
+.ets-frame .post-prof { margin-top: 1rem; }
+.task-bar .eyebrow .bas-count { font: inherit; letter-spacing: inherit; }

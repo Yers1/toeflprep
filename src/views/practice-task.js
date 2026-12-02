@@ -1,11 +1,12 @@
 // Single-task practice: pick a set, work through it, get feedback, save.
 
-import { html, mount, $, uid, toast, wordCount } from '../core/ui.js';
+import { html, raw, mount, $, uid, toast, wordCount } from '../core/ui.js';
+import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, updateAttempt, seenCount } from '../core/store.js';
 import { aiMode, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { setLocked, lockScreen } from '../core/access.js';
-import { TASKS } from '../tasks/index.js';
+import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
 import { RUBRICS } from '../data/rubrics.js';
@@ -67,14 +68,17 @@ export default function practiceTask(outlet, { task }, query) {
         <div class="task-head-tools">
           <label class="select-wrap"><span class="sr-only">Choose a set</span>
             <select class="js-set">
-              ${sets.map((s, i) => html`<option value="${s.id}" ${s.id === item?.id ? 'selected' : ''}>${i + 1}. ${setTitle(task, s)}${setLocked(i) ? ' · Pro' : ''}${seenCount(task, s.id) ? ' ✓' : ''}</option>`)}
+              ${sets.map((s, i) => html`<option value="${s.id}" ${s.id === item?.id ? 'selected' : ''}>${i + 1}. ${setTitle(task, s)}${setLocked(i) ? ' 🔒' : ''}${seenCount(task, s.id) ? ' ✓' : ''}</option>`)}
             </select>
           </label>
           ${RUBRICS[task] ? html`<a class="btn btn-ghost" href="#/criteria?task=${task}">Criteria</a>` : ''}
           <a class="btn btn-ghost" href="#/feedback?task=${task}&set=${encodeURIComponent(item?.id || '')}">Report a mistake</a>
         </div>
       </header>
-      <div class="task-body"></div>
+      <div class="ets-frame">
+        ${meta.kind === 'objective' && task !== 'writing_sentence' ? html`<div class="task-bar"><span class="eyebrow"><b>${SECTIONS[meta.section].name}</b> | ${meta.name}</span><span class="bar-tools"><span class="timer-pill js-clock" role="timer" aria-label="Time spent">00:00:00</span>${raw(hideTimeButton)}</span></div>` : ''}
+        <div class="task-body"></div>
+      </div>
       <div class="task-actions"></div>
       <div class="task-feedback" aria-live="polite"></div>
     </section>`);
@@ -98,7 +102,7 @@ export default function practiceTask(outlet, { task }, query) {
   let clockHandle = null;
   const spent = () => {
     const s = Math.floor((Date.now() - started) / 1000);
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    return etsClock(s);
   };
 
   function nextSetLink() {
@@ -172,7 +176,7 @@ export default function practiceTask(outlet, { task }, query) {
           mount(btn.parentElement, html`<div class="card">
             <p><strong>${err.message}</strong></p>
             <p>Pro: unlimited AI checks, ${PRO_OFFER.price}, one payment. Your free checks come back on Monday.</p>
-            <p class="row gap-s"><a class="btn btn-primary" href="/api/pro?buy=1">Get Pro</a><a class="btn btn-ghost" href="#/settings">I have a code</a></p>
+            <p class="row gap-s"><a class="btn btn-primary" href="#/pro">Get Pro</a><a class="btn btn-ghost" href="#/pro">I have a promo code</a></p>
           </div>`);
           return;
         }
@@ -230,7 +234,6 @@ export default function practiceTask(outlet, { task }, query) {
   if (meta.kind === 'objective' && task !== 'writing_sentence') {
     mount(actions, html`<div class="row end"><button class="btn btn-primary js-check" type="button">Check answers</button></div>`);
     $('.js-check', actions).addEventListener('click', () => finishObjective(controller.collect()));
-    $('.page-task', outlet).insertAdjacentHTML('beforeend', '<span class="timer-pill practice-clock js-clock" role="timer" aria-label="Time spent">0:00</span>');
     clockHandle = setInterval(() => { const el = $('.js-clock', outlet); if (el) el.textContent = spent(); }, 1000);
   }
 

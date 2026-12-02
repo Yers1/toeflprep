@@ -9,6 +9,7 @@ import { repeat } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
 import { HARD } from '../../content/bank/hard_repeat.js';
 import { words } from '../analyzers/writing.js';
+import { listeningTabs } from './drill.js';
 
 const SIZE = 7;
 const POOLS = {
@@ -45,8 +46,9 @@ export default function stagesView(outlet, params, query) {
 function showHome(outlet) {
   mount(outlet, html`
     <section class="page narrow">
+      ${listeningTabs('stages')}
       <header class="page-head">
-        <p class="eyebrow">Listen and Repeat</p>
+        <p class="eyebrow">Listening Drill</p>
         <h1>Stages 4–8</h1>
         <p class="muted">Only the long sentences, where most points are lost. Each session picks ${SIZE} new random sentences.</p>
       </header>

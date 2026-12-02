@@ -1,7 +1,7 @@
 // Writing tasks: Build a Sentence, Write an Email, Academic Discussion.
 
-import { html, mount, $, wordCount, fmtClock } from '../core/ui.js';
-import { Countdown, timerPill } from '../core/timer.js';
+import { html, raw, mount, $, wordCount } from '../core/ui.js';
+import { Countdown, timerPill, etsClock, hideTimeButton } from '../core/timer.js';
 import { scoreEmail, scoreDiscussion } from '../analyzers/writing.js';
 import { seededOrder, rubricResult } from './common.js';
 
@@ -50,9 +50,8 @@ export const sentence = {
     mount(root, html`
       <div class="bas">
         <div class="task-bar">
-          <span class="eyebrow">Build a Sentence</span>
-          <span class="bas-count"></span>
-          <span class="timer-pill js-timer" role="timer" aria-label="Time left">${fmtClock(TIME.sentence)}</span>
+          <span class="eyebrow"><b>Writing</b> | Build a Sentence · <span class="bas-count"></span></span>
+          <span class="bar-tools"><span class="timer-pill js-timer" role="timer" aria-label="Time left">${etsClock(TIME.sentence)}</span>${raw(hideTimeButton)}</span>
         </div>
         <div class="bas-stage"></div>
         <div class="row between">
@@ -96,7 +95,7 @@ export const sentence = {
         <div class="tile-bank" role="group" aria-label="Word tiles">
           ${bank.map((t) => html`<button type="button" class="tile" data-tile="${t}" ${order.includes(t) ? 'disabled' : ''}>${face(q, t)}</button>`)}
         </div>`);
-      $('.bas-count', root).textContent = `${idx + 1} / ${qs.length}`;
+      $('.bas-count', root).textContent = `Question ${idx + 1} of ${qs.length}`;
       $('.js-prev', root).disabled = idx === 0 || ctx.mode === 'test';
       $('.js-prev', root).hidden = ctx.mode === 'test';
       $('.js-next', root).textContent = idx + 1 < qs.length ? 'Next' : (ctx.mode === 'test' ? 'Finish task' : 'Check answers');
@@ -166,36 +165,68 @@ export const sentence = {
 
 // ------------------------------------------------- Free-response writing --
 
-function composer(ctx, { placeholder, minWords }) {
+// The ETS editor: Cut / Paste / Undo / Redo and a word count that can be hidden.
+// Paste only inserts what was cut inside the editor, as on the test.
+function composer(ctx, { minWords }) {
   return html`
     <div class="composer">
-      <textarea class="js-text" rows="14" spellcheck="false" autocorrect="off" autocapitalize="sentences"
-        placeholder="${placeholder}" aria-label="Your response"></textarea>
-      <div class="composer-foot">
-        <span class="js-wc">0 words</span>
-        <span class="muted small">Spell-check is off, as on the real test. Suggested: ${minWords}+ words.</span>
+      <div class="ets-toolbar" role="toolbar" aria-label="Editing tools">
+        <button type="button" class="ets-tool" data-cmd="cut">Cut</button>
+        <button type="button" class="ets-tool" data-cmd="paste" disabled>Paste</button>
+        <button type="button" class="ets-tool" data-cmd="undo">Undo</button>
+        <button type="button" class="ets-tool" data-cmd="redo">Redo</button>
+        <button type="button" class="ets-link js-hide-wc" aria-pressed="false">Hide Word Count</button>
+        <span class="js-wc ets-wc">0</span>
       </div>
+      <textarea class="js-text" rows="14" spellcheck="false" autocorrect="off" autocapitalize="sentences" aria-label="Your response"></textarea>
+      <p class="composer-foot muted small">Spell-check is off, as on the real test. Aim for ${minWords}+ words.</p>
     </div>`;
 }
 
-function freeTask({ kind, time, template, assess, placeholder, minWords }) {
+function wireToolbar(root, ta, update) {
+  let clip = '';
+  const bar = $('.ets-toolbar', root);
+  const paste = $('[data-cmd="paste"]', bar);
+  bar.addEventListener('mousedown', (e) => e.preventDefault()); // keep the selection in the textarea
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || ta.readOnly) return;
+    if (b.classList.contains('js-hide-wc')) {
+      const off = $('.js-wc', bar).classList.toggle('is-hidden');
+      b.textContent = off ? 'Show Word Count' : 'Hide Word Count';
+      b.setAttribute('aria-pressed', String(off));
+      return;
+    }
+    ta.focus();
+    if (b.dataset.cmd === 'cut') {
+      const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+      if (!sel) return;
+      clip = sel;
+      document.execCommand('delete'); // goes through the browser's undo stack
+      paste.disabled = false;
+    } else if (b.dataset.cmd === 'paste') {
+      if (clip) document.execCommand('insertText', false, clip);
+    } else {
+      document.execCommand(b.dataset.cmd);
+    }
+    update();
+  });
+}
+
+function freeTask({ kind, time, template, left, right, assess, minWords }) {
   return {
     render(root, item, ctx) {
       mount(root, html`
         <div class="free free-${kind}">
           <div class="task-bar">
-            <span class="eyebrow">${kind === 'email' ? 'Write an Email' : 'Academic Discussion'}</span>
-            <span class="timer-pill js-timer" role="timer" aria-label="Time left">${fmtClock(time)}</span>
+            <span class="eyebrow"><b>Writing</b> | ${kind === 'email' ? 'Write an Email' : 'Write for an Academic Discussion'}</span>
+            <span class="bar-tools"><span class="timer-pill js-timer" role="timer" aria-label="Time left">${etsClock(time)}</span>${raw(hideTimeButton)}</span>
           </div>
           <div class="split">
-            <div class="split-left">${template(item)}</div>
+            <div class="split-left">${left(item)}</div>
             <div class="split-right">
-              ${kind === 'email' ? html`
-                <div class="email-head">
-                  <div><span>To:</span> ${item.to}</div>
-                  <div><span>Subject:</span> ${item.subject || ''}</div>
-                </div>` : ''}
-              ${composer(ctx, { placeholder, minWords })}
+              ${right(item)}
+              ${composer(ctx, { minWords })}
               ${ctx.mode === 'practice' ? html`<div class="row end gap-s"><button class="btn btn-primary js-submit" type="button">Submit for feedback</button></div>` : ''}
             </div>
           </div>
@@ -206,10 +237,11 @@ function freeTask({ kind, time, template, assess, placeholder, minWords }) {
       if (ctx.draft) ta.value = ctx.draft;
       const update = () => {
         const n = wordCount(ta.value);
-        wc.textContent = `${n} word${n === 1 ? '' : 's'}`;
+        wc.textContent = n;
         wc.dataset.state = n >= minWords ? 'ok' : 'low';
       };
       ta.addEventListener('input', update);
+      wireToolbar(root, ta, update);
       update();
       let done = false;
       const finish = () => {
@@ -260,13 +292,38 @@ function freeTask({ kind, time, template, assess, placeholder, minWords }) {
 export function emailPrompt(item) {
   return html`
     <article class="prompt-card">
-      <p class="instruction">Read the situation and write an email. You have 7 minutes.</p>
       <p>${item.scenario}</p>
-      <p class="strong">In your email, do the following:</p>
+      <p>Write an email to ${item.to}. In your email, do the following:</p>
       <ul class="goals">${item.goals.map((g) => html`<li>${g.text}</li>`)}</ul>
-      <p class="muted small">Write as much as you can and in complete sentences.</p>
+      <p>Write as much as you can and in complete sentences.</p>
     </article>`;
 }
+
+const emailHead = (item) => html`
+  <div class="email-head">
+    <p class="your-label">Your Response:</p>
+    <div><span>To:</span> ${item.to}</div>
+    <div><span>Subject:</span> ${item.subject || ''}</div>
+  </div>`;
+
+const post = (p, i, cls = '') => html`
+  <div class="post ${cls}">
+    <span class="avatar a${i}" aria-hidden="true">${initials(p.name)}</span>
+    <div><strong>${p.name}</strong><p>${p.text}</p></div>
+  </div>`;
+
+// On the test the professor sits on the left, the two students above the editor on the right.
+function discussionLeft(item) {
+  return html`
+    <article class="prompt-card discussion">
+      <p class="instruction">Your professor is teaching a class on ${item.course}. Write a post responding to the professor’s question.</p>
+      <p>In your response, you should do the following:</p>
+      <ul class="goals"><li>Express and support your opinion.</li><li>Make a contribution to the discussion in your own words.</li></ul>
+      <p>An effective response will contain at least 100 words.</p>
+      ${post(item.professor, 3, 'post-prof')}
+    </article>`;
+}
+const discussionRight = (item) => html`<div class="discussion-students">${item.students.map((s, i) => post(s, i + 1))}</div>`;
 
 export function discussionPrompt(item) {
   return html`
@@ -289,8 +346,9 @@ export const email = freeTask({
   kind: 'email',
   time: TIME.email,
   template: emailPrompt,
+  left: emailPrompt,
+  right: emailHead,
   assess: scoreEmail,
-  placeholder: 'Dear …,',
   minWords: 120,
 });
 
@@ -298,8 +356,9 @@ export const discussion = freeTask({
   kind: 'discussion',
   time: TIME.discussion,
   template: discussionPrompt,
+  left: discussionLeft,
+  right: discussionRight,
   assess: scoreDiscussion,
-  placeholder: 'Write your post here…',
   minWords: 100,
 });
 

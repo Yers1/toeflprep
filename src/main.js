@@ -15,8 +15,8 @@ const routes = [
   { path: /^\/course\/([\w-]+)\/?$/, view: () => import('./views/course.js'), nav: 'course', title: 'Course', keys: ['lesson'] },
   { path: /^\/lesson\/?$/, view: () => import('./views/lesson.js'), nav: 'lesson', title: 'Writing lesson' },
   { path: /^\/drill\/?$/, view: () => import('./views/drill.js'), nav: 'drill', title: 'Listening Drill' },
-  { path: /^\/stages\/?$/, view: () => import('./views/stages.js'), nav: 'stages', title: 'Stages 4–8' },
-  { path: /^\/hard\/?$/, view: () => import('./views/hard.js'), nav: 'hard', title: 'Hard Repeat' },
+  { path: /^\/stages\/?$/, view: () => import('./views/stages.js'), nav: 'drill', title: 'Stages 4–8' },
+  { path: /^\/hard\/?$/, view: () => import('./views/hard.js'), nav: 'drill', title: 'Hard Repeat' },
   { path: /^\/official\/?$/, view: () => import('./views/official.js'), nav: 'official', title: 'ETS practice tests' },
   { path: /^\/official\/([\w-]+)\/?$/, view: () => import('./views/official.js'), nav: 'official', title: 'ETS practice test', keys: ['id'] },
   { path: /^\/test\/([\w-]+)\/?$/, view: () => import('./views/test-runner.js'), nav: 'tests', title: 'Test', keys: ['id'], focus: true },
@@ -27,6 +27,7 @@ const routes = [
   { path: /^\/feedback\/?$/, view: () => import('./views/feedback.js'), nav: 'feedback', title: 'Feedback' },
   { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
+  { path: /^\/pro\/?$/, view: () => import('./views/pro.js'), nav: 'pro', title: 'Pro' },
   { path: /^\/settings\/?$/, view: () => import('./views/settings.js'), nav: 'settings', title: 'Settings' },
 ];
 

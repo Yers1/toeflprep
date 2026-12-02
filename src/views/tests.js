@@ -28,7 +28,7 @@ export default function tests(outlet) {
                 <p class="muted small">${SECTIONS[s].minutes} min · ${SECTIONS[s].blurb}</p>
                 <ul class="sec-tests">${TESTS.map((t, k) => {
                   const best = done.filter((a) => a.setId === t.id && a.section === s).map((a) => a.score?.band).filter((b) => b != null);
-                  return html`<li><a href="#/test/${t.id}?section=${s}">${SECTIONS[s].name} Test ${k + 1}${testLocked(k) ? ' · Pro' : ''}</a>${best.length ? html`<span class="chip chip-good">${fmtBand(Math.max(...best))}</span>` : html`<span class="muted small">new</span>`}</li>`;
+                  return html`<li><a href="#/test/${t.id}?section=${s}">${SECTIONS[s].name} Test ${k + 1}${testLocked(k) ? ' 🔒' : ''}</a>${best.length ? html`<span class="chip chip-good">${fmtBand(Math.max(...best))}</span>` : html`<span class="muted small">new</span>`}</li>`;
                 })}</ul>
                 ${s === 'reading' || s === 'listening' ? html`<a class="small" href="#/official">+ 7 official ETS tests →</a>` : ''}
               </article>`)}

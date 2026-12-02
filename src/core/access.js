@@ -27,8 +27,8 @@ export function lockScreen(what, back) {
         <h1>${what} is part of Pro</h1>
         <p>The free plan opens the first ${FREE_SETS} sets of every task type, mock test 1, the first ETS practice test and the start of the course. Pro opens everything and removes the AI check limit — ${PRO_OFFER.price}, one payment.</p>
         <p class="row gap-s wrap">
-          <a class="btn btn-primary" href="/api/pro?buy=1">Get Pro</a>
-          <a class="btn btn-ghost" href="#/settings">I have a code</a>
+          <a class="btn btn-primary" href="#/pro">Get Pro</a>
+          <a class="btn btn-ghost" href="#/pro">I have a promo code</a>
           ${back ? html`<a class="btn btn-ghost" href="${back}">Back</a>` : ''}
         </p>
       </div>

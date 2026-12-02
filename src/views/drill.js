@@ -15,6 +15,10 @@ const SCENES = BANK.speaking_repeat;
 const POOL = SCENES.flatMap((sc) => sc.sentences.map((text, i) => ({ id: `${sc.id}-${i}`, text, sceneId: sc.id })));
 const MIX_SIZE = 12;
 
+// The three Listen-and-Repeat trainers live under one nav item; this strip switches between them.
+export const listeningTabs = (active) => html`<nav class="tabs" aria-label="Listening Drill modes">${[['drill', 'Daily drill'], ['stages', 'Stages 4–8'], ['hard', 'Hard Repeat']]
+  .map(([k, label]) => html`<a class="tab" href="#/${k}" aria-current="${k === active ? 'page' : 'false'}">${label}</a>`)}</nav>`;
+
 function sceneStats(sceneId) {
   const lastUsed = drillState().lastUsed;
   const items = POOL.filter((p) => p.sceneId === sceneId);
@@ -47,6 +51,7 @@ function showHome(outlet) {
 
   mount(outlet, html`
     <section class="page narrow">
+      ${listeningTabs('drill')}
       <header class="page-head">
         <p class="eyebrow">Daily practice</p>
         <h1>Listening Drill</h1>

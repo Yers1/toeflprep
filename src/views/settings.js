@@ -1,6 +1,6 @@
 import { html, mount, $, toast, confirmDialog } from '../core/ui.js';
 import { settings, updateSettings, getApiKey, setApiKey, resetAll, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
-import { PROVIDERS, serverAvailable, aiMode, evaluate, explainLang, redeemPro, PRO_OFFER } from '../core/ai.js';
+import { PROVIDERS, serverAvailable, aiMode, evaluate, explainLang } from '../core/ai.js';
 import { loadVoices, speak, support, hasNaturalVoice } from '../core/audio.js';
 
 function statusLine(mode) {
@@ -10,17 +10,8 @@ function statusLine(mode) {
 }
 
 export default async function settingsView(outlet, params = {}, query = {}) {
-  // Return from the Dodo checkout: /api/pro redirects here with ?pro=<code>.
-  let proNote = null;
-  if (query.pro === 'pending') proNote = html`<p class="notice">Payment is not confirmed yet. Reload this page in a minute. If nothing changes, write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
-  else if (query.pro) {
-    try {
-      await redeemPro(query.pro);
-      proNote = html`<p class="notice good">Pro is on. Your code: <code>${query.pro}</code> — save it to turn Pro on on another device.</p>`;
-    } catch (err) {
-      proNote = html`<p class="notice">${err.message} Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
-    }
-  }
+  // Old checkout return links pointed here; buying now lives on #/pro.
+  if (query.pro) { location.hash = `#/pro?pro=${encodeURIComponent(query.pro)}`; return; }
   const st = settings();
   const server = await serverAvailable();
   const mode = await aiMode();
@@ -36,20 +27,15 @@ export default async function settingsView(outlet, params = {}, query = {}) {
       <header class="page-head"><p class="eyebrow">Preferences</p><h1>Settings</h1></header>
 
       <form class="card js-pro-form" autocomplete="off">
-        <h2>AI checks and Pro</h2>
-        ${proNote || ''}
-        <p class="notice ${q.pro ? 'good' : ''}">${q.pro
+        <h2>AI checks</h2>
+        <p class="${q.pro ? 'notice good' : 'muted'}">${q.pro
           ? `Pro active until ${new Date(q.proUntil).toLocaleDateString()}: unlimited AI checks.`
-          : `Free: ${q.left} of ${FREE_AI_PER_WEEK} AI checks left this week. Pro — unlimited checks, ${PRO_OFFER.price}.`}</p>
-        ${!q.pro ? html`<p><a class="btn btn-primary" href="/api/pro?buy=1">Get Pro — ${PRO_OFFER.price}</a></p>` : ''}
-        <label class="field"><span>Pro code</span>
-          <input name="code" type="text" placeholder="TP-…" spellcheck="false" autocomplete="off"></label>
+          : html`Free plan: ${q.left} of ${FREE_AI_PER_WEEK} AI checks left this week. <a href="#/pro">Compare with Pro</a>`}</p>
         <label class="field"><span>Language of correction rules</span>
           <select name="explainLang">
             <option value="ru" ${lang === 'ru' ? 'selected' : ''}>Русский</option>
             <option value="en" ${lang === 'en' ? 'selected' : ''}>English</option>
           </select></label>
-        <button class="btn btn-primary" type="submit">Save</button>
       </form>
 
       <form class="card js-ai-form" autocomplete="off">
@@ -107,20 +93,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
       </section>
     </section>`);
 
-  const proForm = $('.js-pro-form', outlet);
-  proForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = new FormData(proForm);
-    updateSettings({ explainLang: f.get('explainLang') });
-    const code = String(f.get('code')).trim();
-    try {
-      if (code) await redeemPro(code);
-      toast(code ? 'Pro activated' : 'Saved');
-      settingsView(outlet);
-    } catch (err) {
-      toast(err.message, 'error');
-    }
-  });
+  $('.js-pro-form', outlet).addEventListener('change', (e) => { updateSettings({ explainLang: e.target.value }); toast('Saved'); });
 
   const aiForm = $('.js-ai-form', outlet);
   const testStatus = $('.js-ai-status', outlet);

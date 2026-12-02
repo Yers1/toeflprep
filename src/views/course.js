@@ -98,7 +98,7 @@ function showMap(outlet) {
       </div>
       ${COURSE.map((m, n) => html`
         <section class="section-block">
-          <div class="section-title"><h2>${n}. ${m.title}${moduleLocked(n) ? ' · Pro' : ''}</h2></div>
+          <div class="section-title"><h2>${n}. ${m.title}${moduleLocked(n) ? ' 🔒' : ''}</h2></div>
           ${m.blurb ? html`<p class="muted">${m.blurb}</p>` : ''}
           ${m.lessons.length ? html`<ol class="lesson-list">${m.lessons.map((l) => html`
             <li><a href="#/course/${l.id}">${l.title}</a>${chip(l.id)}</li>`)}

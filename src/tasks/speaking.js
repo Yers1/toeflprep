@@ -70,7 +70,7 @@ export const repeat = {
 
     mount(root, html`
       <div class="speak speak-repeat">
-        <div class="task-bar"><span class="eyebrow">Listen and Repeat</span><span class="js-progress"></span></div>
+        <div class="task-bar"><span class="eyebrow"><b>Speaking</b> | Listen and Repeat</span><span class="js-progress"></span></div>
         <div class="scene">
           <div class="scene-art" aria-hidden="true">${item.icon || '🏛️'}</div>
           <div>
@@ -222,7 +222,7 @@ export const interview = {
 
     mount(root, html`
       <div class="speak speak-interview">
-        <div class="task-bar"><span class="eyebrow">Take an Interview</span><span class="js-progress"></span></div>
+        <div class="task-bar"><span class="eyebrow"><b>Speaking</b> | Take an Interview</span><span class="js-progress"></span></div>
         <div class="scene">
           <div class="scene-art interviewer" aria-hidden="true">🎙️</div>
           <div>

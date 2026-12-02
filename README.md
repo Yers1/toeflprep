@@ -135,7 +135,8 @@ study, never an official result. Only ETS can issue TOEFL scores.
 
 Progress, plan and history live only in this browser's `localStorage`. If a PostHog key is set in
 `src/core/track.js`, the app sends anonymous usage events (page, task type, AI check used) with a
-random per-browser id; never response text or recordings. Recordings made during
+random per-browser id; never response text or recordings. Messages typed into the Feedback form
+(and the optional contact) are sent the same way, so we can read them. Recordings made during
 Speaking practice stay in memory for the current tab and are never uploaded; only the text sent
 for optional AI feedback leaves your device.
 

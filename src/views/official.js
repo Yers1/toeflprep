@@ -82,7 +82,7 @@ function list(outlet) {
         ${OFFICIAL_TESTS.map((t, k) => html`
           <a class="card off-card" href="#/official/${t.id}">
             <h3>${t.name}</h3>
-            <p class="small muted">${officialLocked(k) ? 'Pro' : summary(t.id)}</p>
+            <p class="small muted">${officialLocked(k) ? '🔒 Pro' : summary(t.id)}</p>
           </a>`)}
       </div>
       <p class="small muted">Тесты и ключи принадлежат ETS, поэтому здесь только ссылки на ets.org. Твои ответы и вставленные ключи хранятся только в этом браузере.</p>

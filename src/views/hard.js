@@ -7,6 +7,7 @@ import { drillState } from '../core/store.js';
 import { repeat } from '../tasks/speaking.js';
 import { HARD } from '../../content/bank/hard_repeat.js';
 import { words } from '../analyzers/writing.js';
+import { listeningTabs } from './drill.js';
 
 const MAX_WINDOW = 16;
 
@@ -18,8 +19,9 @@ export default function hardView(outlet, params, query) {
 function showHome(outlet) {
   mount(outlet, html`
     <section class="page narrow">
+      ${listeningTabs('hard')}
       <header class="page-head">
-        <p class="eyebrow">Overload practice</p>
+        <p class="eyebrow">Listening Drill · overload practice</p>
         <h1>Hard Repeat</h1>
         <p class="muted">Every sentence here is longer and more complex than sentence 7, the hardest one in a real Listen and Repeat set: 24–32 words with clauses, lists and numbers. Train here, and the exam sentences will feel short.</p>
       </header>

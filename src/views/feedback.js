@@ -2,7 +2,7 @@
 // (readable in PostHog → Activity). ponytail: no backend; add an email or
 // Telegram forward when volume makes PostHog inconvenient.
 import { html, mount, $, toast } from '../core/ui.js';
-import { track } from '../core/track.js';
+import { send } from '../core/track.js';
 
 export default function feedback(outlet, params, query) {
   const where = query.task ? `${query.task}${query.set ? ` · ${query.set}` : ''}` : '';
@@ -29,13 +29,17 @@ export default function feedback(outlet, params, query) {
       </form>
     </section>`);
 
-  $('.js-fb', outlet).addEventListener('submit', (e) => {
+  $('.js-fb', outlet).addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     const text = String(f.get('text')).trim();
     if (text.length < 5) return toast('Please write a few words.', 'error');
-    track('feedback', { kind: f.get('kind'), text, contact: String(f.get('contact')).trim(), where });
-    e.target.reset();
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    const ok = await send('feedback', { kind: f.get('kind'), text, contact: String(f.get('contact')).trim(), where });
+    btn.disabled = false;
+    // Keep the text if it did not arrive, so nothing typed is lost.
+    if (!ok) return toast('Could not send. Please email it to hello@6climb.com instead.', 'error');
     mount(outlet, html`<section class="page narrow"><div class="card"><h1>Thank you!</h1><p>Your message is on its way. If you left a contact, we will reply there.</p><p><a class="btn btn-ghost" href="#/">Back to the dashboard</a></p></div></section>`);
   });
 }
