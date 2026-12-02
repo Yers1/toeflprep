@@ -922,8 +922,62 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .topbar { display: flex; justify-content: flex-end; padding: .75rem clamp(16px, 3vw, 32px) 0; }
 .pro-top { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); font-weight: 800; min-height: 40px; padding-inline: 1rem; }
 .pro-top:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
+.pro-top[hidden] { display: none; }
 .pro-top.is-pro { background: var(--good-soft); border-color: var(--good-soft); color: var(--good); }
 body.focus-mode .topbar { display: none; }
 
 /* #main gets focus after each route change for screen readers; it needs no visible ring (it drew a blue line under the top bar). */
 #main:focus, #main:focus-visible { outline: none; }
+
+/* Pro page motion and details. All motion is off for prefers-reduced-motion. */
+.pro-cta-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pro-doodle { display: inline-flex; align-items: center; gap: .35rem; color: #00e2c5; font: italic 700 1.05rem/1 var(--font); transform: rotate(-4deg); }
+.pro-doodle svg { width: 46px; height: 24px; }
+.pro-anchor { font-size: .92rem !important; color: #9fb3cf; margin: 0 !important; }
+.pro-pay { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0; }
+.pro-pay span { font-size: .72rem; font-weight: 700; color: #c9d6e8; border: 1px solid #2b4a73; border-radius: 6px; padding: .2rem .5rem; }
+.pro-faq { margin-top: 2rem; display: flex; flex-direction: column; gap: .6rem; }
+.pro-faq h2 { margin: 0 0 .4rem; }
+.pro-faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1.1rem; }
+.pro-faq summary { font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.pro-faq summary::-webkit-details-marker { display: none; }
+.pro-faq summary::after { content: '+'; color: var(--muted); font-weight: 400; font-size: 1.2rem; line-height: 1; transition: transform .2s; }
+.pro-faq details[open] summary::after { transform: rotate(45deg); }
+.pro-faq details p { margin: .6rem 0 0; }
+.pro-sticky { display: none; }
+@media (max-width: 720px) {
+  body:has(.pro-sticky) { padding-bottom: 88px; }
+  .pro-faq { padding-inline: 12px; }
+  .pro-sticky { display: flex; align-items: center; gap: .8rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); border-top: 1px solid var(--line); }
+  .pro-sticky span { flex: 1; display: flex; flex-direction: column; color: var(--ink); }
+  .pro-sticky small { color: var(--muted); }
+  .pro-sticky .pro-cta { min-height: 46px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pro-hero-text > * { animation: pro-up .6s cubic-bezier(.2,.7,.2,1) both; }
+  .pro-hero-text > *:nth-child(2) { animation-delay: .08s; }
+  .pro-hero-text > *:nth-child(3) { animation-delay: .16s; }
+  .pro-hero-text > *:nth-child(n+4) { animation-delay: .24s; }
+  .pm-step { animation: pro-pop .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.25s + var(--i) * .12s); }
+  .pm-trail { animation: pro-march 1.4s linear infinite; }
+  .pm-flag { transform-origin: 441px 12px; animation: pro-wave 2.4s ease-in-out infinite; }
+  .pm-star { animation: pm-twinkle 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
+  .pm-man { transform-origin: 217px 302px; animation: pm-sway 2.6s ease-in-out infinite; }
+  .pm-arm { transform-origin: 230px 267px; animation: pm-hand 2.6s ease-in-out infinite; }
+  .pro-cta { transition: transform .15s, background .15s; }
+  .pro-cta:hover { transform: translateY(-2px); }
+  .pro-rise { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .pro-rise.is-in { opacity: 1; transform: none; }
+  .pro-paid.is-in li { animation: pro-up .45s ease both; }
+  .pro-paid.is-in li:nth-child(2) { animation-delay: .06s; } .pro-paid.is-in li:nth-child(3) { animation-delay: .12s; }
+  .pro-paid.is-in li:nth-child(4) { animation-delay: .18s; } .pro-paid.is-in li:nth-child(5) { animation-delay: .24s; }
+  .pro-paid.is-in li:nth-child(6) { animation-delay: .3s; }
+}
+@keyframes pro-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pro-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+.pm-star { opacity: .45; }
+@keyframes pm-twinkle { 0%, 100% { opacity: .2; } 50% { opacity: .8; } }
+@keyframes pm-sway { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-2px); } }
+@keyframes pm-hand { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+@keyframes pro-march { to { stroke-dashoffset: -28; } }
+@keyframes pro-wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-8deg) scaleX(.9); } }

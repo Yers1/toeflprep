@@ -11,17 +11,53 @@ import { TESTS } from '../../content/index.js';
 import { COURSE } from '../../content/course/index.js';
 
 const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" aria-label="A path climbing six ledges, from band 1 to a flag on band 6">
+  ${[[40, 60], [110, 28], [180, 82], [250, 40], [350, 26], [500, 64], [70, 140], [215, 128], [390, 70]].map(([x, y], i) => `<circle class="pm-star" style="--i:${i}" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 1.9}" fill="#fff"/>`).join('')}
+  <path d="M0 420 L0 300 L60 230 L130 290 L210 170 L270 220 L370 110 L470 170 L520 120 L520 420 Z" fill="#0a2d55"/>
   <path d="M0 420 L120 250 L190 300 L300 120 L360 190 L440 40 L520 160 L520 420 Z" fill="#0b3a6e"/>
+  <path d="M120 250 L0 420 L110 420 Z M300 120 L190 300 L190 420 L290 420 Z M440 40 L360 190 L360 420 L430 420 Z" fill="#000" opacity=".18"/>
+  <path d="M440 40 L470 85 L455 80 L440 95 L425 78 L410 86 Z M300 120 L319 142 L309 138 L301 149 L293 139 L286 143 Z" fill="#fff" opacity=".9"/>
   <path d="M0 420 L90 330 L150 370 L250 230 L320 300 L420 140 L520 260 L520 420 Z" fill="#0f4a8a"/>
-  <path d="M440 40 L470 85 L455 80 L440 95 L425 78 L410 86 Z" fill="#fff" opacity=".9"/>
-  <path d="M40 390 C120 380 120 330 170 320 S240 290 260 250 S330 220 340 180 S400 140 410 110 S430 70 440 52" fill="none" stroke="#00e2c5" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <path d="M90 330 L0 420 L85 420 Z M250 230 L150 370 L150 420 L245 420 Z M420 140 L320 300 L320 420 L415 420 Z" fill="#000" opacity=".15"/>
+  <path d="M420 140 L435 158 L426 155 L419 164 L412 155 L407 160 Z" fill="#fff" opacity=".85"/>
+  <path class="pm-trail" d="M40 390 C120 380 120 330 170 320 S240 290 260 250 S330 220 340 180 S400 140 410 110 S430 70 440 52" fill="none" stroke="#00e2c5" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
   <g font-family="Unbounded, Manrope, sans-serif" font-size="15" font-weight="700" text-anchor="middle">
-    ${[[40, 390, 1], [170, 320, 2], [260, 250, 3], [340, 180, 4], [410, 110, 5]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="16" fill="#031f42" stroke="${n > 3 ? '#00e2c5' : '#5b7da8'}" stroke-width="2"/><text x="${x}" y="${y + 5}" fill="#fff">${n}</text>`).join('')}
-    <circle cx="440" cy="52" r="18" fill="#00e2c5"/><text x="440" y="57" fill="#031f42">6</text>
+    ${[[40, 390, 1], [170, 320, 2], [260, 250, 3], [340, 180, 4], [410, 110, 5]].map(([x, y, n]) => `<g class="pm-step" style="--i:${n}; transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="16" fill="#031f42" stroke="${n > 3 ? '#00e2c5' : '#5b7da8'}" stroke-width="2"/><text x="${x}" y="${y + 5}" fill="#fff">${n}</text></g>`).join('')}
+    <g class="pm-step pm-top" style="--i:6; transform-origin:440px 52px"><circle cx="440" cy="52" r="18" fill="#00e2c5"/><text x="440" y="57" fill="#031f42">6</text></g>
   </g>
   <path d="M440 34 L440 2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-  <path d="M441 3 L476 12 L441 22 Z" fill="#00e2c5"/>
+  <path class="pm-flag" d="M441 3 L476 12 L441 22 Z" fill="#00e2c5"/>
+  <g class="pm-man" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M220 268 L227 264 L232 279 L224 282 Z" fill="#00e2c5" stroke="#00e2c5" stroke-width="2"/>
+    <circle cx="236" cy="256" r="6" fill="#fff"/>
+    <path d="M230 265 L222 284 M222 284 L217 302 M222 284 L232 281 L235 291 M230 267 L223 275"/>
+    <path class="pm-arm" d="M230 267 L240 273 M241 266 L245 292" stroke-width="2.5"/>
+  </g>
 </svg>`;
+const ARROW = '<svg viewBox="0 0 70 34" aria-hidden="true"><path d="M66 6 C46 26 22 30 6 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 20 L16 12 M6 20 L15 29" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const FAQ = [
+  ['Will it charge me again?', 'No. One payment for 30 days. Nothing renews; when it ends, the free plan stays.'],
+  ['Which cards work?', 'Visa and Mastercard from most banks, plus Apple Pay and Google Pay. Cards issued in Russia are not accepted by our payment provider.'],
+  ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate against the ETS criteria, made to show your repeating mistakes. Only ETS gives official scores.'],
+  ['I already have a code', 'Type it in the promo field: a Pro code turns Pro on at once, a discount code is applied at checkout.'],
+];
+
+// Fade cards in as they scroll into view and count the price up once.
+// Skipped entirely for people who ask the system for less motion.
+function reveal(root) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-in');
+    io.unobserve(e.target);
+    const c = e.target.querySelector('.js-count');
+    if (c) {
+      const to = Number(c.dataset.to); const t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 900); c.textContent = `$${(to * (1 - (1 - k) ** 3)).toFixed(2)}`; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+  }), { threshold: 0.2 });
+  root.querySelectorAll('.pro-col, .pro-faq').forEach((el) => { el.classList.add('pro-rise'); io.observe(el); });
+}
 const YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--good-soft)"/><path d="M7.5 12.5l3 3 6-7" fill="none" stroke="var(--good)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--surface-2)"/><rect x="8" y="11" width="8" height="6" rx="1.5" fill="none" stroke="var(--muted)" stroke-width="1.8"/><path d="M9.8 11V9.5a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="var(--muted)" stroke-width="1.8"/></svg>';
 const PRO_YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#00e2c5"/><path d="M7.5 12.5l3 3 6-7" fill="none" stroke="#031f42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -69,7 +105,9 @@ export default async function proView(outlet, params, query) {
           <h1>Climb all six.<br>Nothing locked.</h1>
           <p>Start free. Go Pro when your test date gets close: every set, every test, the whole course and AI checks with no weekly limit.</p>
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p>`
-            : html`<button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>`}
+            : html`<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
+              <span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
+              <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews.</p>`}
         </div>
         ${raw(MOUNTAIN)}
       </div>
@@ -82,7 +120,7 @@ export default async function proView(outlet, params, query) {
         </article>
         <article class="pro-col pro-paid" id="pro-buy">
           <span class="pro-badge">Before your test</span>
-          <header><h2>Pro</h2><span class="pro-price">$2.99 <small>/ 30 days</small></span></header>
+          <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="2.99">$2.99</span> <small>/ 30 days</small></span></header>
           <ul>${pro.map((t) => html`<li>${raw(PRO_YES)}<span>${t}</span></li>`)}</ul>
           ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString()}.</p>` : html`
           <form class="js-buy" autocomplete="off">
@@ -90,12 +128,19 @@ export default async function proView(outlet, params, query) {
               <input name="code" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. CLIMB35"></label>
             <button class="btn pro-cta" type="submit">Get Pro · $2.99</button>
             <p class="small">One card payment, no subscription. Through Dodo Payments; your Pro code appears right after paying.</p>
+            <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
           </form>`}
         </article>
       </div>
+      <section class="pro-faq">
+        <h2>Questions</h2>
+        ${FAQ.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}
+      </section>
+      ${q.pro ? '' : html`<div class="pro-sticky"><span><strong>$2.99 · 30 days</strong><small>One payment, nothing renews</small></span><button class="btn pro-cta js-jump" type="button">Get Pro</button></div>`}
     </section>`);
+  reveal(outlet);
 
-  $('.js-jump', outlet)?.addEventListener('click', () => $('#pro-buy', outlet).scrollIntoView({ behavior: 'smooth' }));
+  outlet.querySelectorAll('.js-jump').forEach((b) => b.addEventListener('click', () => $('#pro-buy', outlet).scrollIntoView({ behavior: 'smooth' })));
   $('.js-buy', outlet)?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button');
