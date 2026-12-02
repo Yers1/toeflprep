@@ -924,3 +924,6 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .pro-top:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
 .pro-top.is-pro { background: var(--good-soft); border-color: var(--good-soft); color: var(--good); }
 body.focus-mode .topbar { display: none; }
+
+/* #main gets focus after each route change for screen readers; it needs no visible ring (it drew a blue line under the top bar). */
+#main:focus, #main:focus-visible { outline: none; }
