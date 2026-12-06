@@ -1,0 +1,412 @@
+// Builds the public, indexable guide pages (toefl-2026/*.html) and sitemap.xml.
+// The app lives behind /app#/… which Google cannot index, so each TOEFL 2026 task
+// gets one static page: format, scoring, an original example, tips, and a link
+// straight into that task's practice. Run: node tools/build-seo.mjs
+// Facts come from docs/RESEARCH.md (ETS sources listed there).
+
+import { writeFileSync, mkdirSync } from 'node:fs';
+
+const SITE = 'https://6climb.com';
+const TODAY = new Date().toISOString().slice(0, 10);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+const SECTIONS = {
+  reading: { name: 'Reading', meta: '~30 minutes · up to 50 questions · adaptive, 2 modules' },
+  listening: { name: 'Listening', meta: '~29 minutes · up to 47 questions · adaptive, 2 modules' },
+  writing: { name: 'Writing', meta: '~23 minutes · 12 items · 3 task types' },
+  speaking: { name: 'Speaking', meta: '~8 minutes · 11 items · no preparation time' },
+};
+
+const rubric = (rows) => `<table><thead><tr><th>Score</th><th>What it looks like</th></tr></thead><tbody>${rows.map(([s, t]) => `<tr><td><b>${s}</b></td><td>${t}</td></tr>`).join('')}</tbody></table>`;
+const mcq = (q, opts, right, why) => `<div class="q"><p><b>${q}</b></p><ol type="A">${opts.map((o, i) => `<li${i === right ? ' class="ok"' : ''}>${o}</li>`).join('')}</ol><p class="why"><b>Answer: ${'ABCD'[right]}.</b> ${why}</p></div>`;
+
+const TASKS = [
+  // ── Reading ─────────────────────────────────────────────────────────
+  {
+    slug: 'complete-the-words', id: 'reading_ctw', section: 'reading', name: 'Complete the Words',
+    desc: 'TOEFL 2026 Complete the Words: a short academic paragraph with the second half of about 10 words missing. Format, how it works, an example with answers and tips.',
+    intro: 'Complete the Words is the first Reading task of the new TOEFL iBT. You see a short academic paragraph. The first sentence is complete; after that, about ten words have their second half removed, and you type the missing letters. It checks vocabulary, spelling and grammar in context at the same time.',
+    format: [['Text', 'Academic paragraph of 70–100 words'], ['Gaps', 'About 10 words, second half of each word missing'], ['Answer', 'Type the missing letters'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>The answers are fixed, so the task is scored automatically. A word counts only if it is spelled correctly and fits the sentence: the right word in the wrong form (<i>walk</i> instead of <i>walks</i>) does not help you.</p>',
+    example: `<p class="passage">Honeybees share the location of food through a movement known as the waggle dance. A bee that fi<u>___</u> a rich sou<u>___</u> of nectar ret<u>____</u> to the hi<u>__</u> and wa<u>___</u> in a fig<u>___</u>-eight pat<u>____</u> on the comb. The an<u>___</u> of the cen<u>____</u> run sh<u>___</u> the direction of the flowers relative to the sun.</p>
+<p class="why"><b>Answers:</b> finds, source, returns, hive, walks, figure, pattern, angle, central, shows. Notice the grammar clues: <i>a bee that fi___</i> needs a singular present verb (<i>finds</i>), and <i>sh___</i> after the subject <i>the angle</i> must be <i>shows</i>, not <i>show</i>.</p>`,
+    tips: [
+      'Read the whole complete first sentence carefully: it sets the topic, and the topic narrows down every gap.',
+      'Before guessing a word, decide what part of speech the gap needs (noun, verb, adjective) from the words around it.',
+      'Check endings: subject–verb agreement (<i>-s</i>), plurals, past tense <i>-ed</i>. Most lost points are a correct word in the wrong form.',
+      'Spelling counts. Practise academic words you know by meaning but rarely write: <i>environment, significant, necessary, occurrence</i>.',
+      'Do not spend long on one gap. Fill the easy ones first; the finished sentence often reveals the hard word.',
+    ],
+  },
+  {
+    slug: 'read-in-daily-life', id: 'reading_daily', section: 'reading', name: 'Read in Daily Life',
+    desc: 'TOEFL 2026 Read in Daily Life: short real-world texts like notices, emails, menus and schedules with 2–3 questions each. Format, example question with answer and tips.',
+    intro: 'Read in Daily Life uses short, non-academic texts you could meet anywhere: a notice on a door, an email, a menu, a schedule, a social media post. Each text has two or three multiple-choice questions about details, purpose and what you can infer.',
+    format: [['Texts', 'Notices, emails, menus, schedules, posts (15–150 words)'], ['Questions', '2–3 per text, multiple choice'], ['Skills', 'Details, purpose, inference'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>Each question has one correct answer and is scored automatically. Wrong options usually repeat words from the text but change one detail: a date, a condition, who does what.</p>',
+    example: `<p class="passage"><b>LIBRARY NOTICE</b><br>From Monday, March 3, second-floor study rooms can only be booked online. Bookings open 48 hours in advance and last up to two hours. Rooms not claimed within 15 minutes of the start time will be released to other students. Questions? Ask at the front desk.</p>
+${mcq('What is the notice mainly about?', ['New library opening hours', 'A change in how study rooms are reserved', 'The location of the front desk', 'An increase in the number of study rooms'], 1, 'The key sentence is that rooms “can only be booked online” from March 3. The other options mention things that appear in the notice or sound plausible, but none of them is what is changing.')}
+${mcq('What will most likely happen to a student who arrives 20 minutes after their booking starts?', ['Their booking will be extended', 'They will have to pay a fee', 'The room may be given to someone else', 'They must book again 48 hours later'], 2, 'Rooms not claimed within 15 minutes “will be released to other students”. This is an inference question: the text never mentions 20 minutes, you apply the rule.')}`,
+    tips: [
+      'Read the question first, then scan the text for the one line that answers it. These texts are short; you rarely need to read them twice.',
+      'Watch for small changes in the wrong options: a different day, “must” instead of “can”, the right action done by the wrong person.',
+      'For purpose questions (“Why was this email written?”), look at the first and last lines: that is where the writer says what they want.',
+      'Learn the vocabulary of everyday texts: <i>refund, deadline, valid, in advance, upon request, subject to availability</i>.',
+    ],
+  },
+  {
+    slug: 'read-an-academic-passage', id: 'reading_academic', section: 'reading', name: 'Read an Academic Passage',
+    desc: 'TOEFL 2026 Read an Academic Passage: a ~200-word text with 5 questions on main idea, detail, inference, vocabulary and purpose. Format, example and strategy.',
+    intro: 'Read an Academic Passage is the closest task to the old TOEFL Reading, but much shorter: about 200 words on a university topic, followed by five questions. The question types cover main idea, details, inference, vocabulary in context and the author’s purpose.',
+    format: [['Text', 'Academic passage, about 200 words'], ['Questions', '5, multiple choice'], ['Types', 'Main idea, detail, inference, vocabulary, purpose'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>Each question is scored automatically, one point per correct answer. Because Reading is adaptive, how well you do in the first module decides whether the second module is harder (more academic texts) or easier.</p>',
+    example: `<p class="passage">Cities are often several degrees warmer than the countryside around them, an effect known as the urban heat island. Dark surfaces such as asphalt and roofs absorb sunlight during the day and release the stored heat slowly at night. At the same time, cities have fewer trees and less open soil, so less water evaporates to cool the air. Some cities now paint roofs white or plant trees along streets; early studies suggest these measures can lower local temperatures, although results vary with climate.</p>
+${mcq('According to the passage, why do cities stay warm at night?', ['Traffic produces more heat after dark', 'Dark surfaces release heat they stored during the day', 'Trees trap warm air near the ground', 'Wind is weaker in cities at night'], 1, 'The second sentence says dark surfaces “release the stored heat slowly at night”. Options A and D are not mentioned; C reverses the role of trees.')}
+${mcq('What can be inferred about white roofs?', ['They work equally well in every city', 'They are the only proven solution', 'Their effect may depend on the local climate', 'They increase the amount of evaporation'], 2, '“Results vary with climate” tells you the effect is not the same everywhere. Answer A contradicts this, and B is too strong.')}`,
+    tips: [
+      'Read the first sentence of the passage slowly: in a 200-word text it usually states the main idea.',
+      'For vocabulary questions, replace the word with each option and reread the sentence. The answer is the meaning in this context, not the most common meaning.',
+      'Be suspicious of extreme options: <i>only, always, never, all</i>. Academic texts hedge (<i>suggest, may, often</i>), and so do correct answers.',
+      'For inference questions, the answer must follow from the text, not from your general knowledge about the topic.',
+    ],
+  },
+  // ── Listening ───────────────────────────────────────────────────────
+  {
+    slug: 'listen-and-choose-a-response', id: 'listening_response', section: 'listening', name: 'Listen and Choose a Response',
+    desc: 'TOEFL 2026 Listen and Choose a Response: hear one line and pick the most natural reply. How indirect answers work, an example with explanation, and tips.',
+    intro: 'In Listen and Choose a Response you hear one short line, a question or a comment, and choose the reply that fits best. It sounds easy, but the correct answer is often indirect, the way people really talk: “I’m on the last chapter” instead of “No, not yet”.',
+    format: [['Audio', 'One spoken line, heard once'], ['Answer', 'Choose the most natural reply'], ['Skills', 'Indirect answers, tone, speaker’s intent'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>One point per correct answer, scored automatically. The wrong options are designed to sound related: they repeat a word you heard, answer a different question, or use the wrong tense.</p>',
+    example: `<p class="passage"><b>You hear:</b> “Have you finished the reading for Thursday’s seminar?”</p>
+${mcq('Choose the best response.', ['The seminar room is on the third floor.', 'I’m on the last chapter.', 'Yes, I read it last Thursday.', 'Reading is my favourite subject.'], 1, 'B answers indirectly: the speaker has almost finished. A and D just repeat words from the question (“seminar”, “reading”). C sounds like a yes, but “last Thursday” does not fit a reading <i>for</i> this Thursday.')}`,
+    tips: [
+      'First decide what kind of line you heard: a yes/no question, a wh- question, a request, a suggestion or a complaint. The reply must match that function.',
+      'Be careful with options that repeat a word from the audio. On this task, a repeated word is more often a trap than a clue.',
+      'Expect indirect answers. “I have a class until five” can mean “no” to an invitation.',
+      'Check tense and time: an answer about the past cannot respond to a question about the future.',
+    ],
+  },
+  {
+    slug: 'listen-to-a-conversation', id: 'listening_conversation', section: 'listening', name: 'Listen to a Conversation',
+    desc: 'TOEFL 2026 Listen to a Conversation: a short campus or daily-life dialogue with 2 questions. Format, an example transcript with questions, and note-taking tips.',
+    intro: 'Listen to a Conversation plays a short dialogue, about ten turns, between two people on campus or in daily life: a student and a professor, two classmates, a customer and an employee. You then answer two questions, usually about why they are talking and what happens next.',
+    format: [['Audio', 'Conversation of about 10 turns'], ['Questions', '2, multiple choice'], ['Skills', 'Purpose, key details, speaker attitude'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>Each question is worth one point and scored automatically. The first question is often about the main purpose of the conversation; the second about a detail or what a speaker will do.</p>',
+    example: `<p class="passage"><b>Student:</b> Hi, I wanted to ask about the lab report. I was sick on Monday, so I missed the experiment.<br><b>Professor:</b> I’m sorry to hear that. Are you feeling better?<br><b>Student:</b> Yes, thanks. Is there any way I can still do it?<br><b>Professor:</b> The equipment is set up until Friday. If you come to the lab on Thursday afternoon, my assistant can supervise you.<br><b>Student:</b> Thursday works. Should I still hand in the report next week?<br><b>Professor:</b> Let’s give you an extra three days. Just mention it at the top of the report.</p>
+${mcq('Why does the student talk to the professor?', ['To ask for a higher grade', 'To find a way to do a missed experiment', 'To complain about the lab equipment', 'To change lab partners'], 1, 'The student missed the experiment and asks “Is there any way I can still do it?”')}
+${mcq('What will the student most likely do on Thursday?', ['Hand in the report', 'Meet the professor in her office', 'Do the experiment with the assistant', 'Take a make-up exam'], 2, 'The professor says that on Thursday afternoon her assistant can supervise the student in the lab. The report gets three extra days, so A is wrong.')}`,
+    tips: [
+      'In the first two or three turns, listen for the problem or the request. That is almost always the answer to the purpose question.',
+      'Note changes of plan: “Actually…”, “Let’s…”, “Instead…”. Questions often test the final decision, not the first suggestion.',
+      'Take very short notes: who, problem, solution, next step. Four words are enough.',
+      'Listen to tone: “Well, I guess…” signals doubt; questions about attitude depend on it.',
+    ],
+  },
+  {
+    slug: 'listen-to-an-announcement', id: 'listening_announcement', section: 'listening', name: 'Listen to an Announcement',
+    desc: 'TOEFL 2026 Listen to an Announcement: a campus or classroom announcement with 2 questions about key information and changes. Example and tips.',
+    intro: 'Listen to an Announcement plays one speaker making a campus or classroom announcement: a schedule change, a new rule, an event. You answer two questions about the key information and what listeners need to do.',
+    format: [['Audio', 'One speaker, campus or classroom announcement'], ['Questions', '2, multiple choice'], ['Skills', 'Key information, changes, instructions'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>One point per question, scored automatically. Announcements usually contain one change and one instruction, and the questions target exactly those.</p>',
+    example: `<p class="passage"><b>You hear:</b> “Good morning, everyone. Before we start, a quick change: next week’s guest lecture will not be in this room. Because more people signed up than expected, it’s moving to the main auditorium in the Science Building. The time stays the same, ten a.m. on Wednesday. Please bring your student ID; you’ll need it to enter the building before nine-thirty.”</p>
+${mcq('What has changed about the guest lecture?', ['The day', 'The time', 'The location', 'The speaker'], 2, 'It is moving to the main auditorium; the speaker says “the time stays the same”.')}
+${mcq('What are students asked to do?', ['Sign up again online', 'Bring their student ID', 'Arrive before nine-thirty', 'Read an article in advance'], 1, '“Please bring your student ID.” The nine-thirty detail is about when the ID is needed, so C is a trap built from a real detail.')}`,
+    tips: [
+      'Listen for the signal words of a change: <i>instead, no longer, moving to, has been cancelled, will now</i>.',
+      'Separate what changes from what stays the same; trap options use the details that did not change.',
+      'The instruction usually comes at the end: <i>please…, make sure…, don’t forget…</i>.',
+      'Write numbers and times as you hear them. Questions love the difference between the old and the new time.',
+    ],
+  },
+  {
+    slug: 'listen-to-an-academic-talk', id: 'listening_academic', section: 'listening', name: 'Listen to an Academic Talk',
+    desc: 'TOEFL 2026 Listen to an Academic Talk: a short lecture with 4 questions on main idea, examples and organization. Example transcript, questions and tips.',
+    intro: 'Listen to an Academic Talk is a short lecture by a professor on a university topic, much shorter than the lectures on the old TOEFL. You answer four questions about the main idea, the examples the speaker uses, how the talk is organized and what can be inferred.',
+    format: [['Audio', 'Short academic lecture, one speaker'], ['Questions', '4, multiple choice'], ['Skills', 'Main idea, examples, organization, inference'], ['Scoring', 'Machine-scored']],
+    scoring: '<p>Each question is one point, scored automatically. Talks appear more often in the harder second module, so they matter for high scores.</p>',
+    example: `<p class="passage"><b>You hear:</b> “Today I want to talk about why some birds migrate at night. You might think flying in the dark is harder, but it has real advantages. First, the air is cooler, so birds lose less water. Second, the air is usually calmer at night. And third, flying at night leaves the daytime free for feeding. Take the warblers we saw in last week’s video: they fly all night and spend the day eating insects to rebuild their energy for the next flight.”</p>
+${mcq('What is the talk mainly about?', ['How birds find food', 'The advantages of migrating at night', 'Why warblers eat insects', 'How weather affects bird songs'], 1, 'The speaker introduces the topic in the first sentence and then lists three advantages.')}
+${mcq('Why does the professor mention warblers?', ['To give an example of the third advantage', 'To compare day and night migration', 'To introduce a new topic', 'To correct a mistake in the video'], 0, 'The warblers fly at night and use the day for feeding, which illustrates the third point. Questions about <i>why</i> an example is mentioned are common.')}`,
+    tips: [
+      'The topic is almost always stated in the first one or two sentences. Do not miss the start while looking at the screen.',
+      'Listen for structure words: <i>first, second, another reason, for example, take…, in contrast</i>. Organization questions are built on them.',
+      'When the speaker gives an example, ask yourself which point it supports. That is exactly what the “why does the professor mention…” question asks.',
+      'Notes: the topic, then the numbered points, then the example next to its point.',
+    ],
+  },
+  // ── Writing ─────────────────────────────────────────────────────────
+  {
+    slug: 'build-a-sentence', id: 'writing_sentence', section: 'writing', name: 'Build a Sentence',
+    desc: 'TOEFL 2026 Build a Sentence: put word tiles in order to answer a short message. 10 items in about 6 minutes. Format, worked examples, the grammar it tests and tips.',
+    intro: 'Build a Sentence is the first Writing task. Someone writes you a short message, and you answer it by putting word tiles in the right order. Some items contain an extra tile that does not belong. It mostly tests word order: questions, embedded questions (“Do you know where…”), negatives and tenses.',
+    format: [['Items', '10'], ['Time', 'About 5 minutes 50 seconds for all 10'], ['Answer', 'Drag word tiles into order; some items have an extra tile'], ['Scoring', 'Machine-scored, right or wrong per item']],
+    scoring: '<p>Each item is scored automatically. Prep sources report no partial credit: one tile in the wrong place and the item is wrong. That makes accuracy more important than speed; 10 items in under six minutes leaves about 35 seconds each.</p>',
+    example: `<div class="q"><p><b>Message:</b> “The team meeting has been moved to tomorrow.”</p><p>Tiles: <span class="tile">can</span> <span class="tile">you</span> <span class="tile">tell me</span> <span class="tile">where</span> <span class="tile">it</span> <span class="tile">will be</span> <span class="tile">is</span></p><p class="why"><b>Answer:</b> “Can you tell me where it will be?” The extra tile is <i>is</i>. After <i>tell me where</i> the word order is a statement (<i>it will be</i>), not a question (<i>will it be</i>). This embedded-question pattern is the most common trap in the task.</p></div>
+<div class="q"><p><b>Message:</b> “Did you find the book you needed?”</p><p>Tiles: <span class="tile">the library</span> <span class="tile">had</span> <span class="tile">already</span> <span class="tile">lent</span> <span class="tile">it</span> <span class="tile">out</span></p><p class="why"><b>Answer:</b> “No, the library had already lent it out.” Note the position of <i>already</i> (between <i>had</i> and the past participle) and the pronoun inside the phrasal verb: <i>lent it out</i>, never <i>lent out it</i>.</p></div>`,
+    tips: [
+      'Read the message first: your sentence must answer it, and the tense of the message usually tells you the tense of the answer.',
+      'Embedded questions use statement order: <i>Do you know where <b>the station is</b>?</i>, not <i>where is the station</i>. This one rule decides many items.',
+      'Look for the extra tile before you start. It is usually a second auxiliary (<i>is</i> / <i>does</i>) or a word in the wrong form.',
+      'Know where adverbs go: <i>already, never, still, just</i> sit between the auxiliary and the main verb.',
+      'Pronouns go inside phrasal verbs: <i>turn it off, pick her up</i>.',
+    ],
+  },
+  {
+    slug: 'write-an-email', id: 'writing_email', section: 'writing', name: 'Write an Email',
+    desc: 'TOEFL 2026 Write an Email: 7 minutes, one email, three required points, scored 0–5. The official scoring criteria in plain words, a model answer and tips.',
+    intro: 'In Write an Email you get a short situation from university or daily life and three points your email must cover: explain something, ask for something, suggest something. You have 7 minutes. The email is scored on a 0–5 scale for how well it achieves its purpose, its language and its tone.',
+    format: [['Items', '1 email'], ['Time', '7 minutes'], ['Task', 'A situation plus 3 points you must cover'], ['Scoring', '0–5 by the ETS rubric']],
+    scoring: `<p>The ETS scoring guide looks at four things: <b>elaboration</b> (all three points covered and developed, not just mentioned), <b>syntax and word choice</b> (varied sentences, precise vocabulary), <b>social conventions</b> (polite, right register, clear order of requests) and <b>accuracy</b> (grammar and vocabulary errors). In short:</p>
+${rubric([['5', 'Fully successful: clear, effective, consistent control of language, almost no errors beyond small typos'], ['4', 'Generally successful: adequate detail, some sentence variety, mostly appropriate tone, few errors'], ['3', 'Partly successful: the task is mostly done but parts are unclear; moderate range; noticeable errors in structure or tone'], ['2', 'Mostly unsuccessful: few or irrelevant details, limited sentences, errors pile up'], ['1', 'Unsuccessful: telegraphic, frequent serious errors, language mostly copied from the prompt'], ['0', 'Blank, off-topic, not in English or copied']])}<p class="small">Paraphrased from the ETS Writing Scoring Guide; see the original on ets.org.</p>`,
+    example: `<p class="passage"><b>Situation:</b> You recently joined your university’s hiking club. The next trip is on the same day as one of your exams. Write to the organizer, Dana. In your email: explain your situation; ask about other trips this month; offer to help the club in some way.</p>
+<p class="passage model">Hi Dana,<br><br>I joined the hiking club two weeks ago and was really looking forward to Saturday’s trip to Pine Ridge. Unfortunately, I’ve just found out that my statistics exam was moved to that morning, so I won’t be able to come.<br><br>Are there any other trips planned for this month? I’m free most weekends after the 15th, and I’d be happy to join a shorter hike if there is one.<br><br>Also, I know the club is new, so if you need help with anything, for example making posters or organizing the sign-up list, just let me know. I enjoy that kind of work.<br><br>Thanks for understanding,<br>Aliya</p>
+<p class="why">Why this works: every point is covered and developed with a detail (the exam moved, free after the 15th, posters and sign-up list); the tone is friendly but polite; sentences vary. It is about 120 words, which fits comfortably in 7 minutes.</p>`,
+    tips: [
+      'Cover all three points, each in its own short paragraph. A missing or one-word point is the fastest way to lose a full band.',
+      'Develop each point with one concrete detail: a date, a reason, an example. “I can help” is weaker than “I can make posters”.',
+      'Match the register to the reader: a professor needs “Dear Professor Kim” and indirect requests (<i>Would it be possible…</i>); a friend does not.',
+      'Do not copy sentences from the prompt; rephrase them. Copied language is explicitly marked down.',
+      'Leave one minute to reread for agreement, articles and missing <i>be</i>: these are the errors raters notice first.',
+    ],
+  },
+  {
+    slug: 'academic-discussion', id: 'writing_discussion', section: 'writing', name: 'Academic Discussion',
+    desc: 'TOEFL 2026 Writing for an Academic Discussion: 10 minutes, 100+ words, scored 0–5. The scoring criteria explained, a model answer and a simple structure.',
+    intro: 'Writing for an Academic Discussion shows you an online class discussion: a professor asks a question and two students reply. You write your own post in 10 minutes, giving your opinion and supporting it. ETS recommends at least 100 words.',
+    format: [['Items', '1 post'], ['Time', '10 minutes'], ['Length', '100+ words recommended'], ['Scoring', '0–5 by the ETS rubric']],
+    scoring: `<p>The ETS guide scores three things: <b>relevance and elaboration</b> (a clear contribution to the discussion, supported by explanations, examples or details), <b>variety of sentences and precise vocabulary</b>, and <b>accuracy</b>.</p>
+${rubric([['5', 'Relevant, very clear contribution; well-developed explanations and examples; varied sentences, precise words; almost no errors'], ['4', 'Relevant and easy to follow; adequate development; few errors'], ['3', 'Mostly relevant; part of the explanation or example is missing or unclear; noticeable errors'], ['2', 'An attempt, but ideas are poorly developed or only partly relevant; limited range; many errors'], ['1', 'Words and phrases without connected ideas; mostly copied from the prompt'], ['0', 'Blank, off-topic or copied']])}<p class="small">Paraphrased from the ETS Writing Scoring Guide; see the original on ets.org.</p>`,
+    example: `<p class="passage"><b>Professor:</b> Some cities have made public transport free for everyone. Is this a good use of public money? Why or why not?<br><b>Kenji:</b> Yes. If buses are free, more people will leave their cars at home, and traffic and pollution will go down.<br><b>Amara:</b> I disagree. The money would be better spent on more frequent buses, because people care more about reliability than price.</p>
+<p class="passage model">I mostly agree with Amara, but for a different reason. Free transport sounds attractive, but the people who benefit most are often those who could already afford a ticket. In my city, students and pensioners already travel at a discount, so making buses free would mainly help commuters with good salaries. A better use of the same money would be targeted support: cheaper monthly passes for low-income families and new routes to the suburbs, where there is no bus at all. Kenji is right that fewer cars would reduce pollution, but drivers switch to buses when the service is fast and convenient, not just when it is cheap. So I think the city should invest in quality first.</p>
+<p class="why">Why this works: a clear position in the first sentence, a new argument the other students did not make (who actually benefits), a concrete example from the writer’s city, and a short reply to the other student. About 130 words.</p>`,
+    tips: [
+      'State your position in the first sentence. Raters should not have to search for it.',
+      'Add something new. Repeating Kenji’s or Amara’s point in other words is the most common reason for a 3.',
+      'Support one main reason with a specific example (your city, your school, a statistic you know is real) rather than listing three thin reasons.',
+      'Mention one of the students briefly (<i>Kenji is right that…, but…</i>) to show you are taking part in the discussion.',
+      'Aim for 110–150 words. Longer is not better if accuracy drops.',
+    ],
+  },
+  // ── Speaking ────────────────────────────────────────────────────────
+  {
+    slug: 'listen-and-repeat', id: 'speaking_repeat', section: 'speaking', name: 'Listen and Repeat',
+    desc: 'TOEFL 2026 Listen and Repeat: hear 7 sentences and repeat each one exactly, no preparation time. How it is scored 0–5, examples and tips to remember long sentences.',
+    intro: 'Listen and Repeat is the first Speaking task. You are in one setting, for example a campus library, and hear seven sentences, one at a time, that get gradually longer. After each one you repeat it as exactly as you can. There is no preparation time.',
+    format: [['Items', '7 sentences, one setting'], ['Preparation', 'None'], ['Answer time', 'About 8–12 seconds, longer for longer sentences'], ['Scoring', '0–5 per sentence']],
+    scoring: `<p>There is one criterion: how accurately and intelligibly you repeat the sentence.</p>
+${rubric([['5', 'Exact repetition, fully intelligible'], ['4', 'Meaning kept with small differences: one or two function words, a close synonym for one content word, a tense or plural ending, two words swapped'], ['3', 'Most of the sentence and most content words are there, but the meaning changes; some parts hard to understand'], ['2', 'A large part is missing; a fragment rather than a sentence'], ['1', 'A few words, or mostly unintelligible'], ['0', 'No response, not English, or “I don’t know”']])}<p class="small">Paraphrased from the ETS Speaking Scoring Guide.</p>`,
+    example: `<p class="passage"><b>Setting: the campus library</b><br>1. “The library opens at eight.”<br>4. “You can borrow up to ten books at a time.”<br>7. “If you need help finding a journal article, ask at the information desk on the second floor.”</p>
+<p class="why">On sentence 7, saying “If you need help finding an article, ask at the information desk on the second floor” keeps the meaning with one small change and would likely score 4. Saying “Ask at the desk on the second floor” loses half the sentence and would score 2 at most.</p>`,
+    tips: [
+      'Listen for meaning, not for individual words. A sentence you understand is far easier to repeat than a string of sounds.',
+      'Start speaking right away. Waiting makes the end of the sentence fade from memory.',
+      'Keep the structure even if you lose a word: a complete sentence with one synonym scores higher than a perfect first half.',
+      'Do not drop small words and endings: <i>the, to, -s, -ed</i>. Changing them still costs points.',
+      'Practise by shadowing: play a sentence, pause, repeat, compare. Ten minutes a day helps more than a long session once a week.',
+    ],
+  },
+  {
+    slug: 'take-an-interview', id: 'speaking_interview', section: 'speaking', name: 'Take an Interview',
+    desc: 'TOEFL 2026 Take an Interview: 4 questions on one topic, 45 seconds each, no preparation. The four scoring criteria, a sample answer structure and tips.',
+    intro: 'In Take an Interview an interviewer asks you four questions on one topic. The questions move from personal (“How do you usually study?”) to more abstract (“Should schools ban phones?”). You answer each one for 45 seconds with no preparation time.',
+    format: [['Items', '4 questions on one topic'], ['Preparation', 'None'], ['Answer time', '45 seconds each'], ['Scoring', '0–5 per answer']],
+    scoring: `<p>Answers are scored on four things: <b>topic development</b> (on topic, developed, ideas connected), <b>fluency</b> (natural pace; frequent or long pauses and fillers lower the score), <b>intelligibility</b> (pronunciation, rhythm and intonation carry the meaning) and <b>language use</b> (range and accuracy of grammar and vocabulary).</p>
+${rubric([['5', 'Fully answers, clear and fluent; well developed; natural pace; easy to understand; accurate grammar and vocabulary'], ['4', 'Answers clearly enough; developed but may lack connections; small pauses; some words need effort to understand'], ['3', 'Answers in a limited way; choppy pace, many “uh/um”; sometimes hard to understand; limited vocabulary'], ['2', 'Weak link to the question, little development or repeats the question; often hard to understand'], ['1', 'Only loosely related; isolated words; mostly unintelligible'], ['0', 'No response, not English, or “I don’t know”']])}<p class="small">Paraphrased from the ETS Speaking Scoring Guide.</p>`,
+    example: `<p class="passage"><b>Topic: technology and studying</b><br>1. How do you usually use your phone when you study?<br>2. Do you prefer reading on paper or on a screen? Why?<br>3. What is one way technology has changed how students learn?<br>4. Some people think schools should ban phones completely. Do you agree?</p>
+<p class="passage model"><b>A 45-second answer to question 4:</b> “I don’t agree with a complete ban. Phones can be a distraction, that’s true, but they’re also a tool. For example, in my English class we use a dictionary app and record our speaking practice on our phones. I think a better rule is that phones stay in bags during lessons unless the teacher asks for them. That way students learn to control their phone use instead of just losing access to it, which is more useful for university, where nobody will take your phone away.”</p>`,
+    tips: [
+      'Use a simple frame: answer in one sentence, give one reason, add one specific example, close with one sentence. It fills 45 seconds naturally.',
+      'Answer the question asked. On the abstract questions, a clear opinion beats a balanced but vague answer.',
+      'Replace “uh/um” with short linking phrases: <i>For example…, The main reason is…, That’s why…</i>',
+      'If you finish early, add a second detail rather than stopping: silence at the end costs fluency.',
+      'Record yourself and listen once. Most people find their two or three repeated grammar errors in the first recording.',
+    ],
+  },
+];
+
+// Score scale (docs/RESEARCH.md §4, from the ETS score scale update).
+const BANDS = [
+  ['6', 'C2', '29–30', '28–30', '28–30', '29–30', '114+'],
+  ['5.5', 'C1', '27–28', '26–27', '27', '27–28', '107+'],
+  ['5', 'C1', '24–26', '22–25', '25–26', '24–26', '95+'],
+  ['4.5', 'B2', '22–23', '20–21', '23–24', '21–23', '86+'],
+  ['4', 'B2', '18–21', '17–19', '20–22', '17–20', '72+'],
+  ['3.5', 'B1', '12–17', '13–16', '18–19', '15–16', '58+'],
+  ['3', 'B1', '6–11', '9–12', '16–17', '13–14', '44+'],
+  ['2.5', 'A2', '4–5', '6–8', '13–15', '11–12', '34+'],
+  ['2', 'A2', '3', '4–5', '10–12', '7–10', '24+'],
+  ['1.5', 'A1', '2', '2–3', '5–9', '3–6', '12+'],
+  ['1', 'A1', '0–1', '0–1', '0–4', '0–2', '0+'],
+];
+
+// ── template ──────────────────────────────────────────────────────────
+const CSS = `:root{--bg:#f5f7fb;--card:#fff;--ink:#031f42;--text:#3a4a63;--muted:#556377;--line:#e3e8f1;--blue:#1f5fb0;--soft:#dbe7f8;--mint:#00e2c5;--mint-ink:#00695a;--ok:#e3f8f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.65 Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:.2em}h1,h2,h3{color:var(--ink);line-height:1.2;text-wrap:balance}h1{font-size:clamp(1.9rem,1.3rem + 2.4vw,2.8rem);letter-spacing:-.03em;margin:.3rem 0 1rem}h2{font-size:1.45rem;letter-spacing:-.02em;margin:2.4rem 0 .8rem}
+.top{background:var(--card);border-bottom:1px solid var(--line)}.row{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}.logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none;font-size:1.15rem}.row nav{display:flex;gap:16px;margin-left:auto;font-size:.95rem}.row nav a{color:var(--text);text-decoration:none}
+.btn{display:inline-block;background:var(--mint);color:var(--ink);font-weight:800;text-decoration:none;padding:.7rem 1.2rem;border-radius:12px}.btn:hover{filter:brightness(.95)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}.crumbs{font-size:.88rem;color:var(--muted)}.crumbs a{color:var(--muted)}.lead{font-size:1.15rem;color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem;margin:.6rem 0}th,td{text-align:left;padding:.55rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);color:var(--ink)}.wide{overflow-x:auto}
+.passage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}.passage u{text-decoration:none;letter-spacing:.1em;color:var(--blue)}.model{background:var(--ok);border-color:#bfeee2}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}.q ol{margin:.4rem 0}.q li.ok{font-weight:700;color:var(--mint-ink)}.why{color:var(--text);font-size:.97rem;margin:.5rem 0 0}
+.tile{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:.05rem .5rem;margin:.1rem;font-weight:600;color:var(--ink)}
+.cta{background:var(--ink);color:#fff;border-radius:16px;padding:1.4rem 1.5rem;margin:2.4rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}.cta p{margin:0;max-width:34rem}.cta b{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:0;list-style:none}.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;text-decoration:none;color:var(--ink);font-weight:700}.grid a span{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
+.small{font-size:.88rem;color:var(--muted)}.calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.calc label{display:inline-flex;flex-direction:column;margin:0 12px 12px 0;font-weight:700;color:var(--ink);font-size:.92rem}.calc select{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:8px;margin-top:4px}.out{font-size:1.2rem;color:var(--ink);margin-top:.4rem}
+footer{border-top:1px solid var(--line);background:var(--card);font-size:.9rem;color:var(--muted)}footer .row{flex-direction:column;align-items:flex-start;gap:6px;padding:24px 16px}footer a{color:var(--muted)}
+@media (max-width:640px){.row nav a.hide{display:none}.cta{padding:1.2rem}}`;
+
+const LOGO = '<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><g fill="#1f5fb0"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>';
+
+const taskLinks = TASKS.map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join(' · ');
+
+function page({ path, title, desc, crumbs, body, slug }) {
+  const url = SITE + path;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })),
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${SITE}/assets/landing/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>${CSS}</style>
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body>
+<header class="top"><div class="row"><a class="logo" href="/">${LOGO}<span>6climb</span></a><nav><a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a></nav></div></header>
+<main>
+<p class="crumbs">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${n}</a>` : n)).join(' › ')}</p>
+${body}
+</main>
+<footer><div class="row">
+<p><b>TOEFL 2026 tasks:</b> ${taskLinks} · <a href="/toefl-2026/score-scale">Score scale</a></p>
+<p><a href="/">6climb</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
+<p>6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated ${TODAY}.</p>
+</div></footer>
+<script type="module">import { track } from '/src/core/track.js'; track('$pageview', { route: 'guide:${slug}' });</script>
+</body>
+</html>
+`;
+}
+
+const cta = (t) => `<div class="cta"><p><b>Practise ${t ? t.name : 'every task'} now, free.</b> ${t ? `Unlimited ${t.name} questions in the real test format` : 'All 12 task types and full adaptive mock tests'}${t && t.section === 'writing' && t.id !== 'writing_sentence' ? ', with AI feedback by the ETS criteria' : ''}${t && t.section === 'speaking' ? ', recorded in your browser' : ''}. No signup.</p><a class="btn" href="/app${t ? `#/practice/${t.id}` : ''}">Start practising</a></div>`;
+
+mkdirSync('toefl-2026', { recursive: true });
+const HUB = ['TOEFL 2026', '/toefl-2026'];
+const out = [];
+
+for (const t of TASKS) {
+  const sec = SECTIONS[t.section];
+  const siblings = TASKS.filter((x) => x !== t);
+  const body = `<h1>TOEFL 2026 ${t.name}: format, example and tips</h1>
+<p class="lead">${t.intro}</p>
+<h2>Format</h2>
+<table><tbody><tr><th>Section</th><td>${sec.name} (${sec.meta})</td></tr>${t.format.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+<h2>How ${t.name} is scored</h2>
+${t.scoring}
+<h2>Example</h2>
+<p class="small">An original practice item in the style of the real task, not an ETS question.</p>
+${t.example}
+<h2>Tips</h2>
+<ul>${t.tips.map((x) => `<li>${x}</li>`).join('')}</ul>
+${cta(t)}
+<h2>Other TOEFL 2026 tasks</h2>
+<ul class="grid">${siblings.filter((x) => x.section === t.section).concat(siblings.filter((x) => x.section !== t.section)).slice(0, 6).map((x) => `<li><a href="/toefl-2026/${x.slug}">${x.name}<span>${SECTIONS[x.section].name}</span></a></li>`).join('')}<li><a href="/toefl-2026/score-scale">Score scale 1–6<span>Bands, CEFR, old 0–120</span></a></li></ul>`;
+  const path = `/toefl-2026/${t.slug}`;
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body }));
+  out.push(path);
+}
+
+// Hub
+{
+  const bySec = Object.entries(SECTIONS).map(([k, s]) => `<h2>${s.name}</h2><p class="small">${s.meta}</p><ul class="grid">${TASKS.filter((t) => t.section === k).map((t) => `<li><a href="/toefl-2026/${t.slug}">${t.name}<span>${t.format[0][1]}</span></a></li>`).join('')}</ul>`).join('\n');
+  const body = `<h1>The new TOEFL iBT 2026: format, tasks and scoring</h1>
+<p class="lead">Since January 21, 2026 the TOEFL iBT is shorter (about 1.5 hours), Reading and Listening are adaptive, Writing and Speaking have new tasks, and scores are reported on a 1–6 scale. Here is every part of the test, with a guide and free practice for each of the 12 task types.</p>
+<h2>What changed in 2026</h2>
+<table><thead><tr><th></th><th>Before 2026</th><th>From January 21, 2026</th></tr></thead><tbody>
+<tr><th>Length</th><td>About 2 hours</td><td>About 1.5 hours</td></tr>
+<tr><th>Score</th><td>0–120 (sections 0–30)</td><td>1–6 in steps of 0.5, linked to CEFR</td></tr>
+<tr><th>Reading, Listening</th><td>Fixed (linear)</td><td>Adaptive, 2 modules: module 2 is harder or easier depending on module 1</td></tr>
+<tr><th>Writing</th><td>Integrated + Academic Discussion</td><td>Build a Sentence, Write an Email, Academic Discussion</td></tr>
+<tr><th>Speaking</th><td>4 tasks with preparation time</td><td>Listen and Repeat, Take an Interview, no preparation</td></tr>
+</tbody></table>
+<h2>Sections at a glance</h2>
+<table><thead><tr><th>Section</th><th>Tasks</th><th>Items</th><th>Time</th></tr></thead><tbody>
+<tr><td>Reading</td><td>Complete the Words, Read in Daily Life, Read an Academic Passage</td><td>up to 50</td><td>~30 min</td></tr>
+<tr><td>Listening</td><td>Listen and Choose a Response, Conversation, Announcement, Academic Talk</td><td>up to 47</td><td>~29 min</td></tr>
+<tr><td>Writing</td><td>Build a Sentence, Write an Email, Academic Discussion</td><td>12</td><td>~23 min</td></tr>
+<tr><td>Speaking</td><td>Listen and Repeat, Take an Interview</td><td>11</td><td>~8 min</td></tr>
+</tbody></table>
+<p>The sections always come in this order: Reading, Listening, Writing, Speaking. Your overall score is the average of the four section scores, rounded to the nearest 0.5. See the <a href="/toefl-2026/score-scale">TOEFL 2026 score scale</a> for what each band means and how it compares to the old 0–120 score.</p>
+${bySec}
+${cta(null)}
+<p class="small">Sources: ETS test content and structure, score scale update and scoring guides (ets.org). 6climb is not affiliated with ETS.</p>`;
+  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body }));
+  out.unshift('/toefl-2026');
+}
+
+// Score scale + calculator
+{
+  const opts = ['6', '5.5', '5', '4.5', '4', '3.5', '3', '2.5', '2', '1.5', '1'].map((v) => `<option${v === '4' ? ' selected' : ''}>${v}</option>`).join('');
+  const body = `<h1>TOEFL 2026 score scale: bands 1–6, CEFR and the old 0–120 score</h1>
+<p class="lead">From January 2026 each TOEFL iBT section is scored from 1 to 6 in steps of 0.5, and the overall score is the average of the four sections, rounded to the nearest 0.5. Each band is linked to a CEFR level. For a transition period, score reports also show a comparable score on the old 0–120 scale.</p>
+<h2>Overall score calculator</h2>
+<div class="calc">
+<label>Reading<select id="r">${opts}</select></label><label>Listening<select id="l">${opts}</select></label><label>Writing<select id="w">${opts}</select></label><label>Speaking<select id="s">${opts}</select></label>
+<p class="out" id="out"></p>
+<p class="small">An estimate using the rule above. Your official score comes only from ETS.</p>
+</div>
+<h2>Band, CEFR and comparable old scores</h2>
+<div class="wide"><table><thead><tr><th>Band</th><th>CEFR</th><th>Reading (0–30)</th><th>Listening (0–30)</th><th>Speaking (0–30)</th><th>Writing (0–30)</th><th>Old total (0–120)</th></tr></thead><tbody>
+${BANDS.map((b) => `<tr>${b.map((c, i) => `<td>${i < 2 ? `<b>${c}</b>` : c}</td>`).join('')}</tr>`).join('\n')}
+</tbody></table></div>
+<p class="small">Comparable scores as published by ETS in its score scale update; check ets.org for the latest version.</p>
+<h2>What score do universities ask for?</h2>
+<p>Requirements differ by university and program, and many are still converting their old 0–120 requirements. As a rough guide, the most selective universities often ask for about 5–5.5 (around 100–110 on the old scale), and many others for 4–4.5. Always check the exact requirement on the admissions page of each program.</p>
+<h2>How to move up half a band</h2>
+<ul>
+<li><b>Writing:</b> most points are lost on undeveloped ideas and repeated grammar errors. See <a href="/toefl-2026/write-an-email">Write an Email</a> and <a href="/toefl-2026/academic-discussion">Academic Discussion</a>.</li>
+<li><b>Speaking:</b> exact repetition and fluent 45-second answers. See <a href="/toefl-2026/listen-and-repeat">Listen and Repeat</a> and <a href="/toefl-2026/take-an-interview">Take an Interview</a>.</li>
+<li><b>Reading and Listening:</b> a strong first module unlocks the harder second module, which is needed for the top bands.</li>
+</ul>
+${cta(null)}
+<script>
+const B = ${JSON.stringify(Object.fromEntries(BANDS.map((b) => [b[0], [b[1], b[6]]])))};
+const $ = (id) => document.getElementById(id);
+function calc() {
+  const avg = ['r', 'l', 'w', 's'].reduce((a, id) => a + Number($(id).value), 0) / 4;
+  const band = String(Math.round(avg * 2) / 2);
+  $('out').innerHTML = 'Overall: <b>' + band + '</b> · CEFR ' + B[band][0] + ' · old 0–120 scale ' + B[band][1] + ' <span class="small">(average ' + avg.toFixed(2) + ')</span>';
+}
+for (const id of ['r', 'l', 'w', 's']) $(id).addEventListener('change', calc);
+calc();
+</script>`;
+  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', title: 'TOEFL 2026 Score Scale 1–6: CEFR, Old 0–120 Conversion & Calculator | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body }));
+  out.splice(1, 0, '/toefl-2026/score-scale');
+}
+
+// Sitemap
+const urls = ['/', '/ru', '/app', ...out, '/privacy'];
+writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+console.log(`wrote ${out.length} pages + sitemap.xml (${urls.length} urls)`);

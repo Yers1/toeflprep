@@ -285,6 +285,7 @@ b { color: var(--ink); }
 .foot-row { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 2rem; }
 .foot a[href^="mailto"] { color: var(--ink); font-weight: 700; }
 .legal { margin-left: auto; max-width: 56ch; text-align: right; }
+.guide { flex-basis: 100%; order: 3; font-size: .85rem; line-height: 1.8; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
