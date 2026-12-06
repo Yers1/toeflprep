@@ -18,6 +18,7 @@ const ETS = {
   scores: 'https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html',
   writing: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/writing-rubrics.pdf',
   speaking: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/speaking-rubrics.pdf',
+  spec: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf',
 };
 
 const SECTIONS = {
@@ -270,7 +271,7 @@ const LOGO = '<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"
 
 const taskLinks = TASKS.map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join(' · ');
 
-const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/` };
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
 function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores] }) {
   const url = SITE + path;
@@ -349,19 +350,19 @@ ${cta(t)}
 <h2>Other TOEFL 2026 tasks</h2>
 <ul class="grid">${siblings.filter((x) => x.section === t.section).concat(siblings.filter((x) => x.section !== t.section)).slice(0, 6).map((x) => `<li><a href="/toefl-2026/${x.slug}">${x.name}<span>${SECTIONS[x.section].name}</span></a></li>`).join('')}<li><a href="/toefl-2026/score-scale">Score scale 1–6<span>Bands, CEFR, old 0–120</span></a></li></ul>`;
   const path = `/toefl-2026/${t.slug}`;
-  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, sources: [ETS.content, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
   out.push(path);
 }
 
 // Hub. Every answer here was checked against the ETS pages in ETS (2026-12-06).
 const HUB_FAQ = [
   ['When did the new TOEFL iBT format start?', 'On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.'],
-  ['How long is the TOEFL iBT in 2026?', 'The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. ETS says to allow about two hours in total, because directions are not included and the adaptive sections can vary.'],
+  ['How long is the TOEFL iBT in 2026?', 'The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. The ETS test specification puts the total test time at 1 hour 23 minutes to 1 hour 29 minutes, depending on the adaptive modules. ETS says to allow about two hours in total, because directions are not included.'],
   ['What are the 12 task types of the new TOEFL iBT?', 'Reading: Complete the Words, Read in Daily Life, Read an Academic Passage. Listening: Listen and Choose a Response, Listen to a Conversation, Listen to an Announcement, Listen to an Academic Talk. Writing: Build a Sentence, Write an Email, Write for an Academic Discussion. Speaking: Listen and Repeat, Take an Interview.'],
   ['How is the TOEFL iBT scored since 2026?', 'Each of the four sections gets a score from 1 to 6 in half-point steps, aligned to CEFR levels. The overall score is the average of the four, rounded to the nearest half band: an average of 5.25 becomes 5.5. See the <a href="/toefl-2026/score-scale">score scale and calculator</a>.'],
   ['Do score reports still show a 0–120 score?', 'Yes, for a two-year transition period after January 2026 score reports also show a comparable overall score on the old 0–120 scale.'],
   ['What is a passing TOEFL score?', 'There is none. ETS sets no passing or failing score; each university or program sets its own requirement, so check its admissions page.'],
-  ['Is the new TOEFL adaptive?', 'Yes. Reading and Listening adapt to how you answer, so ETS notes that test time and the number of items may vary.'],
+  ['Is the new TOEFL adaptive?', 'Reading and Listening are. ETS describes them as two-stage adaptive tests: everyone starts with the same first module, and how you do there decides whether the second module is the lower or the upper one. Writing and Speaking are linear: everyone on a form gets the same tasks.'],
   ['How long are TOEFL scores valid and when do they arrive?', 'Scores are valid for two years. They appear in your ETS account three days after the test date.'],
 ];
 
@@ -389,7 +390,7 @@ const HUB_FAQ = [
 ${bySec}
 <p class="small">ETS: “As the test adapts, test time and items may vary.” Times above are ETS’s approximate base times and do not include directions.</p>
 ${cta(null)}`;
-  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, sources: [ETS.content, ETS.scores, ETS.writing, ETS.speaking] }));
+  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, sources: [ETS.content, ETS.scores, ETS.spec, ETS.writing, ETS.speaking] }));
   out.unshift('/toefl-2026');
 }
 
@@ -458,6 +459,7 @@ ${TASKS.map(guideLine).join('\n')}
 - [All guides as one plain-text file](${SITE}/llms-full.txt)
 - [Official ETS test content](${ETS.content})
 - [Official ETS score information](${ETS.scores})
+- [ETS test blueprint and specifications 2026 (PDF)](${ETS.spec})
 `);
 writeFileSync('llms-full.txt', `# 6climb: TOEFL iBT 2026 guides (plain text)
 

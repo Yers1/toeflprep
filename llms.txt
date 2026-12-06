@@ -32,3 +32,4 @@ Key facts (checked against ETS on 2026-12-06):
 - [All guides as one plain-text file](https://6climb.com/llms-full.txt)
 - [Official ETS test content](https://www.ets.org/toefl/test-takers/ibt/about/content.html)
 - [Official ETS score information](https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html)
+- [ETS test blueprint and specifications 2026 (PDF)](https://www.ets.org/content/dam/ets-org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf)

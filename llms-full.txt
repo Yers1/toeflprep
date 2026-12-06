@@ -8,7 +8,7 @@ Source: https://6climb.com/toefl-2026 · updated 2026-12-06 · 6climb is not aff
 On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.
 
 ### How long is the TOEFL iBT in 2026?
-The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. ETS says to allow about two hours in total, because directions are not included and the adaptive sections can vary.
+The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. The ETS test specification puts the total test time at 1 hour 23 minutes to 1 hour 29 minutes, depending on the adaptive modules. ETS says to allow about two hours in total, because directions are not included.
 
 ### What are the 12 task types of the new TOEFL iBT?
 Reading: Complete the Words, Read in Daily Life, Read an Academic Passage. Listening: Listen and Choose a Response, Listen to a Conversation, Listen to an Announcement, Listen to an Academic Talk. Writing: Build a Sentence, Write an Email, Write for an Academic Discussion. Speaking: Listen and Repeat, Take an Interview.
@@ -23,7 +23,7 @@ Yes, for a two-year transition period after January 2026 score reports also show
 There is none. ETS sets no passing or failing score; each university or program sets its own requirement, so check its admissions page.
 
 ### Is the new TOEFL adaptive?
-Yes. Reading and Listening adapt to how you answer, so ETS notes that test time and the number of items may vary.
+Reading and Listening are. ETS describes them as two-stage adaptive tests: everyone starts with the same first module, and how you do there decides whether the second module is the lower or the upper one. Writing and Speaking are linear: everyone on a form gets the same tasks.
 
 ### How long are TOEFL scores valid and when do they arrive?
 Scores are valid for two years. They appear in your ETS account three days after the test date.
