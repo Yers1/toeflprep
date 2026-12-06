@@ -277,7 +277,7 @@ function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.
   const url = SITE + path;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
-    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: PUBLISHED, dateModified: TODAY, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
+    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: `${PUBLISHED}T12:00:00+05:00`, dateModified: `${TODAY}T12:00:00+05:00`, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
   ];
   if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
   const ld = { '@context': 'https://schema.org', '@graph': graph };
