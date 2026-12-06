@@ -1,0 +1,504 @@
+# 6climb: TOEFL iBT 2026 guides (plain text)
+
+Source: https://6climb.com/toefl-2026 · updated 2026-12-06 · 6climb is not affiliated with ETS. Example items are original, not ETS questions.
+
+## TOEFL iBT 2026 format: FAQ
+
+### When did the new TOEFL iBT format start?
+On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.
+
+### How long is the TOEFL iBT in 2026?
+The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. ETS says to allow about two hours in total, because directions are not included and the adaptive sections can vary.
+
+### What are the 12 task types of the new TOEFL iBT?
+Reading: Complete the Words, Read in Daily Life, Read an Academic Passage. Listening: Listen and Choose a Response, Listen to a Conversation, Listen to an Announcement, Listen to an Academic Talk. Writing: Build a Sentence, Write an Email, Write for an Academic Discussion. Speaking: Listen and Repeat, Take an Interview.
+
+### How is the TOEFL iBT scored since 2026?
+Each of the four sections gets a score from 1 to 6 in half-point steps, aligned to CEFR levels. The overall score is the average of the four, rounded to the nearest half band: an average of 5.25 becomes 5.5. See the score scale and calculator.
+
+### Do score reports still show a 0–120 score?
+Yes, for a two-year transition period after January 2026 score reports also show a comparable overall score on the old 0–120 scale.
+
+### What is a passing TOEFL score?
+There is none. ETS sets no passing or failing score; each university or program sets its own requirement, so check its admissions page.
+
+### Is the new TOEFL adaptive?
+Yes. Reading and Listening adapt to how you answer, so ETS notes that test time and the number of items may vary.
+
+### How long are TOEFL scores valid and when do they arrive?
+Scores are valid for two years. They appear in your ETS account three days after the test date.
+
+## Complete the Words (Reading)
+
+URL: https://6climb.com/toefl-2026/complete-the-words
+
+Complete the Words is the first Reading task of the new TOEFL iBT. You see a short academic paragraph. The first sentence is complete; after that, about ten words have their second half removed, and you type the missing letters. It checks vocabulary, spelling and grammar in context at the same time.
+
+Format:
+- Text: Academic paragraph of 70–100 words
+- Gaps: About 10 words, second half of each word missing
+- Answer: Type the missing letters
+- Scoring: Machine-scored
+
+Scoring:
+The answers are fixed, so the task is scored automatically. A word counts only if it is spelled correctly and fits the sentence: the right word in the wrong form (walk instead of walks) does not help you.
+
+Example:
+Honeybees share the location of food through a movement known as the waggle dance. A bee that fi___ a rich sou___ of nectar ret____ to the hi__ and wa___ in a fig___-eight pat____ on the comb. The an___ of the cen____ run sh___ the direction of the flowers relative to the sun.
+
+Answers: finds, source, returns, hive, walks, figure, pattern, angle, central, shows. Notice the grammar clues: a bee that fi___ needs a singular present verb (finds), and sh___ after the subject the angle must be shows, not show.
+
+Tips:
+- Read the whole complete first sentence carefully: it sets the topic, and the topic narrows down every gap.
+- Before guessing a word, decide what part of speech the gap needs (noun, verb, adjective) from the words around it.
+- Check endings: subject–verb agreement (-s), plurals, past tense -ed. Most lost points are a correct word in the wrong form.
+- Spelling counts. Practise academic words you know by meaning but rarely write: environment, significant, necessary, occurrence.
+- Do not spend long on one gap. Fill the easy ones first; the finished sentence often reveals the hard word.
+
+## Read in Daily Life (Reading)
+
+URL: https://6climb.com/toefl-2026/read-in-daily-life
+
+Read in Daily Life uses short, non-academic texts you could meet anywhere: a notice on a door, an email, a menu, a schedule, a social media post. Each text has two or three multiple-choice questions about details, purpose and what you can infer.
+
+Format:
+- Texts: Notices, emails, menus, schedules, posts (15–150 words)
+- Questions: 2–3 per text, multiple choice
+- Skills: Details, purpose, inference
+- Scoring: Machine-scored
+
+Scoring:
+Each question has one correct answer and is scored automatically. Wrong options usually repeat words from the text but change one detail: a date, a condition, who does what.
+
+Example:
+LIBRARY NOTICE
+From Monday, March 3, second-floor study rooms can only be booked online. Bookings open 48 hours in advance and last up to two hours. Rooms not claimed within 15 minutes of the start time will be released to other students. Questions? Ask at the front desk.
+
+What is the notice mainly about?
+- New library opening hours
+- A change in how study rooms are reserved
+- The location of the front desk
+- An increase in the number of study rooms
+Answer: B. The key sentence is that rooms “can only be booked online” from March 3. The other options mention things that appear in the notice or sound plausible, but none of them is what is changing.
+
+What will most likely happen to a student who arrives 20 minutes after their booking starts?
+- Their booking will be extended
+- They will have to pay a fee
+- The room may be given to someone else
+- They must book again 48 hours later
+Answer: C. Rooms not claimed within 15 minutes “will be released to other students”. This is an inference question: the text never mentions 20 minutes, you apply the rule.
+
+Tips:
+- Read the question first, then scan the text for the one line that answers it. These texts are short; you rarely need to read them twice.
+- Watch for small changes in the wrong options: a different day, “must” instead of “can”, the right action done by the wrong person.
+- For purpose questions (“Why was this email written?”), look at the first and last lines: that is where the writer says what they want.
+- Learn the vocabulary of everyday texts: refund, deadline, valid, in advance, upon request, subject to availability.
+
+## Read an Academic Passage (Reading)
+
+URL: https://6climb.com/toefl-2026/read-an-academic-passage
+
+Read an Academic Passage is the closest task to the old TOEFL Reading, but much shorter: about 200 words on a university topic, followed by five questions. The question types cover main idea, details, inference, vocabulary in context and the author’s purpose.
+
+Format:
+- Text: Academic passage, about 200 words
+- Questions: 5, multiple choice
+- Types: Main idea, detail, inference, vocabulary, purpose
+- Scoring: Machine-scored
+
+Scoring:
+Each question is scored automatically, one point per correct answer. Because Reading is adaptive, how well you do in the first module decides whether the second module is harder (more academic texts) or easier.
+
+Example:
+Cities are often several degrees warmer than the countryside around them, an effect known as the urban heat island. Dark surfaces such as asphalt and roofs absorb sunlight during the day and release the stored heat slowly at night. At the same time, cities have fewer trees and less open soil, so less water evaporates to cool the air. Some cities now paint roofs white or plant trees along streets; early studies suggest these measures can lower local temperatures, although results vary with climate.
+
+According to the passage, why do cities stay warm at night?
+- Traffic produces more heat after dark
+- Dark surfaces release heat they stored during the day
+- Trees trap warm air near the ground
+- Wind is weaker in cities at night
+Answer: B. The second sentence says dark surfaces “release the stored heat slowly at night”. Options A and D are not mentioned; C reverses the role of trees.
+
+What can be inferred about white roofs?
+- They work equally well in every city
+- They are the only proven solution
+- Their effect may depend on the local climate
+- They increase the amount of evaporation
+Answer: C. “Results vary with climate” tells you the effect is not the same everywhere. Answer A contradicts this, and B is too strong.
+
+Tips:
+- Read the first sentence of the passage slowly: in a 200-word text it usually states the main idea.
+- For vocabulary questions, replace the word with each option and reread the sentence. The answer is the meaning in this context, not the most common meaning.
+- Be suspicious of extreme options: only, always, never, all. Academic texts hedge (suggest, may, often), and so do correct answers.
+- For inference questions, the answer must follow from the text, not from your general knowledge about the topic.
+
+## Listen and Choose a Response (Listening)
+
+URL: https://6climb.com/toefl-2026/listen-and-choose-a-response
+
+In Listen and Choose a Response you hear one short line, a question or a comment, and choose the reply that fits best. It sounds easy, but the correct answer is often indirect, the way people really talk: “I’m on the last chapter” instead of “No, not yet”.
+
+Format:
+- Audio: One spoken line, heard once
+- Answer: Choose the most natural reply
+- Skills: Indirect answers, tone, speaker’s intent
+- Scoring: Machine-scored
+
+Scoring:
+One point per correct answer, scored automatically. The wrong options are designed to sound related: they repeat a word you heard, answer a different question, or use the wrong tense.
+
+Example:
+You hear: “Have you finished the reading for Thursday’s seminar?”
+
+Choose the best response.
+- The seminar room is on the third floor.
+- I’m on the last chapter.
+- Yes, I read it last Thursday.
+- Reading is my favourite subject.
+Answer: B. B answers indirectly: the speaker has almost finished. A and D just repeat words from the question (“seminar”, “reading”). C sounds like a yes, but “last Thursday” does not fit a reading for this Thursday.
+
+Tips:
+- First decide what kind of line you heard: a yes/no question, a wh- question, a request, a suggestion or a complaint. The reply must match that function.
+- Be careful with options that repeat a word from the audio. On this task, a repeated word is more often a trap than a clue.
+- Expect indirect answers. “I have a class until five” can mean “no” to an invitation.
+- Check tense and time: an answer about the past cannot respond to a question about the future.
+
+## Listen to a Conversation (Listening)
+
+URL: https://6climb.com/toefl-2026/listen-to-a-conversation
+
+Listen to a Conversation plays a short dialogue, about ten turns, between two people on campus or in daily life: a student and a professor, two classmates, a customer and an employee. You then answer two questions, usually about why they are talking and what happens next.
+
+Format:
+- Audio: Conversation of about 10 turns
+- Questions: 2, multiple choice
+- Skills: Purpose, key details, speaker attitude
+- Scoring: Machine-scored
+
+Scoring:
+Each question is worth one point and scored automatically. The first question is often about the main purpose of the conversation; the second about a detail or what a speaker will do.
+
+Example:
+Student: Hi, I wanted to ask about the lab report. I was sick on Monday, so I missed the experiment.
+Professor: I’m sorry to hear that. Are you feeling better?
+Student: Yes, thanks. Is there any way I can still do it?
+Professor: The equipment is set up until Friday. If you come to the lab on Thursday afternoon, my assistant can supervise you.
+Student: Thursday works. Should I still hand in the report next week?
+Professor: Let’s give you an extra three days. Just mention it at the top of the report.
+
+Why does the student talk to the professor?
+- To ask for a higher grade
+- To find a way to do a missed experiment
+- To complain about the lab equipment
+- To change lab partners
+Answer: B. The student missed the experiment and asks “Is there any way I can still do it?”
+
+What will the student most likely do on Thursday?
+- Hand in the report
+- Meet the professor in her office
+- Do the experiment with the assistant
+- Take a make-up exam
+Answer: C. The professor says that on Thursday afternoon her assistant can supervise the student in the lab. The report gets three extra days, so A is wrong.
+
+Tips:
+- In the first two or three turns, listen for the problem or the request. That is almost always the answer to the purpose question.
+- Note changes of plan: “Actually…”, “Let’s…”, “Instead…”. Questions often test the final decision, not the first suggestion.
+- Take very short notes: who, problem, solution, next step. Four words are enough.
+- Listen to tone: “Well, I guess…” signals doubt; questions about attitude depend on it.
+
+## Listen to an Announcement (Listening)
+
+URL: https://6climb.com/toefl-2026/listen-to-an-announcement
+
+Listen to an Announcement plays one speaker making a campus or classroom announcement: a schedule change, a new rule, an event. You answer two questions about the key information and what listeners need to do.
+
+Format:
+- Audio: One speaker, campus or classroom announcement
+- Questions: 2, multiple choice
+- Skills: Key information, changes, instructions
+- Scoring: Machine-scored
+
+Scoring:
+One point per question, scored automatically. Announcements usually contain one change and one instruction, and the questions target exactly those.
+
+Example:
+You hear: “Good morning, everyone. Before we start, a quick change: next week’s guest lecture will not be in this room. Because more people signed up than expected, it’s moving to the main auditorium in the Science Building. The time stays the same, ten a.m. on Wednesday. Please bring your student ID; you’ll need it to enter the building before nine-thirty.”
+
+What has changed about the guest lecture?
+- The day
+- The time
+- The location
+- The speaker
+Answer: C. It is moving to the main auditorium; the speaker says “the time stays the same”.
+
+What are students asked to do?
+- Sign up again online
+- Bring their student ID
+- Arrive before nine-thirty
+- Read an article in advance
+Answer: B. “Please bring your student ID.” The nine-thirty detail is about when the ID is needed, so C is a trap built from a real detail.
+
+Tips:
+- Listen for the signal words of a change: instead, no longer, moving to, has been cancelled, will now.
+- Separate what changes from what stays the same; trap options use the details that did not change.
+- The instruction usually comes at the end: please…, make sure…, don’t forget….
+- Write numbers and times as you hear them. Questions love the difference between the old and the new time.
+
+## Listen to an Academic Talk (Listening)
+
+URL: https://6climb.com/toefl-2026/listen-to-an-academic-talk
+
+Listen to an Academic Talk is a short lecture by a professor on a university topic, much shorter than the lectures on the old TOEFL. You answer four questions about the main idea, the examples the speaker uses, how the talk is organized and what can be inferred.
+
+Format:
+- Audio: Short academic lecture, one speaker
+- Questions: 4, multiple choice
+- Skills: Main idea, examples, organization, inference
+- Scoring: Machine-scored
+
+Scoring:
+Each question is one point, scored automatically. Talks appear more often in the harder second module, so they matter for high scores.
+
+Example:
+You hear: “Today I want to talk about why some birds migrate at night. You might think flying in the dark is harder, but it has real advantages. First, the air is cooler, so birds lose less water. Second, the air is usually calmer at night. And third, flying at night leaves the daytime free for feeding. Take the warblers we saw in last week’s video: they fly all night and spend the day eating insects to rebuild their energy for the next flight.”
+
+What is the talk mainly about?
+- How birds find food
+- The advantages of migrating at night
+- Why warblers eat insects
+- How weather affects bird songs
+Answer: B. The speaker introduces the topic in the first sentence and then lists three advantages.
+
+Why does the professor mention warblers?
+- To give an example of the third advantage
+- To compare day and night migration
+- To introduce a new topic
+- To correct a mistake in the video
+Answer: A. The warblers fly at night and use the day for feeding, which illustrates the third point. Questions about why an example is mentioned are common.
+
+Tips:
+- The topic is almost always stated in the first one or two sentences. Do not miss the start while looking at the screen.
+- Listen for structure words: first, second, another reason, for example, take…, in contrast. Organization questions are built on them.
+- When the speaker gives an example, ask yourself which point it supports. That is exactly what the “why does the professor mention…” question asks.
+- Notes: the topic, then the numbered points, then the example next to its point.
+
+## Build a Sentence (Writing)
+
+URL: https://6climb.com/toefl-2026/build-a-sentence
+
+Build a Sentence is the first Writing task. Someone writes you a short message, and you answer it by putting word tiles in the right order. Some items contain an extra tile that does not belong. It mostly tests word order: questions, embedded questions (“Do you know where…”), negatives and tenses.
+
+Format:
+- Items: 10
+- Time: About 5 minutes 50 seconds for all 10
+- Answer: Drag word tiles into order; some items have an extra tile
+- Scoring: Machine-scored, right or wrong per item
+
+Scoring:
+Each item is scored automatically. Prep sources report no partial credit: one tile in the wrong place and the item is wrong. That makes accuracy more important than speed; 10 items in under six minutes leaves about 35 seconds each.
+
+Example:
+Message: “The team meeting has been moved to tomorrow.”
+Tiles: can you tell me where it will be is
+Answer: “Can you tell me where it will be?” The extra tile is is. After tell me where the word order is a statement (it will be), not a question (will it be). This embedded-question pattern is the most common trap in the task.
+
+Message: “Did you find the book you needed?”
+Tiles: the library had already lent it out
+Answer: “No, the library had already lent it out.” Note the position of already (between had and the past participle) and the pronoun inside the phrasal verb: lent it out, never lent out it.
+
+Tips:
+- Read the message first: your sentence must answer it, and the tense of the message usually tells you the tense of the answer.
+- Embedded questions use statement order: Do you know where the station is?, not where is the station. This one rule decides many items.
+- Look for the extra tile before you start. It is usually a second auxiliary (is / does) or a word in the wrong form.
+- Know where adverbs go: already, never, still, just sit between the auxiliary and the main verb.
+- Pronouns go inside phrasal verbs: turn it off, pick her up.
+
+## Write an Email (Writing)
+
+URL: https://6climb.com/toefl-2026/write-an-email
+
+In Write an Email you get a short situation from university or daily life and three points your email must cover: explain something, ask for something, suggest something. You have 7 minutes. The email is scored on a 0–5 scale for how well it achieves its purpose, its language and its tone.
+
+Format:
+- Items: 1 email
+- Time: 7 minutes
+- Task: A situation plus 3 points you must cover
+- Scoring: 0–5 by the ETS rubric
+
+Scoring:
+The ETS scoring guide looks at four things: elaboration (all three points covered and developed, not just mentioned), syntax and word choice (varied sentences, precise vocabulary), social conventions (polite, right register, clear order of requests) and accuracy (grammar and vocabulary errors). In short:
+
+ScoreWhat it looks like
+
+5: Fully successful: clear, effective, consistent control of language, almost no errors beyond small typos
+
+4: Generally successful: adequate detail, some sentence variety, mostly appropriate tone, few errors
+
+3: Partly successful: the task is mostly done but parts are unclear; moderate range; noticeable errors in structure or tone
+
+2: Mostly unsuccessful: few or irrelevant details, limited sentences, errors pile up
+
+1: Unsuccessful: telegraphic, frequent serious errors, language mostly copied from the prompt
+
+0: Blank, off-topic, not in English or copied
+Paraphrased from the ETS Writing Scoring Guide (PDF).
+
+Example:
+Situation: You recently joined your university’s hiking club. The next trip is on the same day as one of your exams. Write to the organizer, Dana. In your email: explain your situation; ask about other trips this month; offer to help the club in some way.
+
+Hi Dana,
+
+I joined the hiking club two weeks ago and was really looking forward to Saturday’s trip to Pine Ridge. Unfortunately, I’ve just found out that my statistics exam was moved to that morning, so I won’t be able to come.
+
+Are there any other trips planned for this month? I’m free most weekends after the 15th, and I’d be happy to join a shorter hike if there is one.
+
+Also, I know the club is new, so if you need help with anything, for example making posters or organizing the sign-up list, just let me know. I enjoy that kind of work.
+
+Thanks for understanding,
+Aliya
+
+Why this works: every point is covered and developed with a detail (the exam moved, free after the 15th, posters and sign-up list); the tone is friendly but polite; sentences vary. It is about 120 words, which fits comfortably in 7 minutes.
+
+Tips:
+- Cover all three points, each in its own short paragraph. A missing or one-word point is the fastest way to lose a full band.
+- Develop each point with one concrete detail: a date, a reason, an example. “I can help” is weaker than “I can make posters”.
+- Match the register to the reader: a professor needs “Dear Professor Kim” and indirect requests (Would it be possible…); a friend does not.
+- Do not copy sentences from the prompt; rephrase them. Copied language is explicitly marked down.
+- Leave one minute to reread for agreement, articles and missing be: these are the errors raters notice first.
+
+## Academic Discussion (Writing)
+
+URL: https://6climb.com/toefl-2026/academic-discussion
+
+Writing for an Academic Discussion shows you an online class discussion: a professor asks a question and two students reply. You write your own post in 10 minutes, giving your opinion and supporting it. ETS recommends at least 100 words.
+
+Format:
+- Items: 1 post
+- Time: 10 minutes
+- Length: 100+ words recommended
+- Scoring: 0–5 by the ETS rubric
+
+Scoring:
+The ETS guide scores three things: relevance and elaboration (a clear contribution to the discussion, supported by explanations, examples or details), variety of sentences and precise vocabulary, and accuracy.
+
+ScoreWhat it looks like
+
+5: Relevant, very clear contribution; well-developed explanations and examples; varied sentences, precise words; almost no errors
+
+4: Relevant and easy to follow; adequate development; few errors
+
+3: Mostly relevant; part of the explanation or example is missing or unclear; noticeable errors
+
+2: An attempt, but ideas are poorly developed or only partly relevant; limited range; many errors
+
+1: Words and phrases without connected ideas; mostly copied from the prompt
+
+0: Blank, off-topic or copied
+Paraphrased from the ETS Writing Scoring Guide (PDF).
+
+Example:
+Professor: Some cities have made public transport free for everyone. Is this a good use of public money? Why or why not?
+Kenji: Yes. If buses are free, more people will leave their cars at home, and traffic and pollution will go down.
+Amara: I disagree. The money would be better spent on more frequent buses, because people care more about reliability than price.
+
+I mostly agree with Amara, but for a different reason. Free transport sounds attractive, but the people who benefit most are often those who could already afford a ticket. In my city, students and pensioners already travel at a discount, so making buses free would mainly help commuters with good salaries. A better use of the same money would be targeted support: cheaper monthly passes for low-income families and new routes to the suburbs, where there is no bus at all. Kenji is right that fewer cars would reduce pollution, but drivers switch to buses when the service is fast and convenient, not just when it is cheap. So I think the city should invest in quality first.
+
+Why this works: a clear position in the first sentence, a new argument the other students did not make (who actually benefits), a concrete example from the writer’s city, and a short reply to the other student. About 130 words.
+
+Tips:
+- State your position in the first sentence. Raters should not have to search for it.
+- Add something new. Repeating Kenji’s or Amara’s point in other words is the most common reason for a 3.
+- Support one main reason with a specific example (your city, your school, a statistic you know is real) rather than listing three thin reasons.
+- Mention one of the students briefly (Kenji is right that…, but…) to show you are taking part in the discussion.
+- Aim for 110–150 words. Longer is not better if accuracy drops.
+
+## Listen and Repeat (Speaking)
+
+URL: https://6climb.com/toefl-2026/listen-and-repeat
+
+Listen and Repeat is the first Speaking task. You are in one setting, for example a campus library, and hear seven sentences, one at a time, that get gradually longer. After each one you repeat it as exactly as you can. There is no preparation time.
+
+Format:
+- Items: 7 sentences, one setting
+- Preparation: None
+- Answer time: About 8–12 seconds, longer for longer sentences
+- Scoring: 0–5 per sentence
+
+Scoring:
+There is one criterion: how accurately and intelligibly you repeat the sentence.
+
+ScoreWhat it looks like
+
+5: Exact repetition, fully intelligible
+
+4: Meaning kept with small differences: one or two function words, a close synonym for one content word, a tense or plural ending, two words swapped
+
+3: Most of the sentence and most content words are there, but the meaning changes; some parts hard to understand
+
+2: A large part is missing; a fragment rather than a sentence
+
+1: A few words, or mostly unintelligible
+
+0: No response, not English, or “I don’t know”
+Paraphrased from the ETS Speaking Scoring Guide (PDF).
+
+Example:
+Setting: the campus library
+1. “The library opens at eight.”
+4. “You can borrow up to ten books at a time.”
+7. “If you need help finding a journal article, ask at the information desk on the second floor.”
+
+On sentence 7, saying “If you need help finding an article, ask at the information desk on the second floor” keeps the meaning with one small change and would likely score 4. Saying “Ask at the desk on the second floor” loses half the sentence and would score 2 at most.
+
+Tips:
+- Listen for meaning, not for individual words. A sentence you understand is far easier to repeat than a string of sounds.
+- Start speaking right away. Waiting makes the end of the sentence fade from memory.
+- Keep the structure even if you lose a word: a complete sentence with one synonym scores higher than a perfect first half.
+- Do not drop small words and endings: the, to, -s, -ed. Changing them still costs points.
+- Practise by shadowing: play a sentence, pause, repeat, compare. Ten minutes a day helps more than a long session once a week.
+
+## Take an Interview (Speaking)
+
+URL: https://6climb.com/toefl-2026/take-an-interview
+
+In Take an Interview an interviewer asks you four questions on one topic. The questions move from personal (“How do you usually study?”) to more abstract (“Should schools ban phones?”). You answer each one for 45 seconds with no preparation time.
+
+Format:
+- Items: 4 questions on one topic
+- Preparation: None
+- Answer time: 45 seconds each
+- Scoring: 0–5 per answer
+
+Scoring:
+Answers are scored on four things: topic development (on topic, developed, ideas connected), fluency (natural pace; frequent or long pauses and fillers lower the score), intelligibility (pronunciation, rhythm and intonation carry the meaning) and language use (range and accuracy of grammar and vocabulary).
+
+ScoreWhat it looks like
+
+5: Fully answers, clear and fluent; well developed; natural pace; easy to understand; accurate grammar and vocabulary
+
+4: Answers clearly enough; developed but may lack connections; small pauses; some words need effort to understand
+
+3: Answers in a limited way; choppy pace, many “uh/um”; sometimes hard to understand; limited vocabulary
+
+2: Weak link to the question, little development or repeats the question; often hard to understand
+
+1: Only loosely related; isolated words; mostly unintelligible
+
+0: No response, not English, or “I don’t know”
+Paraphrased from the ETS Speaking Scoring Guide (PDF).
+
+Example:
+Topic: technology and studying
+1. How do you usually use your phone when you study?
+2. Do you prefer reading on paper or on a screen? Why?
+3. What is one way technology has changed how students learn?
+4. Some people think schools should ban phones completely. Do you agree?
+
+A 45-second answer to question 4: “I don’t agree with a complete ban. Phones can be a distraction, that’s true, but they’re also a tool. For example, in my English class we use a dictionary app and record our speaking practice on our phones. I think a better rule is that phones stay in bags during lessons unless the teacher asks for them. That way students learn to control their phone use instead of just losing access to it, which is more useful for university, where nobody will take your phone away.”
+
+Tips:
+- Use a simple frame: answer in one sentence, give one reason, add one specific example, close with one sentence. It fills 45 seconds naturally.
+- Answer the question asked. On the abstract questions, a clear opinion beats a balanced but vague answer.
+- Replace “uh/um” with short linking phrases: For example…, The main reason is…, That’s why…
+- If you finish early, add a second detail rather than stopping: silence at the end costs fluency.
+- Record yourself and listen once. Most people find their two or three repeated grammar errors in the first recording.

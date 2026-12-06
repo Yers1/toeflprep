@@ -1,0 +1,34 @@
+# 6climb
+
+> 6climb (https://6climb.com) is an independent practice platform for the new TOEFL iBT, the format given since January 21, 2026. It covers all 12 task types, adaptive mock tests, AI feedback on Writing and Speaking by the official ETS scoring criteria, and a tracker of repeating mistakes. Not affiliated with ETS.
+
+Key facts (checked against ETS on 2026-12-06):
+- Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
+- Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
+- Free plan: 2 sets of each of the 12 task types, one full mock test, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, answer sheets for all 7 free ETS practice tests and the full course.
+
+## Guides
+- [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](https://6climb.com/toefl-2026): what changed in 2026, sections at a glance, FAQ.
+- [TOEFL 2026 score scale and calculator](https://6climb.com/toefl-2026/score-scale): bands 1–6, CEFR, comparable old 0–120 and 0–30 section scores.
+- [TOEFL 2026 Complete the Words](https://6climb.com/toefl-2026/complete-the-words): a short academic paragraph with the second half of about 10 words missing. Format, how it works, an example with answers and tips.
+- [TOEFL 2026 Read in Daily Life](https://6climb.com/toefl-2026/read-in-daily-life): short real-world texts like notices, emails, menus and schedules with 2–3 questions each. Format, example question with answer and tips.
+- [TOEFL 2026 Read an Academic Passage](https://6climb.com/toefl-2026/read-an-academic-passage): a ~200-word text with 5 questions on main idea, detail, inference, vocabulary and purpose. Format, example and strategy.
+- [TOEFL 2026 Listen and Choose a Response](https://6climb.com/toefl-2026/listen-and-choose-a-response): hear one line and pick the most natural reply. How indirect answers work, an example with explanation, and tips.
+- [TOEFL 2026 Listen to a Conversation](https://6climb.com/toefl-2026/listen-to-a-conversation): a short campus or daily-life dialogue with 2 questions. Format, an example transcript with questions, and note-taking tips.
+- [TOEFL 2026 Listen to an Announcement](https://6climb.com/toefl-2026/listen-to-an-announcement): a campus or classroom announcement with 2 questions about key information and changes. Example and tips.
+- [TOEFL 2026 Listen to an Academic Talk](https://6climb.com/toefl-2026/listen-to-an-academic-talk): a short lecture with 4 questions on main idea, examples and organization. Example transcript, questions and tips.
+- [TOEFL 2026 Build a Sentence](https://6climb.com/toefl-2026/build-a-sentence): put word tiles in order to answer a short message. 10 items in about 6 minutes. Format, worked examples, the grammar it tests and tips.
+- [TOEFL 2026 Write an Email](https://6climb.com/toefl-2026/write-an-email): 7 minutes, one email, three required points, scored 0–5. The official scoring criteria in plain words, a model answer and tips.
+- [TOEFL 2026 Academic Discussion](https://6climb.com/toefl-2026/academic-discussion): 10 minutes, 100+ words, scored 0–5. The scoring criteria explained, a model answer and a simple structure.
+- [TOEFL 2026 Listen and Repeat](https://6climb.com/toefl-2026/listen-and-repeat): hear 7 sentences and repeat each one exactly, no preparation time. How it is scored 0–5, examples and tips to remember long sentences.
+- [TOEFL 2026 Take an Interview](https://6climb.com/toefl-2026/take-an-interview): 4 questions on one topic, 45 seconds each, no preparation. The four scoring criteria, a sample answer structure and tips.
+
+## Practice
+- [Practice app](https://6climb.com/app): every task type in the real test format, free to start, no signup.
+- [Landing page](https://6climb.com/): features, pricing and FAQ (English; Russian at https://6climb.com/ru).
+
+## Optional
+- [All guides as one plain-text file](https://6climb.com/llms-full.txt)
+- [Official ETS test content](https://www.ets.org/toefl/test-takers/ibt/about/content.html)
+- [Official ETS score information](https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html)

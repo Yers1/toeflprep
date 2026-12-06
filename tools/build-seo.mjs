@@ -8,11 +8,21 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 
 const SITE = 'https://6climb.com';
 const TODAY = new Date().toISOString().slice(0, 10);
+const PUBLISHED = '2026-12-06';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const text = (h) => h.replace(/<br>/g, '\n').replace(/<\/(p|li|div|tr)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
+
+// ETS pages the facts were checked against (opened 2026-12-06).
+const ETS = {
+  content: 'https://www.ets.org/toefl/test-takers/ibt/about/content.html',
+  scores: 'https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html',
+  writing: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/writing-rubrics.pdf',
+  speaking: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/speaking-rubrics.pdf',
+};
 
 const SECTIONS = {
-  reading: { name: 'Reading', meta: '~30 minutes · up to 50 questions · adaptive, 2 modules' },
-  listening: { name: 'Listening', meta: '~29 minutes · up to 47 questions · adaptive, 2 modules' },
+  reading: { name: 'Reading', meta: '~30 minutes · ~50 questions · adaptive, 2 modules' },
+  listening: { name: 'Listening', meta: '~29 minutes · ~47 questions · adaptive, 2 modules' },
   writing: { name: 'Writing', meta: '~23 minutes · 12 items · 3 task types' },
   speaking: { name: 'Speaking', meta: '~8 minutes · 11 items · no preparation time' },
 };
@@ -157,7 +167,7 @@ ${mcq('Why does the professor mention warblers?', ['To give an example of the th
     intro: 'In Write an Email you get a short situation from university or daily life and three points your email must cover: explain something, ask for something, suggest something. You have 7 minutes. The email is scored on a 0–5 scale for how well it achieves its purpose, its language and its tone.',
     format: [['Items', '1 email'], ['Time', '7 minutes'], ['Task', 'A situation plus 3 points you must cover'], ['Scoring', '0–5 by the ETS rubric']],
     scoring: `<p>The ETS scoring guide looks at four things: <b>elaboration</b> (all three points covered and developed, not just mentioned), <b>syntax and word choice</b> (varied sentences, precise vocabulary), <b>social conventions</b> (polite, right register, clear order of requests) and <b>accuracy</b> (grammar and vocabulary errors). In short:</p>
-${rubric([['5', 'Fully successful: clear, effective, consistent control of language, almost no errors beyond small typos'], ['4', 'Generally successful: adequate detail, some sentence variety, mostly appropriate tone, few errors'], ['3', 'Partly successful: the task is mostly done but parts are unclear; moderate range; noticeable errors in structure or tone'], ['2', 'Mostly unsuccessful: few or irrelevant details, limited sentences, errors pile up'], ['1', 'Unsuccessful: telegraphic, frequent serious errors, language mostly copied from the prompt'], ['0', 'Blank, off-topic, not in English or copied']])}<p class="small">Paraphrased from the ETS Writing Scoring Guide; see the original on ets.org.</p>`,
+${rubric([['5', 'Fully successful: clear, effective, consistent control of language, almost no errors beyond small typos'], ['4', 'Generally successful: adequate detail, some sentence variety, mostly appropriate tone, few errors'], ['3', 'Partly successful: the task is mostly done but parts are unclear; moderate range; noticeable errors in structure or tone'], ['2', 'Mostly unsuccessful: few or irrelevant details, limited sentences, errors pile up'], ['1', 'Unsuccessful: telegraphic, frequent serious errors, language mostly copied from the prompt'], ['0', 'Blank, off-topic, not in English or copied']])}<p class="small">Paraphrased from the <a href="${ETS.writing}">ETS Writing Scoring Guide (PDF)</a>.</p>`,
     example: `<p class="passage"><b>Situation:</b> You recently joined your university’s hiking club. The next trip is on the same day as one of your exams. Write to the organizer, Dana. In your email: explain your situation; ask about other trips this month; offer to help the club in some way.</p>
 <p class="passage model">Hi Dana,<br><br>I joined the hiking club two weeks ago and was really looking forward to Saturday’s trip to Pine Ridge. Unfortunately, I’ve just found out that my statistics exam was moved to that morning, so I won’t be able to come.<br><br>Are there any other trips planned for this month? I’m free most weekends after the 15th, and I’d be happy to join a shorter hike if there is one.<br><br>Also, I know the club is new, so if you need help with anything, for example making posters or organizing the sign-up list, just let me know. I enjoy that kind of work.<br><br>Thanks for understanding,<br>Aliya</p>
 <p class="why">Why this works: every point is covered and developed with a detail (the exam moved, free after the 15th, posters and sign-up list); the tone is friendly but polite; sentences vary. It is about 120 words, which fits comfortably in 7 minutes.</p>`,
@@ -175,7 +185,7 @@ ${rubric([['5', 'Fully successful: clear, effective, consistent control of langu
     intro: 'Writing for an Academic Discussion shows you an online class discussion: a professor asks a question and two students reply. You write your own post in 10 minutes, giving your opinion and supporting it. ETS recommends at least 100 words.',
     format: [['Items', '1 post'], ['Time', '10 minutes'], ['Length', '100+ words recommended'], ['Scoring', '0–5 by the ETS rubric']],
     scoring: `<p>The ETS guide scores three things: <b>relevance and elaboration</b> (a clear contribution to the discussion, supported by explanations, examples or details), <b>variety of sentences and precise vocabulary</b>, and <b>accuracy</b>.</p>
-${rubric([['5', 'Relevant, very clear contribution; well-developed explanations and examples; varied sentences, precise words; almost no errors'], ['4', 'Relevant and easy to follow; adequate development; few errors'], ['3', 'Mostly relevant; part of the explanation or example is missing or unclear; noticeable errors'], ['2', 'An attempt, but ideas are poorly developed or only partly relevant; limited range; many errors'], ['1', 'Words and phrases without connected ideas; mostly copied from the prompt'], ['0', 'Blank, off-topic or copied']])}<p class="small">Paraphrased from the ETS Writing Scoring Guide; see the original on ets.org.</p>`,
+${rubric([['5', 'Relevant, very clear contribution; well-developed explanations and examples; varied sentences, precise words; almost no errors'], ['4', 'Relevant and easy to follow; adequate development; few errors'], ['3', 'Mostly relevant; part of the explanation or example is missing or unclear; noticeable errors'], ['2', 'An attempt, but ideas are poorly developed or only partly relevant; limited range; many errors'], ['1', 'Words and phrases without connected ideas; mostly copied from the prompt'], ['0', 'Blank, off-topic or copied']])}<p class="small">Paraphrased from the <a href="${ETS.writing}">ETS Writing Scoring Guide (PDF)</a>.</p>`,
     example: `<p class="passage"><b>Professor:</b> Some cities have made public transport free for everyone. Is this a good use of public money? Why or why not?<br><b>Kenji:</b> Yes. If buses are free, more people will leave their cars at home, and traffic and pollution will go down.<br><b>Amara:</b> I disagree. The money would be better spent on more frequent buses, because people care more about reliability than price.</p>
 <p class="passage model">I mostly agree with Amara, but for a different reason. Free transport sounds attractive, but the people who benefit most are often those who could already afford a ticket. In my city, students and pensioners already travel at a discount, so making buses free would mainly help commuters with good salaries. A better use of the same money would be targeted support: cheaper monthly passes for low-income families and new routes to the suburbs, where there is no bus at all. Kenji is right that fewer cars would reduce pollution, but drivers switch to buses when the service is fast and convenient, not just when it is cheap. So I think the city should invest in quality first.</p>
 <p class="why">Why this works: a clear position in the first sentence, a new argument the other students did not make (who actually benefits), a concrete example from the writer’s city, and a short reply to the other student. About 130 words.</p>`,
@@ -194,7 +204,7 @@ ${rubric([['5', 'Relevant, very clear contribution; well-developed explanations 
     intro: 'Listen and Repeat is the first Speaking task. You are in one setting, for example a campus library, and hear seven sentences, one at a time, that get gradually longer. After each one you repeat it as exactly as you can. There is no preparation time.',
     format: [['Items', '7 sentences, one setting'], ['Preparation', 'None'], ['Answer time', 'About 8–12 seconds, longer for longer sentences'], ['Scoring', '0–5 per sentence']],
     scoring: `<p>There is one criterion: how accurately and intelligibly you repeat the sentence.</p>
-${rubric([['5', 'Exact repetition, fully intelligible'], ['4', 'Meaning kept with small differences: one or two function words, a close synonym for one content word, a tense or plural ending, two words swapped'], ['3', 'Most of the sentence and most content words are there, but the meaning changes; some parts hard to understand'], ['2', 'A large part is missing; a fragment rather than a sentence'], ['1', 'A few words, or mostly unintelligible'], ['0', 'No response, not English, or “I don’t know”']])}<p class="small">Paraphrased from the ETS Speaking Scoring Guide.</p>`,
+${rubric([['5', 'Exact repetition, fully intelligible'], ['4', 'Meaning kept with small differences: one or two function words, a close synonym for one content word, a tense or plural ending, two words swapped'], ['3', 'Most of the sentence and most content words are there, but the meaning changes; some parts hard to understand'], ['2', 'A large part is missing; a fragment rather than a sentence'], ['1', 'A few words, or mostly unintelligible'], ['0', 'No response, not English, or “I don’t know”']])}<p class="small">Paraphrased from the <a href="${ETS.speaking}">ETS Speaking Scoring Guide (PDF)</a>.</p>`,
     example: `<p class="passage"><b>Setting: the campus library</b><br>1. “The library opens at eight.”<br>4. “You can borrow up to ten books at a time.”<br>7. “If you need help finding a journal article, ask at the information desk on the second floor.”</p>
 <p class="why">On sentence 7, saying “If you need help finding an article, ask at the information desk on the second floor” keeps the meaning with one small change and would likely score 4. Saying “Ask at the desk on the second floor” loses half the sentence and would score 2 at most.</p>`,
     tips: [
@@ -211,7 +221,7 @@ ${rubric([['5', 'Exact repetition, fully intelligible'], ['4', 'Meaning kept wit
     intro: 'In Take an Interview an interviewer asks you four questions on one topic. The questions move from personal (“How do you usually study?”) to more abstract (“Should schools ban phones?”). You answer each one for 45 seconds with no preparation time.',
     format: [['Items', '4 questions on one topic'], ['Preparation', 'None'], ['Answer time', '45 seconds each'], ['Scoring', '0–5 per answer']],
     scoring: `<p>Answers are scored on four things: <b>topic development</b> (on topic, developed, ideas connected), <b>fluency</b> (natural pace; frequent or long pauses and fillers lower the score), <b>intelligibility</b> (pronunciation, rhythm and intonation carry the meaning) and <b>language use</b> (range and accuracy of grammar and vocabulary).</p>
-${rubric([['5', 'Fully answers, clear and fluent; well developed; natural pace; easy to understand; accurate grammar and vocabulary'], ['4', 'Answers clearly enough; developed but may lack connections; small pauses; some words need effort to understand'], ['3', 'Answers in a limited way; choppy pace, many “uh/um”; sometimes hard to understand; limited vocabulary'], ['2', 'Weak link to the question, little development or repeats the question; often hard to understand'], ['1', 'Only loosely related; isolated words; mostly unintelligible'], ['0', 'No response, not English, or “I don’t know”']])}<p class="small">Paraphrased from the ETS Speaking Scoring Guide.</p>`,
+${rubric([['5', 'Fully answers, clear and fluent; well developed; natural pace; easy to understand; accurate grammar and vocabulary'], ['4', 'Answers clearly enough; developed but may lack connections; small pauses; some words need effort to understand'], ['3', 'Answers in a limited way; choppy pace, many “uh/um”; sometimes hard to understand; limited vocabulary'], ['2', 'Weak link to the question, little development or repeats the question; often hard to understand'], ['1', 'Only loosely related; isolated words; mostly unintelligible'], ['0', 'No response, not English, or “I don’t know”']])}<p class="small">Paraphrased from the <a href="${ETS.speaking}">ETS Speaking Scoring Guide (PDF)</a>.</p>`,
     example: `<p class="passage"><b>Topic: technology and studying</b><br>1. How do you usually use your phone when you study?<br>2. Do you prefer reading on paper or on a screen? Why?<br>3. What is one way technology has changed how students learn?<br>4. Some people think schools should ban phones completely. Do you agree?</p>
 <p class="passage model"><b>A 45-second answer to question 4:</b> “I don’t agree with a complete ban. Phones can be a distraction, that’s true, but they’re also a tool. For example, in my English class we use a dictionary app and record our speaking practice on our phones. I think a better rule is that phones stay in bags during lessons unless the teacher asks for them. That way students learn to control their phone use instead of just losing access to it, which is more useful for university, where nobody will take your phone away.”</p>`,
     tips: [
@@ -260,12 +270,18 @@ const LOGO = '<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"
 
 const taskLinks = TASKS.map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join(' · ');
 
-function page({ path, title, desc, crumbs, body, slug }) {
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/` };
+
+function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores] }) {
   const url = SITE + path;
-  const ld = {
-    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })),
-  };
+  const graph = [
+    { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
+    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: PUBLISHED, dateModified: TODAY, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
+  ];
+  if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
+  const ld = { '@context': 'https://schema.org', '@graph': graph };
+  const faqHtml = faq.length ? `<h2>Frequently asked questions</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}` : '';
+  const srcHtml = sources.map((u) => `<a href="${u}">${u.replace('https://www.ets.org', 'ets.org').replace(/\.html$/, '')}</a>`).join(' · ');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -293,7 +309,10 @@ function page({ path, title, desc, crumbs, body, slug }) {
 <header class="top"><div class="row"><a class="logo" href="/">${LOGO}<span>6climb</span></a><nav><a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a></nav></div></header>
 <main>
 <p class="crumbs">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${n}</a>` : n)).join(' › ')}</p>
-${body}
+${body.replace('</h1>', `</h1>
+<p class="small">Updated <time datetime="${TODAY}">${TODAY}</time> · Facts checked against official ETS pages (sources at the end)</p>`)}
+${faqHtml}
+<p class="small"><b>Sources:</b> ${srcHtml}</p>
 </main>
 <footer><div class="row">
 <p><b>TOEFL 2026 tasks:</b> ${taskLinks} · <a href="/toefl-2026/score-scale">Score scale</a></p>
@@ -306,7 +325,7 @@ ${body}
 `;
 }
 
-const cta = (t) => `<div class="cta"><p><b>Practise ${t ? t.name : 'every task'} now, free.</b> ${t ? `Unlimited ${t.name} questions in the real test format` : 'All 12 task types and full adaptive mock tests'}${t && t.section === 'writing' && t.id !== 'writing_sentence' ? ', with AI feedback by the ETS criteria' : ''}${t && t.section === 'speaking' ? ', recorded in your browser' : ''}. No signup.</p><a class="btn" href="/app${t ? `#/practice/${t.id}` : ''}">Start practising</a></div>`;
+const cta = (t) => `<div class="cta"><p><b>Practise ${t ? t.name : 'every task'} now, free.</b> ${t ? `Free ${t.name} sets in the real test format` : 'Free sets of all 12 task types and a full adaptive mock test'}${t && t.section === 'writing' && t.id !== 'writing_sentence' ? ', with AI feedback by the ETS criteria (3 free checks a week)' : ''}${t && t.section === 'speaking' ? ', recorded in your browser' : ''}. No signup.</p><a class="btn" href="/app${t ? `#/practice/${t.id}` : ''}">Start practising</a></div>`;
 
 mkdirSync('toefl-2026', { recursive: true });
 const HUB = ['TOEFL 2026', '/toefl-2026'];
@@ -330,18 +349,30 @@ ${cta(t)}
 <h2>Other TOEFL 2026 tasks</h2>
 <ul class="grid">${siblings.filter((x) => x.section === t.section).concat(siblings.filter((x) => x.section !== t.section)).slice(0, 6).map((x) => `<li><a href="/toefl-2026/${x.slug}">${x.name}<span>${SECTIONS[x.section].name}</span></a></li>`).join('')}<li><a href="/toefl-2026/score-scale">Score scale 1–6<span>Bands, CEFR, old 0–120</span></a></li></ul>`;
   const path = `/toefl-2026/${t.slug}`;
-  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body }));
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, sources: [ETS.content, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
   out.push(path);
 }
+
+// Hub. Every answer here was checked against the ETS pages in ETS (2026-12-06).
+const HUB_FAQ = [
+  ['When did the new TOEFL iBT format start?', 'On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.'],
+  ['How long is the TOEFL iBT in 2026?', 'The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. ETS says to allow about two hours in total, because directions are not included and the adaptive sections can vary.'],
+  ['What are the 12 task types of the new TOEFL iBT?', 'Reading: Complete the Words, Read in Daily Life, Read an Academic Passage. Listening: Listen and Choose a Response, Listen to a Conversation, Listen to an Announcement, Listen to an Academic Talk. Writing: Build a Sentence, Write an Email, Write for an Academic Discussion. Speaking: Listen and Repeat, Take an Interview.'],
+  ['How is the TOEFL iBT scored since 2026?', 'Each of the four sections gets a score from 1 to 6 in half-point steps, aligned to CEFR levels. The overall score is the average of the four, rounded to the nearest half band: an average of 5.25 becomes 5.5. See the <a href="/toefl-2026/score-scale">score scale and calculator</a>.'],
+  ['Do score reports still show a 0–120 score?', 'Yes, for a two-year transition period after January 2026 score reports also show a comparable overall score on the old 0–120 scale.'],
+  ['What is a passing TOEFL score?', 'There is none. ETS sets no passing or failing score; each university or program sets its own requirement, so check its admissions page.'],
+  ['Is the new TOEFL adaptive?', 'Yes. Reading and Listening adapt to how you answer, so ETS notes that test time and the number of items may vary.'],
+  ['How long are TOEFL scores valid and when do they arrive?', 'Scores are valid for two years. They appear in your ETS account three days after the test date.'],
+];
 
 // Hub
 {
   const bySec = Object.entries(SECTIONS).map(([k, s]) => `<h2>${s.name}</h2><p class="small">${s.meta}</p><ul class="grid">${TASKS.filter((t) => t.section === k).map((t) => `<li><a href="/toefl-2026/${t.slug}">${t.name}<span>${t.format[0][1]}</span></a></li>`).join('')}</ul>`).join('\n');
   const body = `<h1>The new TOEFL iBT 2026: format, tasks and scoring</h1>
-<p class="lead">Since January 21, 2026 the TOEFL iBT is shorter (about 1.5 hours), Reading and Listening are adaptive, Writing and Speaking have new tasks, and scores are reported on a 1–6 scale. Here is every part of the test, with a guide and free practice for each of the 12 task types.</p>
+<p class="lead">Since January 21, 2026 the TOEFL iBT is shorter (about 90 minutes of timed sections; ETS says to allow about two hours in total), Reading and Listening are adaptive, Writing and Speaking have new tasks, and scores are reported on a 1–6 scale. Here is every part of the test, with a guide and free practice for each of the 12 task types.</p>
 <h2>What changed in 2026</h2>
 <table><thead><tr><th></th><th>Before 2026</th><th>From January 21, 2026</th></tr></thead><tbody>
-<tr><th>Length</th><td>About 2 hours</td><td>About 1.5 hours</td></tr>
+<tr><th>Length</th><td>Just under 2 hours</td><td>About 90 minutes of timed sections (allow about 2 hours with directions)</td></tr>
 <tr><th>Score</th><td>0–120 (sections 0–30)</td><td>1–6 in steps of 0.5, linked to CEFR</td></tr>
 <tr><th>Reading, Listening</th><td>Fixed (linear)</td><td>Adaptive, 2 modules: module 2 is harder or easier depending on module 1</td></tr>
 <tr><th>Writing</th><td>Integrated + Academic Discussion</td><td>Build a Sentence, Write an Email, Academic Discussion</td></tr>
@@ -349,16 +380,16 @@ ${cta(t)}
 </tbody></table>
 <h2>Sections at a glance</h2>
 <table><thead><tr><th>Section</th><th>Tasks</th><th>Items</th><th>Time</th></tr></thead><tbody>
-<tr><td>Reading</td><td>Complete the Words, Read in Daily Life, Read an Academic Passage</td><td>up to 50</td><td>~30 min</td></tr>
-<tr><td>Listening</td><td>Listen and Choose a Response, Conversation, Announcement, Academic Talk</td><td>up to 47</td><td>~29 min</td></tr>
+<tr><td>Reading</td><td>Complete the Words, Read in Daily Life, Read an Academic Passage</td><td>~50</td><td>~30 min</td></tr>
+<tr><td>Listening</td><td>Listen and Choose a Response, Conversation, Announcement, Academic Talk</td><td>~47</td><td>~29 min</td></tr>
 <tr><td>Writing</td><td>Build a Sentence, Write an Email, Academic Discussion</td><td>12</td><td>~23 min</td></tr>
 <tr><td>Speaking</td><td>Listen and Repeat, Take an Interview</td><td>11</td><td>~8 min</td></tr>
 </tbody></table>
 <p>The sections always come in this order: Reading, Listening, Writing, Speaking. Your overall score is the average of the four section scores, rounded to the nearest 0.5. See the <a href="/toefl-2026/score-scale">TOEFL 2026 score scale</a> for what each band means and how it compares to the old 0–120 score.</p>
 ${bySec}
-${cta(null)}
-<p class="small">Sources: ETS test content and structure, score scale update and scoring guides (ets.org). 6climb is not affiliated with ETS.</p>`;
-  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body }));
+<p class="small">ETS: “As the test adapts, test time and items may vary.” Times above are ETS’s approximate base times and do not include directions.</p>
+${cta(null)}`;
+  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, sources: [ETS.content, ETS.scores, ETS.writing, ETS.speaking] }));
   out.unshift('/toefl-2026');
 }
 
@@ -377,7 +408,7 @@ ${cta(null)}
 <div class="wide"><table><thead><tr><th>Band</th><th>CEFR</th><th>Reading (0–30)</th><th>Listening (0–30)</th><th>Speaking (0–30)</th><th>Writing (0–30)</th><th>Old total (0–120)</th></tr></thead><tbody>
 ${BANDS.map((b) => `<tr>${b.map((c, i) => `<td>${i < 2 ? `<b>${c}</b>` : c}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div>
-<p class="small">Comparable scores as published by ETS in its score scale update; check ets.org for the latest version.</p>
+<p class="small">Comparable scores as published by ETS for tests taken before January 21, 2026 (<a href="${ETS.scores}">ETS: Understanding TOEFL Scores</a>). ETS sets no passing score; each institution sets its own.</p>
 <h2>What score do universities ask for?</h2>
 <p>Requirements differ by university and program, and many are still converting their old 0–120 requirements. As a rough guide, the most selective universities often ask for about 5–5.5 (around 100–110 on the old scale), and many others for 4–4.5. Always check the exact requirement on the admissions page of each program.</p>
 <h2>How to move up half a band</h2>
@@ -398,9 +429,63 @@ function calc() {
 for (const id of ['r', 'l', 'w', 's']) $(id).addEventListener('change', calc);
 calc();
 </script>`;
-  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', title: 'TOEFL 2026 Score Scale 1–6: CEFR, Old 0–120 Conversion & Calculator | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body }));
+  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', title: 'TOEFL 2026 Score Scale 1–6: CEFR, Old 0–120 Conversion & Calculator | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body, sources: [ETS.scores, ETS.content] }));
   out.splice(1, 0, '/toefl-2026/score-scale');
 }
+
+// llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
+const guideLine = (t) => `- [TOEFL 2026 ${t.name}](${SITE}/toefl-2026/${t.slug}): ${t.desc.replace(/^TOEFL 2026 [^:]+: /, '')}`;
+writeFileSync('llms.txt', `# 6climb
+
+> 6climb (${SITE}) is an independent practice platform for the new TOEFL iBT, the format given since January 21, 2026. It covers all 12 task types, adaptive mock tests, AI feedback on Writing and Speaking by the official ETS scoring criteria, and a tracker of repeating mistakes. Not affiliated with ETS.
+
+Key facts (checked against ETS on ${TODAY}):
+- Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
+- Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
+- Free plan: 2 sets of each of the 12 task types, one full mock test, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, answer sheets for all 7 free ETS practice tests and the full course.
+
+## Guides
+- [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
+- [TOEFL 2026 score scale and calculator](${SITE}/toefl-2026/score-scale): bands 1–6, CEFR, comparable old 0–120 and 0–30 section scores.
+${TASKS.map(guideLine).join('\n')}
+
+## Practice
+- [Practice app](${SITE}/app): every task type in the real test format, free to start, no signup.
+- [Landing page](${SITE}/): features, pricing and FAQ (English; Russian at ${SITE}/ru).
+
+## Optional
+- [All guides as one plain-text file](${SITE}/llms-full.txt)
+- [Official ETS test content](${ETS.content})
+- [Official ETS score information](${ETS.scores})
+`);
+writeFileSync('llms-full.txt', `# 6climb: TOEFL iBT 2026 guides (plain text)
+
+Source: ${SITE}/toefl-2026 · updated ${TODAY} · 6climb is not affiliated with ETS. Example items are original, not ETS questions.
+
+## TOEFL iBT 2026 format: FAQ
+
+${HUB_FAQ.map(([q, a]) => `### ${q}
+${text(a)}`).join('\n\n')}
+
+${TASKS.map((t) => `## ${t.name} (${SECTIONS[t.section].name})
+
+URL: ${SITE}/toefl-2026/${t.slug}
+
+${text(t.intro)}
+
+Format:
+${t.format.map(([k, v]) => `- ${k}: ${text(v)}`).join('\n')}
+
+Scoring:
+${text(t.scoring.replace(/<tr>/g, '\n').replace(/<\/td><td>/g, ': '))}
+
+Example:
+${text(t.example.replace(/<li[^>]*>/g, '- '))}
+
+Tips:
+${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
+`);
 
 // Sitemap
 const urls = ['/', '/ru', '/app', ...out, '/privacy'];

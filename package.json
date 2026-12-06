@@ -6,6 +6,8 @@
   "scripts": {
     "start": "python -m http.server 8000",
     "test": "node tools/validate.mjs",
+    "seo": "node tools/build-seo.mjs",
+    "indexnow": "node tools/indexnow.mjs",
     "audio": "node tools/tts-jobs.mjs > tools/tts-jobs.json && python tools/gen-audio.py tools/tts-jobs.json"
   }
 }
