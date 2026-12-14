@@ -18,6 +18,10 @@ export default async function handler(req, res) {
 
   try {
     if (req.query.buy != null) {
+      // FREE14: 14 days of Pro for followers, no payment, until the end of 2026.
+      if (req.query.code === 'FREE14' && Date.now() < Date.parse('2027-01-01T00:00:00+05:00')) {
+        return res.redirect(303, `/app#/pro?pro=${encodeURIComponent(makeProCode(14, 'free14', process.env.PRO_SECRET))}`);
+      }
       const r = await fetch(`${BASE}/checkouts`, {
         method: 'POST',
         headers: { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
