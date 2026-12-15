@@ -1,4 +1,5 @@
 {
   "cleanUrls": true,
+  "redirects": [{ "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=bio", "permanent": false }],
   "rewrites": [{ "source": "/c6/:path*", "destination": "https://eu.i.posthog.com/:path*" }]
 }
