@@ -20,6 +20,7 @@ const ETS = {
   scores: 'https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html',
   writing: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/writing-rubrics.pdf',
   speaking: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/speaking-rubrics.pdf',
+  scale: 'https://www.ets.org/toefl/institutions/ibt/score-scale-update.html',
   overview: 'https://www.ets.org/pdfs/toefl/toefl-ibt-test-overview.pdf',
   options: 'https://www.ets.org/toefl/test-takers/ibt/about/testing-options.html',
   spec: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf',
@@ -267,7 +268,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 .tile{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:.05rem .5rem;margin:.1rem;font-weight:600;color:var(--ink)}
 .cta{background:var(--ink);color:#fff;border-radius:16px;padding:1.4rem 1.5rem;margin:2.4rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}.cta p{margin:0;max-width:34rem}.cta b{color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:0;list-style:none}.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;text-decoration:none;color:var(--ink);font-weight:700}.grid a span{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
-.small{font-size:.88rem;color:var(--muted)}.calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.calc label{display:inline-flex;flex-direction:column;margin:0 12px 12px 0;font-weight:700;color:var(--ink);font-size:.92rem}.calc select{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:8px;margin-top:4px}.out{font-size:1.2rem;color:var(--ink);margin-top:.4rem}
+.small{font-size:.88rem;color:var(--muted)}.calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.calc label{display:inline-flex;flex-direction:column;margin:0 12px 12px 0;font-weight:700;color:var(--ink);font-size:.92rem}.calc select,.calc input{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:8px;margin-top:4px}.out{font-size:1.2rem;color:var(--ink);margin-top:.4rem}
 footer{border-top:1px solid var(--line);background:var(--card);font-size:.9rem;color:var(--muted)}footer .row{flex-direction:column;align-items:flex-start;gap:6px;padding:24px 16px}footer a{color:var(--muted)}
 @media (max-width:640px){.row nav a.hide{display:none}.cta{padding:1.2rem}}`;
 
@@ -279,7 +280,7 @@ const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', ur
 
 const UI = {
   en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', tasks: 'TOEFL 2026 tasks:', scale: 'Score scale', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
-  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', tasks: 'Гайды по заданиям (на английском):', scale: 'Score scale', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
+  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', tasks: 'Гайды по заданиям (на английском):', scale: 'Score scale', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
 };
 
 // alt: { en, ru } paths of the same guide in both languages.
@@ -367,8 +368,9 @@ ${cta(t)}
   out.push(path);
 }
 
-// The format guide exists in both languages.
+// Guides that exist in both languages.
 const FORMAT = { en: '/toefl-2026', ru: '/ru/toefl-2026' };
+const SCALE = { en: '/toefl-2026/score-scale', ru: '/ru/toefl-2026/score-scale' };
 
 // Hub. Every answer here was checked against the ETS pages in ETS (2026-12-06).
 const HUB_FAQ = [
@@ -416,6 +418,7 @@ ${cta(null)}`;
   const opts = ['6', '5.5', '5', '4.5', '4', '3.5', '3', '2.5', '2', '1.5', '1'].map((v) => `<option${v === '4' ? ' selected' : ''}>${v}</option>`).join('');
   const body = `<h1>TOEFL 2026 score scale: bands 1–6, CEFR and the old 0–120 score</h1>
 <p class="lead">From January 2026 each TOEFL iBT section is scored from 1 to 6 in steps of 0.5, and the overall score is the average of the four sections, rounded to the nearest 0.5. Each band is linked to a CEFR level. For a transition period, score reports also show a comparable score on the old 0–120 scale.</p>
+<p class="small"><a href="/ru/toefl-2026/score-scale" hreflang="ru" lang="ru">Калькулятор на русском</a></p>
 <h2>Overall score calculator</h2>
 <div class="calc">
 <label>Reading<select id="r">${opts}</select></label><label>Listening<select id="l">${opts}</select></label><label>Writing<select id="w">${opts}</select></label><label>Speaking<select id="s">${opts}</select></label>
@@ -447,7 +450,7 @@ function calc() {
 for (const id of ['r', 'l', 'w', 's']) $(id).addEventListener('change', calc);
 calc();
 </script>`;
-  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', title: 'TOEFL 2026 Score Scale 1–6: CEFR, Old 0–120 Conversion & Calculator | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body, sources: [ETS.scores, ETS.content] }));
+  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', title: 'TOEFL 2026 Score Scale 1–6: CEFR, Old 0–120 Conversion & Calculator | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body, alt: SCALE, sources: [ETS.scores, ETS.content] }));
   out.splice(1, 0, '/toefl-2026/score-scale');
 }
 
@@ -510,7 +513,7 @@ ${list('speaking', {
 <div class="wide"><table><thead><tr><th>Новый балл</th><th>Уровень CEFR</th><th>Старая шкала</th></tr></thead><tbody>
 ${BANDS.slice(0, 7).map((b) => `<tr><td><b>${b[0].replace('.', ',')}</b></td><td>${b[1]}</td><td>от ${b[6].replace('+', '')}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p>Допустим, на сайте вуза до сих пор написано «TOEFL 90». По таблице это 4,5: он начинается с 86, а 5 только с 95. Но вуз может пересчитать требование по-своему, поэтому смотри страницу своей программы или напиши в приёмную комиссию. Посчитать общий балл по секциям можно в <a href="/toefl-2026/score-scale">калькуляторе</a> (он на английском).</p>
+<p>Допустим, на сайте вуза до сих пор написано «TOEFL 90». По таблице это 4,5: он начинается с 86, а 5 только с 95. Но вуз может пересчитать требование по-своему, поэтому смотри страницу своей программы или напиши в приёмную комиссию. Посчитать общий балл по секциям можно в <a href="/ru/toefl-2026/score-scale">калькуляторе</a>.</p>
 <h2>С чего начать подготовку</h2>
 <ol>
 <li>Узнай, сколько просит твой вуз, и переведи это в новую шкалу.</li>
@@ -532,6 +535,81 @@ ${BANDS.slice(0, 7).map((b) => `<tr><td><b>${b[0].replace('.', ',')}</b></td><td
   writeFileSync('ru/toefl-2026.html', page({ path: FORMAT.ru, slug: 'ru-format', lang: 'ru', published: RU_UPDATED, updated: RU_UPDATED, alt: FORMAT, title: 'TOEFL 2026: новый формат, все 12 заданий, время и баллы | 6climb', desc: 'Новый TOEFL iBT с 21 января 2026 года по-русски: секции и время, все 12 заданий, два модуля, шкала 1–6 и перевод из 120, с чего начать подготовку.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru]], body, faq, sources: [ETS.content, ETS.scores, ETS.overview, ETS.spec, ETS.options, ETS.writing, ETS.speaking] }));
 }
 
+// Russian score guide with two calculators. Tables: ETS score pages, read 2026-12-16.
+{
+  const bands = BANDS.map((b) => b[0]);
+  const com = (v) => v.replace('.', ',');
+  const opts = bands.map((v) => `<option value="${v}"${v === '4' ? ' selected' : ''}>${com(v)}</option>`).join('');
+  // Lowest old score of each band: "24–26" → 24, "114+" → 114.
+  const low = (c) => Number(c.match(/\d+/)[0]);
+  const LOW = Object.fromEntries([['total', 6], ['r', 2], ['l', 3], ['s', 4], ['w', 5]].map(([k, i]) => [k, BANDS.map((b) => low(b[i]))]));
+  // ETS, score-scale-update: IELTS total → TOEFL total.
+  const IELTS = [['8–9', '6'], ['7,5', '5,5'], ['7', '5'], ['6,5', '4,5'], ['6', '4'], ['5,5', '3,5'], ['5', '2,5'], ['4,5', '2'], ['4', '1,5']];
+  const range = (i) => (i ? `${low(BANDS[i][6])}–${low(BANDS[i - 1][6]) - 1}` : '114–120');
+  const body = `<h1>Баллы TOEFL 2026: калькулятор и перевод из 120 в 1–6</h1>
+<p class="lead">Вуз просит 90 или 100, а в новом отчёте TOEFL стоят числа от 1 до 6. Ниже два калькулятора: первый переводит старый балл в новый, второй считает общий балл по секциям.</p>
+<h2 id="calc">Перевести старый балл в новый</h2>
+<div class="calc">
+<label>Что переводим<select id="kind"><option value="total">Общий, 0–120</option><option value="r">Reading, 0–30</option><option value="l">Listening, 0–30</option><option value="s">Speaking, 0–30</option><option value="w">Writing, 0–30</option></select></label><label>Старый балл<input id="old" type="number" inputmode="numeric" min="0" max="120" value="90"></label>
+<p class="out" id="out-old" aria-live="polite"></p>
+</div>
+<h2>Посчитать общий балл по секциям</h2>
+<div class="calc">
+<label>Reading<select id="r">${opts}</select></label><label>Listening<select id="l">${opts}</select></label><label>Writing<select id="w">${opts}</select></label><label>Speaking<select id="s">${opts}</select></label>
+<p class="out" id="out-new" aria-live="polite"></p>
+<p class="small">Считает по правилу и таблице ETS. Официальный балл ставит только ETS.</p>
+</div>
+<h2>Таблица перевода</h2>
+<div class="wide"><table><thead><tr><th>Новый балл</th><th>CEFR</th><th>Общий<br>из 120</th><th>Reading</th><th>Listening</th><th>Speaking</th><th>Writing</th></tr></thead><tbody>
+${BANDS.map((b, i) => `<tr><td><b>${com(b[0])}</b></td><td>${b[1]}</td><td style="white-space:nowrap">${range(i)}</td><td>${b[2]}</td><td>${b[3]}</td><td>${b[4]}</td><td>${b[5]}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p>У секций границы разные. Старые 22 за Listening дают 5, за Reading 4,5, а за Speaking только 4.</p>
+<h2>Вуз просит 80, 90 или 100: сколько это по-новому</h2>
+<p>ETS сам советует вузам, как перевести самые частые требования:</p>
+<table><thead><tr><th>Было в требованиях</th><th>ETS советует ставить</th></tr></thead><tbody><tr><td>100</td><td><b>5</b></td></tr><tr><td>90</td><td><b>4,5</b></td></tr><tr><td>80</td><td><b>4</b></td></tr><tr><td>70</td><td><b>3,5</b></td></tr></tbody></table>
+<p>Это совет, а не правило: вуз может поставить порог выше. Если на сайте программы до сих пор только старое число, напиши в приёмную комиссию и спроси, какой балл им нужен по шкале 1–6.</p>
+<p>Есть ловушка. До января 2028 в отчёте рядом с новым баллом печатают примерный по старой шкале, и ETS берёт для него середину диапазона. У 4,5 это 90, тут всё сходится. А у 4 диапазон 72–85, и по нашему расчёту середина выходит 78 или 79. Если программа просит ровно 80 и смотрит на старое число, с четвёркой можно не пройти, хотя ETS советует вместо 80 ставить именно 4. Такое лучше выяснить до экзамена.</p>
+<h2>Как считается общий балл</h2>
+<p>Раньше баллы за секции складывали, теперь берут среднее и округляют до ближайшей половины. Среднее 5,25 превращается в 5,5, а 5,125 в 5.</p>
+<p>Отсюда полезная вещь: иногда до следующего балла не хватает совсем немного. Четыре четвёрки дают 4. Подними одну секцию до 4,5, и ничего не изменится: среднее 4,125. Подними две, и среднее станет 4,25, а это уже 4,5. Покрути калькулятор и посмотри, сколько половинок не хватает тебе.</p>
+<h2>TOEFL и IELTS</h2>
+<p>Так ETS сравнивает общие баллы двух экзаменов:</p>
+<table><thead><tr><th>IELTS</th><th>TOEFL 2026</th></tr></thead><tbody>${IELTS.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</tbody></table>
+<p>Сравнение примерное: ETS прямо пишет, что такие таблицы не предсказывают, сколько конкретный человек получит на другом экзамене.</p>
+<div class="cta"><p><b>Не знаешь свой балл?</b> Пройди бесплатный пробник в новом формате: все четыре секции, оценка по шкале 1–6. Это тренировочная оценка, без регистрации.</p><a class="btn" href="/app#/tests">Пройти пробник</a></div>
+<p>Что изменилось в самом экзамене и какие там теперь задания, смотри в <a href="${FORMAT.ru}">гайде про формат TOEFL 2026</a>.</p>
+<script>
+const BANDS = ${JSON.stringify(bands)}, CEFR = ${JSON.stringify(BANDS.map((b) => b[1]))}, RANGE = ${JSON.stringify(BANDS.map((_, i) => range(i)))}, LOW = ${JSON.stringify(LOW)};
+const $ = (id) => document.getElementById(id);
+const ru = (v) => String(v).replace('.', ',');
+function fromOld() {
+  const total = $('kind').value === 'total', max = total ? 120 : 30, v = $('old').valueAsNumber;
+  $('old').max = max;
+  if (!(v >= 0 && v <= max)) { $('out-old').textContent = 'Введи число от 0 до ' + max; return; }
+  const i = LOW[$('kind').value].findIndex((low) => v >= low);
+  $('out-old').innerHTML = 'Новый балл: <b>' + ru(BANDS[i]) + '</b> · CEFR ' + CEFR[i];
+}
+function fromSections() {
+  const avg = ['r', 'l', 'w', 's'].reduce((a, id) => a + Number($(id).value), 0) / 4;
+  const i = BANDS.indexOf(String(Math.round(avg * 2) / 2));
+  $('out-new').innerHTML = 'Общий балл: <b>' + ru(BANDS[i]) + '</b> · CEFR ' + CEFR[i] + ' · по старой шкале ' + RANGE[i] + ' <span class="small">(среднее ' + ru(avg) + ')</span>';
+}
+$('kind').addEventListener('change', () => { $('old').value = $('kind').value === 'total' ? 90 : 22; fromOld(); });
+$('old').addEventListener('input', fromOld);
+for (const id of ['r', 'l', 'w', 's']) $(id).addEventListener('change', fromSections);
+fromOld(); fromSections();
+</script>`;
+  const faq = [
+    ['Какой балл TOEFL считается хорошим?', 'Тот, который просит твоя программа. Проходного балла у ETS нет. Для ориентира: 4 и 4,5 соответствуют уровню B2, 5 и 5,5 уровню C1, 6 уровню C2.'],
+    ['Я сдал TOEFL до 21 января 2026. Мой результат ещё действует?', 'Да, если с даты экзамена не прошло два года. Через два года ETS перестаёт отправлять баллы.'],
+    ['До какого года в отчёте будет балл по шкале 0–120?', 'До января 2028 года. После этого останется только шкала 1–6.'],
+    ['Что такое MyBest?', 'Это раздел отчёта, где собраны твои лучшие результаты по секциям с разных дат. Если последний экзамен был в новом формате, старые баллы там переводят в шкалу 1–6. Принимает ли вуз MyBest, он решает сам.'],
+    ['Можно ли получить 5 с одной слабой секцией?', 'Можно, если остальные вытягивают среднее хотя бы до 4,75. Например, 5,5, 5, 5 и 4 дают 4,875, это округляется до 5. Но проверь, нет ли у вуза минимума за каждую секцию.'],
+  ];
+  mkdirSync('ru/toefl-2026', { recursive: true });
+  writeFileSync('ru/toefl-2026/score-scale.html', page({ path: SCALE.ru, slug: 'ru-score-scale', lang: 'ru', published: RU_UPDATED, updated: RU_UPDATED, alt: SCALE, title: 'Баллы TOEFL 2026: калькулятор, перевод из 120 в 1–6 и IELTS | 6climb', desc: 'Переведи балл TOEFL из 0–120 в новую шкалу 1–6 и посчитай общий балл по секциям. Таблицы ETS: CEFR, IELTS и сколько теперь нужно, если вуз просит 80, 90 или 100.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru], ['Баллы', SCALE.ru]], body, faq, sources: [ETS.scores, ETS.scale] }));
+}
+
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
 const guideLine = (t) => `- [TOEFL 2026 ${t.name}](${SITE}/toefl-2026/${t.slug}): ${t.desc.replace(/^TOEFL 2026 [^:]+: /, '')}`;
 writeFileSync('llms.txt', `# 6climb
@@ -547,6 +625,7 @@ Key facts (checked against ETS on ${UPDATED}):
 ## Guides
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
 - [TOEFL iBT 2026 format in Russian](${SITE}${FORMAT.ru}): the same facts for Russian speakers, with advice on where to start.
+- [TOEFL 2026 score calculators in Russian](${SITE}${SCALE.ru}): old 0–120 to new 1–6, overall band from sections, ETS's IELTS comparison.
 - [TOEFL 2026 score scale and calculator](${SITE}/toefl-2026/score-scale): bands 1–6, CEFR, comparable old 0–120 and 0–30 section scores.
 ${TASKS.map(guideLine).join('\n')}
 
@@ -589,10 +668,10 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 `);
 
 // Sitemap
-const urls = ['/', '/ru', FORMAT.ru, '/app', ...out, '/privacy'];
+const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length + 1} pages + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + 2} pages + sitemap.xml (${urls.length} urls)`);
