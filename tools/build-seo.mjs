@@ -7,8 +7,10 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 
 const SITE = 'https://6climb.com';
-const TODAY = new Date().toISOString().slice(0, 10);
 const PUBLISHED = '2026-12-06';
+// Change by hand, only after the guides' text changes and the facts are checked against ETS again.
+const UPDATED = '2026-12-06';
+const LANDING_UPDATED = '2026-12-16';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const text = (h) => h.replace(/<br>/g, '\n').replace(/<\/(p|li|div|tr)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 
@@ -271,13 +273,13 @@ const LOGO = '<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"
 
 const taskLinks = TASKS.map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join(' · ');
 
-const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb.toefl/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
 function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores] }) {
   const url = SITE + path;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
-    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: `${PUBLISHED}T12:00:00+05:00`, dateModified: `${TODAY}T12:00:00+05:00`, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
+    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: `${PUBLISHED}T12:00:00+05:00`, dateModified: `${UPDATED}T12:00:00+05:00`, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
   ];
   if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
   const ld = { '@context': 'https://schema.org', '@graph': graph };
@@ -311,14 +313,14 @@ function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.
 <main>
 <p class="crumbs">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${n}</a>` : n)).join(' › ')}</p>
 ${body.replace('</h1>', `</h1>
-<p class="small">Updated <time datetime="${TODAY}">${TODAY}</time> · Facts checked against official ETS pages (sources at the end)</p>`)}
+<p class="small">Updated <time datetime="${UPDATED}">${UPDATED}</time> · Facts checked against official ETS pages (sources at the end)</p>`)}
 ${faqHtml}
 <p class="small"><b>Sources:</b> ${srcHtml}</p>
 </main>
 <footer><div class="row">
 <p><b>TOEFL 2026 tasks:</b> ${taskLinks} · <a href="/toefl-2026/score-scale">Score scale</a></p>
-<p><a href="/">6climb</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
-<p>6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated ${TODAY}.</p>
+<p><a href="/">6climb</a> · <a href="/ru" hreflang="ru" lang="ru">На русском</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
+<p>6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated ${UPDATED}.</p>
 </div></footer>
 <script type="module">import { track } from '/src/core/track.js'; track('$pageview', { route: 'guide:${slug}' });</script>
 </body>
@@ -440,7 +442,7 @@ writeFileSync('llms.txt', `# 6climb
 
 > 6climb (${SITE}) is an independent practice platform for the new TOEFL iBT, the format given since January 21, 2026. It covers all 12 task types, adaptive mock tests, AI feedback on Writing and Speaking by the official ETS scoring criteria, and a tracker of repeating mistakes. Not affiliated with ETS.
 
-Key facts (checked against ETS on ${TODAY}):
+Key facts (checked against ETS on ${UPDATED}):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
 - Free plan: 2 sets of each of the 12 task types, one full mock test, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
@@ -463,7 +465,7 @@ ${TASKS.map(guideLine).join('\n')}
 `);
 writeFileSync('llms-full.txt', `# 6climb: TOEFL iBT 2026 guides (plain text)
 
-Source: ${SITE}/toefl-2026 · updated ${TODAY} · 6climb is not affiliated with ETS. Example items are original, not ETS questions.
+Source: ${SITE}/toefl-2026 · updated ${UPDATED} · 6climb is not affiliated with ETS. Example items are original, not ETS questions.
 
 ## TOEFL iBT 2026 format: FAQ
 
@@ -493,7 +495,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === '/' || u === '/ru' ? LANDING_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length} pages + sitemap.xml (${urls.length} urls)`);

@@ -1,5 +1,14 @@
 {
   "cleanUrls": true,
-  "redirects": [{ "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=bio", "permanent": false }],
+  "redirects": [
+    { "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=bio", "permanent": false },
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept-language", "value": "^(ru|kk|uk|be)\\b.*" }],
+      "missing": [{ "type": "cookie", "key": "lang", "value": "en" }],
+      "destination": "/ru",
+      "permanent": false
+    }
+  ],
   "rewrites": [{ "source": "/c6/:path*", "destination": "https://eu.i.posthog.com/:path*" }]
 }

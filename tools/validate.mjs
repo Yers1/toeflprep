@@ -1,6 +1,7 @@
 // Validates the v3 content bank and mock tests before every deploy.
 // Run: npm test
 
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { BANK, TESTS } from '../content/index.js';
 import { VOCAB, DECKS } from '../content/vocab.js';
@@ -221,6 +222,16 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   const art = st.types.find((g) => g.type === 'article');
   check(st.responses === 2 && art.total === 3 && art.rateNow === 1 && art.ratePrev === 2, 'errors: per-100-word rates this week vs last week');
   check(st.types.some((g) => g.type === 'other'), 'errors: unknown types fall back to other');
+}
+
+// ---- landing pages ---------------------------------------------------------
+{
+  const { pages } = await import('./build-landing.mjs');
+  for (const [file, html] of Object.entries(pages)) {
+    check(readFileSync(file, 'utf8').replace(/\r\n/g, '\n') === html, `landing: ${file} is out of date, run: npm run landing`);
+    check(!/<span lang="(ru|en)"/.test(html), `landing: ${file} must hold one language only`);
+  }
+  check(!/[а-яё]/i.test(pages['index.html']), 'landing: no Russian text on /');
 }
 
 // ---- scoring calibration --------------------------------------------------

@@ -3,18 +3,16 @@
 // word, Marquee and Container Scroll (CSS only, see landing.css).
 import { track } from './core/track.js';
 
-const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // ---- language -------------------------------------------------------------
-function setLang(l) {
-  root.dataset.lang = l;
-  root.lang = l;
-  try { localStorage.setItem('6c:lang', l); } catch { /* private mode */ }
-  $$('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
-}
-setLang(root.dataset.lang || 'ru');
+// RU and EN are separate pages (/ru and /). The cookie only tells vercel.json not to
+// send a Russian browser from / back to /ru after the visitor picked EN.
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('[data-set-lang]')?.dataset.setLang;
+  if (l) document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`;
+});
 
 // ---- sliding number: the hero band climbs 3.5 -> 6.0 ----------------------
 const digits = $$('.score .digit');
@@ -72,8 +70,6 @@ function showWeek(w) {
 }
 showWeek(4); // final numbers are right even if nothing animates
 document.addEventListener('click', (e) => {
-  const lang = e.target.closest('[data-set-lang]');
-  if (lang) setLang(lang.dataset.setLang);
   const week = e.target.closest('[data-week]');
   if (week) showWeek(Number(week.dataset.week));
 });

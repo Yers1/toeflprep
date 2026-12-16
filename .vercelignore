@@ -10,3 +10,4 @@ error-log.md
 assets/social
 docs/memos
 tools/*.json
+tools/landing.src.html
