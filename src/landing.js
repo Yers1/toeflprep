@@ -14,6 +14,21 @@ document.addEventListener('click', (e) => {
   if (l) document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`;
 });
 
+// ---- top bar: the island opens on phones, and marks the section on screen ---
+const topRow = document.querySelector('.top-row');
+const topToggle = document.querySelector('.top-toggle');
+function openTop(open) {
+  topRow.classList.toggle('is-open', open);
+  topToggle.setAttribute('aria-expanded', String(open));
+}
+topToggle.addEventListener('click', () => openTop(!topRow.classList.contains('is-open')));
+document.addEventListener('click', (e) => { if (e.target.closest('.top-nav a') || !e.target.closest('.top-row')) openTop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openTop(false); });
+const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
+  document.querySelector(`.top-nav a[href="#${en.target.id}"]`).toggleAttribute('aria-current', en.isIntersecting);
+}), { rootMargin: '-45% 0px -54%' });
+$$('.top-nav a').forEach((a) => spy.observe(document.querySelector(a.hash)));
+
 // ---- sliding number: the hero band climbs 3.5 -> 6.0 ----------------------
 const digits = $$('.score .digit');
 digits.forEach((d) => {

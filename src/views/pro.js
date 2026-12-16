@@ -6,6 +6,7 @@ import { html, raw, mount, $, toast } from '../core/ui.js';
 import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro } from '../core/ai.js';
 import { ready, currentUser, signIn } from '../core/account.js';
+import { track } from '../core/track.js';
 import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { TESTS } from '../../content/index.js';
@@ -85,6 +86,7 @@ export default async function proView(outlet, params, query) {
   const user = currentUser();
   // Back from the Google sign-in that the buy button started: go on to the checkout.
   if (user && query.checkout != null && !aiQuota().pro) {
+    track('checkout_opened', { after_sign_in: true });
     location.href = `/api/pro?buy=1${/^[A-Z0-9]{3,20}$/.test(query.checkout) ? `&code=${query.checkout}` : ''}`;
     return;
   }
@@ -170,9 +172,11 @@ export default async function proView(outlet, params, query) {
     code = code.toUpperCase();
     if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return toast('This promo code is not valid.', 'error');
     btn.disabled = true;
+    track('buy_clicked', { signed_in: !!currentUser(), promo: !!code });
     if (!currentUser()) {
       return signIn(`#/pro?checkout=${code}`).catch((err) => { btn.disabled = false; toast(err.message, 'error'); });
     }
+    track('checkout_opened', { after_sign_in: false });
     location.href = `/api/pro?buy=1${code ? `&code=${code}` : ''}`;
   });
 }

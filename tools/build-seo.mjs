@@ -259,7 +259,7 @@ const BANDS = [
 const CSS = `:root{--bg:#f5f7fb;--card:#fff;--ink:#031f42;--text:#3a4a63;--muted:#556377;--line:#e3e8f1;--blue:#1f5fb0;--soft:#dbe7f8;--mint:#00e2c5;--mint-ink:#00695a;--ok:#e3f8f2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.65 Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue);text-underline-offset:.2em}h1,h2,h3{color:var(--ink);line-height:1.2;text-wrap:balance}h1{font-size:clamp(1.9rem,1.3rem + 2.4vw,2.8rem);letter-spacing:-.03em;margin:.3rem 0 1rem}h2{font-size:1.45rem;letter-spacing:-.02em;margin:2.4rem 0 .8rem}
-.top{background:var(--card);border-bottom:1px solid var(--line)}.row{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}.logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none;font-size:1.15rem}.row nav{display:flex;gap:16px;margin-left:auto;font-size:.95rem}.row nav a{color:var(--text);text-decoration:none}
+html{scroll-padding-top:84px}.top{position:sticky;top:0;z-index:5;pointer-events:none}.row{max-width:860px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logo,.row nav{display:flex;align-items:center;min-height:52px;border-radius:26px;background:#000;color:#c9d2de;pointer-events:auto;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 12px 28px -12px rgba(0,0,0,.4)}.logo{gap:8px;padding:0 1.2rem 0 1rem;font-weight:800;color:#fff;text-decoration:none;font-size:1.15rem;letter-spacing:-.03em}.row nav{padding:6px;font-size:.95rem;font-weight:600}.row nav a{color:inherit;text-decoration:none;line-height:40px;padding:0 1rem;border-radius:20px}.row nav a:hover{color:#fff}.row nav .btn,.row nav .btn:hover{color:var(--ink)}
 .btn{display:inline-block;background:var(--mint);color:var(--ink);font-weight:800;text-decoration:none;padding:.7rem 1.2rem;border-radius:12px}.btn:hover{filter:brightness(.95)}
 main{max-width:860px;margin:0 auto;padding:24px 16px 64px}.crumbs{font-size:.88rem;color:var(--muted)}.crumbs a{color:var(--muted)}.lead{font-size:1.15rem;color:var(--ink)}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem;margin:.6rem 0}th,td{text-align:left;padding:.55rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);color:var(--ink)}.wide{overflow-x:auto}
@@ -269,18 +269,19 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 .cta{background:var(--ink);color:#fff;border-radius:16px;padding:1.4rem 1.5rem;margin:2.4rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}.cta p{margin:0;max-width:34rem}.cta b{color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:0;list-style:none}.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;text-decoration:none;color:var(--ink);font-weight:700}.grid a span{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
 .small{font-size:.88rem;color:var(--muted)}.calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.calc label{display:inline-flex;flex-direction:column;margin:0 12px 12px 0;font-weight:700;color:var(--ink);font-size:.92rem}.calc select,.calc input{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:8px;margin-top:4px}.out{font-size:1.2rem;color:var(--ink);margin-top:.4rem}
-footer{border-top:1px solid var(--line);background:var(--card);font-size:.9rem;color:var(--muted)}footer .row{flex-direction:column;align-items:flex-start;gap:6px;padding:24px 16px}footer a{color:var(--muted)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 32px;display:grid;gap:12px;font-size:.92rem}footer>div{border-radius:26px;padding:1.5rem 1.6rem}.contact{background:var(--mint);color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem}.contact p{margin:0;font-weight:700}.contact p a{display:block;color:inherit;font-size:1.35rem;font-weight:800;letter-spacing:-.03em}.contact div{display:flex;flex-wrap:wrap;gap:.45rem}.contact div a{background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;line-height:40px;padding:0 1rem;border-radius:20px}.guides{background:var(--card);display:grid;grid-template-columns:repeat(auto-fit,minmax(8.3rem,1fr));gap:1.2rem 1rem}.guides b{color:var(--ink)}.guides a{display:block;color:var(--text);text-decoration:none;padding:.22rem 0;line-height:1.35}.guides a:hover{color:var(--blue);text-decoration:underline}.legal{margin:0;padding:.4rem 1.6rem 0;font-size:.82rem;color:var(--muted)}.legal a{color:var(--muted)}
 @media (max-width:640px){.row nav a.hide{display:none}.cta{padding:1.2rem}}`;
 
-const LOGO = '<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><g fill="#1f5fb0"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>';
+const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><g fill="#6ea8f5"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>';
 
-const taskLinks = TASKS.map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join(' · ');
+const SCALE = { en: '/toefl-2026/score-scale', ru: '/ru/toefl-2026/score-scale' };
+const taskLinks = ['reading', 'listening', 'writing', 'speaking'].map((s) => `<div><b>${s[0].toUpperCase()}${s.slice(1)}</b>${TASKS.filter((t) => t.section === s).map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join('')}</div>`).join('\n');
 
 const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb.toefl/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
 const UI = {
-  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', tasks: 'TOEFL 2026 tasks:', scale: 'Score scale', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
-  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', tasks: 'Гайды по заданиям (на английском):', scale: 'Score scale', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
+  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', format: 'Test format', scale: 'Score scale', ask: 'Question, mistake or idea?', form: 'Feedback form', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
+  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', format: 'Формат теста', scale: 'Калькулятор баллов', ask: 'Вопрос, ошибка или идея?', form: 'Форма на сайте', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
 };
 
 // alt: { en, ru } paths of the same guide in both languages.
@@ -329,11 +330,13 @@ ${body.replace('</h1>', `</h1>
 ${faqHtml}
 <p class="small"><b>${ui.sources}:</b> ${srcHtml}</p>
 </main>
-<footer><div class="row">
-<p><b>${ui.tasks}</b> ${taskLinks} · <a href="/toefl-2026/score-scale">${ui.scale}</a></p>
-<p><a href="${ui.home}">6climb</a> · ${ui.other} · <a href="/privacy">${ui.privacy}</a> · <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
-<p>${ui.legal} ${updated}.</p>
-</div></footer>
+<footer>
+<div class="contact"><p>${ui.ask} <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
+<div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
+<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${SCALE[lang]}">${ui.scale}</a>${ui.other}</div>
+${taskLinks}</div>
+<p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
+</footer>
 <script type="module">import { track } from '/src/core/track.js'; track('$pageview', { route: 'guide:${slug}' });</script>
 </body>
 </html>
@@ -370,7 +373,6 @@ ${cta(t)}
 
 // Guides that exist in both languages.
 const FORMAT = { en: '/toefl-2026', ru: '/ru/toefl-2026' };
-const SCALE = { en: '/toefl-2026/score-scale', ru: '/ru/toefl-2026/score-scale' };
 
 // Hub. Every answer here was checked against the ETS pages in ETS (2026-12-06).
 const HUB_FAQ = [

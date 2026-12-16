@@ -103,13 +103,13 @@ function applyTheme() {
 window.addEventListener('hashchange', render);
 window.addEventListener('tp:data', () => { applyTheme(); proButton(); });
 
-$('.nav-toggle')?.addEventListener('click', (e) => {
-  const open = document.body.classList.toggle('nav-open');
-  e.currentTarget.setAttribute('aria-expanded', String(open));
-});
-$('.nav')?.addEventListener('click', (e) => {
-  if (e.target.closest('a')) document.body.classList.remove('nav-open');
-});
+function openNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  $('.nav-toggle').setAttribute('aria-expanded', String(open));
+}
+$('.nav-toggle').addEventListener('click', () => openNav(!document.body.classList.contains('nav-open')));
+document.addEventListener('click', (e) => { if (e.target.closest('.nav a') || !e.target.closest('.nav')) openNav(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openNav(false); });
 
 applyTheme();
 render();
