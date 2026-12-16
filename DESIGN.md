@@ -35,10 +35,10 @@ carried only by small dots/borders, never full-color blocks.
   the visual state indicator
 - Rubric result card: fixed layout — big score chip, level label, per-criterion meter row,
   then progressively-disclosed strengths/fixes/corrections/improved-version blocks
-- Navigation is a set of floating black islands (like the iPhone Dynamic Island): logo, menu, action.
-  The app menu shows four main pages plus "More", which grows the same island into a grid of the rest.
-  Below 920px the app menu becomes a bottom dock; on the landing the whole bar is one island that opens
-  downwards. Islands stay #000 in both themes and hide entirely in exam mode
+- Navigation is one floating capsule (card surface, hairline border): logo, menu, action.
+  The app menu shows four main pages plus "More", which grows the same capsule into a grid of the rest.
+  Below 920px the app menu becomes a bottom dock; on the landing the capsule opens
+  downwards. It follows the theme and hides entirely in exam mode
 - Footer: contacts first (email, feedback form, social links), then guides grouped by section, then legal text
 
 ## Interaction
