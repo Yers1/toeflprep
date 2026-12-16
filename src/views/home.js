@@ -4,14 +4,17 @@ import { fmtBand, CEFR, roundHalf, attemptBand } from '../core/scoring.js';
 import { itemDone, planItemHref, todayIso, daysBetween } from '../core/planner.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { RUBRICS } from '../data/rubrics.js';
-import { TESTS } from '../../content/index.js';
-import { VOCAB } from '../../content/vocab.js';
-import { LESSONS, lessonById, exercises, COURSE } from '../../content/course/index.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { estimateSections } from './estimates.js';
 import { errorStats, ERROR_LABELS, trend } from './errors.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
+
+// The course and flashcards weigh over half a megabyte, so a first visit never waits for them.
+let VOCAB, LESSONS, lessonById, exercises, COURSE;
+const loadCourse = async () => {
+  [{ VOCAB }, { LESSONS, lessonById, exercises, COURSE }] = await Promise.all([import('../../content/vocab.js'), import('../../content/course/index.js')]);
+};
 
 function flashcardsDue() {
   const states = cardStates();
@@ -94,7 +97,7 @@ function welcome() {
         <h1>Prepare for the test you will actually take.</h1>
         <p class="lead">Adaptive mock tests, all 12 new task types, and Writing and Speaking feedback organized by the official ETS scoring criteria.</p>
         <div class="row gap-s wrap">
-          <a class="btn btn-primary btn-lg" href="#/test/${TESTS[0]?.id}">Take the diagnostic test</a>
+          <a class="btn btn-primary btn-lg" href="#/test/pt1">Take the diagnostic test</a>
           <a class="btn btn-ghost btn-lg" href="#/plan">Build my study plan</a>
         </div>
       </div>
@@ -116,14 +119,16 @@ function welcome() {
     </section>`;
 }
 
-export default function home(outlet) {
+export default async function home(outlet) {
   const all = attempts();
   const p = getPlan();
   const st = settings();
   if (!all.length && !p) {
     mount(outlet, html`<section class="page">${welcome()}</section>`);
+    setTimeout(() => import('./practice-task.js').catch(() => {}), 1200); // warm up the exercises while they read
     return;
   }
+  await loadCourse();
 
   const est = estimateSections();
   const known = SECS.filter((s) => est[s].band != null);

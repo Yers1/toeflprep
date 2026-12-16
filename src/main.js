@@ -75,7 +75,9 @@ async function render() {
     const view = document.createElement('div');
     view.className = 'view';
     outlet.replaceChildren(view);
-    cleanup = await mod.default(view, params, query);
+    const done = await mod.default(view, params, query);
+    if (token !== navToken) { done?.(); return; } // left while the view was loading
+    cleanup = done;
   } catch (err) {
     console.error(err);
     mount(outlet, html`<section class="page"><h1>Something went wrong</h1><p class="error">${err.message}</p><p><a href="#/">Back to the dashboard</a></p></section>`);

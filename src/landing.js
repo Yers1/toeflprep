@@ -62,6 +62,35 @@ $$('.rotate').forEach((box) => {
   }, 2200);
 });
 
+// ---- one real task: Build a Sentence ---------------------------------------
+const ANSWER = ['if', 'I', 'can find', 'someone', 'to cover'];
+const slots = $$('.slots button');
+const words = $$('.words button');
+const filled = ANSWER.map(() => null);
+const gap = document.documentElement.lang === 'ru' ? 'Место' : 'Gap';
+function drawTask() {
+  const full = !filled.includes(null);
+  const state = !full ? 'open' : filled.every((w, i) => w === ANSWER[i]) ? 'ok' : 'bad';
+  slots.forEach((b, i) => {
+    b.textContent = filled[i] || '';
+    b.className = !filled[i] ? '' : !full ? 'on' : filled[i] === ANSWER[i] ? 'ok' : 'bad';
+    b.setAttribute('aria-label', filled[i] || `${gap} ${i + 1}`);
+  });
+  words.forEach((b) => b.setAttribute('aria-pressed', String(filled.includes(b.textContent))));
+  $$('.verdict [data-state]').forEach((p) => { p.hidden = p.dataset.state !== state; });
+  if (full) track('landing_task', { ok: state === 'ok' });
+}
+drawTask();
+document.querySelector('.task').addEventListener('click', (e) => {
+  const w = e.target.closest('button')?.textContent;
+  if (!w) return;
+  const at = filled.indexOf(w);
+  if (at >= 0) filled[at] = null; // a placed word goes back, tapped in the sentence or below
+  else if (filled.includes(null)) filled[filled.indexOf(null)] = w;
+  else return;
+  drawTask();
+});
+
 // ---- platform tabs --------------------------------------------------------
 $$('.tabs [data-shot]').forEach((tab) => tab.addEventListener('click', () => {
   $$('.tabs [data-shot]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
@@ -102,9 +131,10 @@ const io = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(
     if (en.target.classList.contains('report')) {
       $$('.rows .bar-fill', en.target).forEach((el) => el.animate([{ width: el.previousElementSibling.style.width }, { width: el.style.width }], { duration: 1300, easing: 'cubic-bezier(.16,1,.3,1)' }));
     }
+    $$('.words button', en.target).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: i * 90, easing: ease, fill: 'backwards' }));
     io.unobserve(en.target);
   });
 }, { threshold: 0.35 }) : null;
-if (io) $$('.chart-card, .report, .t-rubric').forEach((el) => io.observe(el));
+if (io) $$('.task, .chart-card, .report, .t-rubric').forEach((el) => io.observe(el));
 
 track('$pageview', { route: 'landing' });

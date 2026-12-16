@@ -10,6 +10,9 @@ export const FREE_SETS = 2;          // first sets of each of the 12 task types
 export const FREE_TESTS = 1;         // mock test 1
 export const FREE_OFFICIAL = 1;      // the first ETS practice test
 export const FREE_MODULES = 2;       // course: diagnostic + the first teaching module
+// Totals as plain numbers: counting them would load the whole course. npm test keeps them true.
+export const ALL_TESTS = 2;
+export const ALL_MODULES = 11;
 
 export const isPro = () => aiQuota().pro;
 export const setLocked = (index) => !isPro() && index >= FREE_SETS;

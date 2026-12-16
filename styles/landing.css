@@ -92,7 +92,7 @@ b { color: var(--ink); }
 
 .score { display: flex; align-items: flex-end; justify-content: center; gap: clamp(.6rem, 3vw, 2.4rem); margin-top: clamp(1.2rem, 3vw, 2rem); }
 .score-num { display: flex; align-items: flex-start; font: 800 clamp(6rem, 3rem + 13vw, 13rem)/1 var(--display); letter-spacing: -.06em; color: var(--ink); }
-.digit { display: inline-block; height: 1em; overflow: hidden; }
+.digit { display: inline-block; height: 1em; overflow: hidden; padding-right: .06em; margin-right: -.06em; } /* room for the negative letter-spacing, or the 0 is cut */
 .digit > span { display: flex; flex-direction: column; transition: transform .7s var(--spring); }
 .digit > span > span { height: 1em; line-height: 1; text-align: center; }
 .score-dot { width: .32em; text-align: center; }
@@ -127,6 +127,26 @@ b { color: var(--ink); }
 .chips.fixes b { color: var(--mint-ink); }
 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
 .dot.reading { background: var(--reading); } .dot.listening { background: var(--listening); } .dot.writing { background: var(--writing); } .dot.speaking { background: var(--speaking); }
+
+/* one real task */
+.try { padding-top: clamp(4.5rem, 10vw, 8rem); }
+.try-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.8rem, 5vw, 4.5rem); align-items: start; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: clamp(1.2rem, 2.6vw, 2rem); }
+.say { display: flex; gap: .8rem; align-items: flex-start; margin-bottom: 1rem; font-size: 1.1rem; line-height: 1.5; color: var(--ink); }
+.say i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 800 .85rem/1 var(--font); background: var(--blue-soft); color: var(--blue); }
+.say.me i { background: var(--mint-soft); color: var(--mint-ink); }
+.say > span { padding-top: .3rem; }
+.say.me > span { line-height: 2.5; }
+.slots button, .words button { font: 700 1rem/1 var(--font); min-height: 44px; padding: 0 .9rem; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.slots button { min-width: 62px; margin: .2rem .15rem; border: 2px dashed #b9c6da; vertical-align: middle; }
+.slots button.on { border: 2px solid var(--blue); background: var(--card); }
+.slots button.ok { border: 2px solid var(--mint-ink); background: var(--mint-soft); }
+.slots button.bad { border: 2px solid #b42318; background: #fdecea; }
+.words { display: flex; flex-wrap: wrap; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.words button:hover { border-color: var(--ink); }
+.words button[aria-pressed="true"] { border: 2px dashed #b9c6da; background: none; color: transparent; }
+.verdict { min-height: 5.5rem; margin-top: 1.1rem; }
+.verdict .btn { display: flex; width: fit-content; margin-top: .8rem; }
 
 /* platform */
 .platform { padding-block: clamp(4.5rem, 10vw, 8rem) clamp(2rem, 4vw, 3rem); text-align: center; }
@@ -326,7 +346,7 @@ b { color: var(--ink); }
   .top-nav a:last-child { margin-bottom: 10px; }
   .top-toggle { display: grid; }
   .foot-grid { grid-template-columns: 1fr; }
-  .progress-grid, .faq-inner { grid-template-columns: 1fr; }
+  .try-grid, .progress-grid, .faq-inner { grid-template-columns: 1fr; }
   .bento > .tile { grid-column: span 6; }
 }
 @media (max-width: 620px) {

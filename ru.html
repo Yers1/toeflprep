@@ -110,6 +110,26 @@
       </div>
     </section>
 
+    <!-- one real task, playable: an item from content/bank/writing_sentence.js -->
+    <section class="try" aria-labelledby="try-title">
+      <div class="wrap try-grid">
+        <div>
+          <h2 id="try-title">Реши одно задание TOEFL прямо сейчас</h2>
+          <p class="section-lead">Это Build a Sentence из нового Writing. Собери ответ из слов, одно из них лишнее.</p>
+        </div>
+        <div class="task">
+          <p class="say"><i aria-hidden="true">N</i><span>Are you coming to the picnic on Saturday?</span></p>
+          <p class="say me"><i aria-hidden="true">S</i><span>I will <span class="slots"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></span> my shift.</span></p>
+          <div class="words"><button type="button">someone</button><button type="button">could</button><button type="button">if</button><button type="button">to cover</button><button type="button">can find</button><button type="button">I</button></div>
+          <div class="verdict" aria-live="polite">
+            <p data-state="open">Нажимай на слова по порядку.</p>
+            <p data-state="bad" hidden><b>Пока не так.</b> Нажми на красное слово, чтобы убрать его, и поставь другое.</p>
+            <p data-state="ok" hidden><b>Верно.</b> Речь о будущем, но после if глагол стоит в настоящем времени: if I can find. <a class="btn btn-sm" href="/app#/practice/writing_sentence">Решить ещё</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- platform preview -->
     <section class="platform" id="platform" aria-labelledby="platform-title">
       <div class="wrap">

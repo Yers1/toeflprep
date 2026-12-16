@@ -2,6 +2,7 @@
 // Run: npm test
 
 import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import assert from 'node:assert/strict';
 import { BANK, TESTS } from '../content/index.js';
 import { VOCAB, DECKS } from '../content/vocab.js';
@@ -222,6 +223,24 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   const art = st.types.find((g) => g.type === 'article');
   check(st.responses === 2 && art.total === 3 && art.rateNow === 1 && art.ratePrev === 2, 'errors: per-100-word rates this week vs last week');
   check(st.types.some((g) => g.type === 'other'), 'errors: unknown types fall back to other');
+}
+
+// ---- what the app loads at start --------------------------------------------
+{
+  const { ALL_TESTS, ALL_MODULES } = await import('../src/core/access.js');
+  check(ALL_TESTS === TESTS.length && ALL_MODULES === COURSE.length, 'access.js: ALL_TESTS / ALL_MODULES are out of date');
+  check(TESTS[0].id === 'pt1', 'home.js links to the first mock test as pt1');
+  // Every module the dashboard needs, so the browser asks for all of them at once.
+  const graph = new Set();
+  const walk = (file) => {
+    if (graph.has(file)) return;
+    graph.add(file);
+    for (const [, dep] of readFileSync(file, 'utf8').matchAll(/^import [^;]*?'(\.[^']+)'/gm)) walk(posix.join(posix.dirname(file), dep));
+  };
+  walk('src/main.js'); walk('src/views/home.js');
+  const listed = [...readFileSync('app.html', 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
+  check([...graph].sort().join() === [...listed].sort().join(), `app.html: modulepreload list must be:\n${[...graph].sort().join('\n')}`);
+  check(![...graph].some((f) => f.startsWith('content/')), 'the dashboard must not load study content at start');
 }
 
 // ---- landing pages ---------------------------------------------------------

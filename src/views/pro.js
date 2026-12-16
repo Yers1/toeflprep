@@ -7,10 +7,8 @@ import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro } from '../core/ai.js';
 import { ready, currentUser, signIn, signInWorks } from '../core/account.js';
 import { track } from '../core/track.js';
-import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES } from '../core/access.js';
+import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
-import { TESTS } from '../../content/index.js';
-import { COURSE } from '../../content/course/index.js';
 
 const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" aria-label="A path climbing six ledges, from band 1 to a flag on band 6">
   ${[[40, 60], [110, 28], [180, 82], [250, 40], [350, 26], [500, 64], [70, 140], [215, 128], [390, 70]].map(([x, y], i) => `<circle class="pm-star" style="--i:${i}" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 1.9}" fill="#fff"/>`).join('')}
@@ -101,8 +99,8 @@ export default async function proView(outlet, params, query) {
   ];
   const pro = [
     'Every set of all 12 task types',
-    `All ${TESTS.length} mock tests and all ${OFFICIAL_TESTS.length} ETS tests`,
-    `All ${COURSE.length} course modules`,
+    `All ${ALL_TESTS} mock tests and all ${OFFICIAL_TESTS.length} ETS tests`,
+    `All ${ALL_MODULES} course modules`,
     'Unlimited AI checks with corrections',
     'Error tracker and Listening Drill',
     'Nothing renews: it ends after 30 days',
