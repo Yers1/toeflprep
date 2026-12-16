@@ -8,6 +8,7 @@ import { Countdown, timerPill } from '../core/timer.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
 import { testLocked, lockScreen } from '../core/access.js';
+import { track } from '../core/track.js';
 import {
   SECTION_ORDER, moduleTime, readingBlockTime, ROUTE_THRESHOLD, moduleBlocks, productiveBlocks,
   questionCount, gradeObjective, scoreTest,
@@ -37,7 +38,30 @@ export default function testRunner(outlet, { id }, query) {
     return;
   }
   const sections = query.section && SECTION_ORDER.includes(query.section) ? [query.section] : SECTION_ORDER;
-  const detail = { testId: test.id, sections, responses: {}, routes: {}, assess: {}, startedAt: Date.now() };
+  const full = sections.length === 4;
+  let detail = { testId: test.id, sections, responses: {}, routes: {}, assess: {}, startedAt: Date.now() };
+  // The run is saved after every module and task, so a reload or Exit costs one part, not 90 minutes.
+  // ponytail: the part in progress restarts; saving inside it needs every task engine to restore its answers.
+  const saveKey = `tp3:run:${test.id}:${full ? 'all' : sections[0]}`;
+  let started = false;
+  let resumed = false;
+  const keep = (part) => {
+    track('test_part_done', { test: test.id, part });
+    // Recordings live only in this page: their links are dead after a reload.
+    try { localStorage.setItem(saveKey, JSON.stringify({ at: Date.now(), detail }, (k, v) => (k === 'url' ? undefined : v))); } catch { /* storage full: the test still runs */ }
+  };
+  const forget = () => { try { localStorage.removeItem(saveKey); } catch { /* ignore */ } };
+  const saved = () => {
+    try {
+      const s = JSON.parse(localStorage.getItem(saveKey));
+      return s && Date.now() - s.at < 7 * 864e5 ? s.detail : null;
+    } catch { return null; }
+  };
+  const has = (d, blocks) => blocks.every((b) => b.ref in d.responses);
+  const sectionDone = (d, s) => (s === 'reading' || s === 'listening'
+    ? !!d.routes[s] && has(d, moduleBlocks(test, s, d.routes[s]))
+    : has(d, productiveBlocks(test, s)));
+  const warnLeave = (e) => e.preventDefault();
   const audio = {};
   let controller = null;
   let moduleTimer = null;
@@ -75,7 +99,8 @@ export default function testRunner(outlet, { id }, query) {
   const hint = $('.js-hint', outlet);
 
   $('.js-exit', outlet).addEventListener('click', async () => {
-    if (await confirmDialog('Exit the test? Your answers in this attempt will not be saved.', { okLabel: 'Exit test', danger: true })) {
+    if (!started || await confirmDialog('Exit the test? The parts you finished are saved for 7 days. The part you are on now will start again.', { okLabel: 'Exit test', danger: true })) {
+      if (started) track('test_exited', { test: test.id, at: where.textContent });
       teardown();
       location.hash = '#/tests';
     }
@@ -88,58 +113,67 @@ export default function testRunner(outlet, { id }, query) {
 
   function teardown() {
     aborted = true;
+    window.removeEventListener('beforeunload', warnLeave);
     controller?.destroy?.();
     moduleTimer?.stop();
     stopSpeaking();
   }
 
-  function screen(template, { button = 'Continue', hideTimer = true } = {}) {
+  function screen(template, { button = 'Continue', hideTimer = true, after = '', setup } = {}) {
     return new Promise((resolve) => {
       if (hideTimer) { timerEl.hidden = true; hideBtn.hidden = true; }
       backBtn.hidden = true;
       reviewBtn.hidden = true;
       countEl.textContent = '';
       foot.hidden = true;
-      mount(stage, html`<div class="exam-card">${template}<div class="row end"><button class="btn btn-primary js-go" type="button">${button}</button></div></div>`);
-      $('.js-go', stage).addEventListener('click', resolve, { once: true });
-      $('.js-go', stage).focus();
+      mount(stage, html`<div class="exam-card">${template}<div class="row end"><button class="btn btn-primary js-go" type="button">${button}</button></div>${after}</div>`);
+      $('.js-go', stage).addEventListener('click', () => resolve(), { once: true });
+      setup?.(resolve);
+      $('.js-go', stage).focus({ preventScroll: true });
     });
   }
 
   // ------------------------------------------------------------ intro ---
   async function intro() {
-    const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    const r1 = moduleTime(test, 'reading', 'm1');
-    const r2 = ['easy', 'hard'].map((k) => moduleTime(test, 'reading', k)).sort((a, b) => a - b);
-    const secLine = (s) => (s === 'reading'
-      ? `Module 1 ${fmt(r1)} · Module 2 ${fmt(r2[0])}${r2[1] !== r2[0] ? `–${fmt(r2[1])}` : ''} · exam ≈ 30 min`
-      : `${SECTIONS[s].minutes} min · ${SECTIONS[s].blurb}`);
-    const minutes = sections.reduce((s, sec) => s + (sec === 'reading' ? Math.ceil((r1 + r2[1]) / 60) : SECTIONS[sec].minutes), 0);
-    const needsMic = sections.includes('speaking');
-    await screen(html`
-      <p class="eyebrow">${sections.length === 4 ? 'Full practice test' : `${SECTIONS[sections[0]].name} section test`}</p>
-      <h1>${test.title}</h1>
-      <p class="lead">${test.description || ''}</p>
-      <ul class="exam-sections">
-        ${sections.map((s) => html`<li><strong>${SECTIONS[s].name}</strong><span>${secLine(s)}</span></li>`)}
-      </ul>
+    // Reading runs on this test's own clock, shorter than the 30 minutes of the exam.
+    const mins = (s) => (s === 'reading'
+      ? Math.ceil((moduleTime(test, s, 'm1') + Math.max(...['easy', 'hard'].map((k) => moduleTime(test, s, k)))) / 60)
+      : SECTIONS[s].minutes);
+    const minutes = sections.reduce((sum, s) => sum + mins(s), 0);
+    const old = saved();
+    const next = old && sections.find((s) => !sectionDone(old, s));
+    const rules = html`
       <div class="checklist">
-        <p class="strong">Before you start (about ${minutes} minutes)</p>
+        <p class="strong">Good to know</p>
         <ul>
-          <li>Use headphones and a quiet room.</li>
-          ${needsMic ? html`<li>Allow microphone access — Speaking starts automatically after each beep.</li>` : ''}
-          ${sections.includes('reading') ? html`<li>Reading: within a module you can go Back and use Review; once Module 2 starts you cannot return to Module 1.</li>` : ''}
-          ${sections.some((s) => s !== 'reading') ? html`<li>Listening, Writing and Speaking: once you move on you cannot go back, as on the real test.</li>` : ''}
-          ${!support.tts ? html`<li class="error">This browser cannot play synthesized audio; Listening will show transcripts instead.</li>` : ''}
-          ${needsMic && !support.asr ? html`<li class="warn">Automatic transcription needs Chrome or Edge. You can type what you said on the report page.</li>` : ''}
+          ${sections.some((s) => s === 'listening' || s === 'speaking') ? html`<li>Use headphones in a quiet room.</li>` : ''}
+          ${sections.includes('speaking') ? html`<li>${full ? 'Speaking comes last and needs' : 'You need'} a microphone.</li>` : ''}
+          ${sections.includes('reading') ? html`<li>Reading: you can go back inside a module, but not to Module 1 from Module 2.</li>` : ''}
+          ${sections.some((s) => s !== 'reading') ? html`<li>${full ? 'Other sections: you' : 'You'} cannot go back, as on the real test.</li>` : ''}
+          ${sections.includes('listening') && !support.tts ? html`<li class="error">This browser cannot play synthesized audio; Listening will show transcripts instead.</li>` : ''}
+          ${sections.includes('speaking') && !support.asr ? html`<li class="warn">Automatic transcription needs Chrome or Edge. You can type what you said on the report page.</li>` : ''}
         </ul>
-      </div>
-      ${needsMic ? html`<p class="js-mic small muted"></p>` : ''}`, { button: 'Begin test' });
-    if (needsMic) {
-      try { await getMic(); } catch (err) {
-        await screen(html`<h2>Microphone unavailable</h2><p class="error">${micErrorMessage(err)}</p><p>You can continue; Speaking responses will be empty.</p>`);
-      }
-    }
+      </div>`;
+    await screen(html`
+      <p class="eyebrow">${full ? 'Full practice test' : `${SECTIONS[sections[0]].name} section test`}</p>
+      <h1>${test.title}</h1>
+      <p class="lead">${next
+        ? `You stopped before the end. Your finished parts are saved: continue with ${SECTIONS[next].name}.`
+        : `${minutes} minutes, and you get your level on the 1–6 scale. Every finished part is saved, so you can stop and come back.`}</p>`, {
+      button: next ? `Continue with ${SECTIONS[next].name}` : `Start ${full ? 'the full test' : SECTIONS[sections[0]].name} · ${minutes} min`,
+      after: html`
+        ${next ? html`<p><button class="link-btn js-over" type="button">Start over from the beginning</button></p>` : ''}
+        ${full && !next ? html`
+          <h2 class="exam-short">Short on time? Take one section</h2>
+          <ul class="exam-sections">
+            ${sections.map((s) => html`<li><a href="#/test/${test.id}?section=${s}">${SECTIONS[s].name}</a><span>${mins(s)} min</span></li>`)}
+          </ul>` : ''}
+        ${rules}`,
+      setup: (go) => $('.js-over', stage)?.addEventListener('click', () => { forget(); go('over'); }),
+    }).then((how) => { if (next && how !== 'over') { detail = old; resumed = true; } });
+    started = true;
+    window.addEventListener('beforeunload', warnLeave);
+    track('test_started', { test: test.id, sections: full ? 'all' : sections[0], resumed });
   }
 
   // ---------------------------------------------------------- modules ---
@@ -256,14 +290,18 @@ export default function testRunner(outlet, { id }, query) {
   }
 
   async function runAdaptive(section) {
-    await screen(html`<p class="eyebrow">Section</p><h2>${SECTIONS[section].name}</h2><p>${DIRECTIONS[section]}</p>`, { button: 'Start module 1' });
-    const refs1 = await runModule(section, 'm1', 1);
-    if (aborted) return;
-    const g = gradeObjective(test, refs1, detail.responses);
-    const route = g.total && g.correct / g.total >= ROUTE_THRESHOLD ? 'hard' : 'easy';
-    detail.routes[section] = route;
-    await screen(html`<p class="eyebrow">${SECTIONS[section].name}</p><h2>Module 2</h2><p>Module 1 is complete. The next module has been selected for you.</p>`, { button: 'Start module 2' });
-    await runModule(section, route, 2);
+    if (sectionDone(detail, section)) return;
+    if (!detail.routes[section]) {
+      await screen(html`<p class="eyebrow">Section</p><h2>${SECTIONS[section].name}</h2><p>${DIRECTIONS[section]}</p>`, { button: 'Start module 1' });
+      const refs1 = await runModule(section, 'm1', 1);
+      if (aborted) return;
+      const g = gradeObjective(test, refs1, detail.responses);
+      detail.routes[section] = g.total && g.correct / g.total >= ROUTE_THRESHOLD ? 'hard' : 'easy';
+      keep(`${section} m1`);
+    }
+    await screen(html`<p class="eyebrow">${SECTIONS[section].name}</p><h2>Module 2</h2><p>Module 1 is complete and saved. The next module has been selected for you.</p>`, { button: 'Start module 2' });
+    await runModule(section, detail.routes[section], 2);
+    if (!aborted) keep(`${section} m2`);
   }
 
   // ------------------------------------------------------ productive ----
@@ -284,7 +322,8 @@ export default function testRunner(outlet, { id }, query) {
         done = true;
         controller?.destroy?.();
         controller = null;
-        detail.responses[block.ref] = response;
+        detail.responses[block.ref] = response ?? null;
+        keep(block.task);
         resolve();
       };
       mount(stage, html`<div class="exam-block js-block"></div>`);
@@ -300,9 +339,16 @@ export default function testRunner(outlet, { id }, query) {
   }
 
   async function runLinear(section) {
+    if (sectionDone(detail, section)) return;
     await screen(html`<p class="eyebrow">Section</p><h2>${SECTIONS[section].name}</h2><p>${DIRECTIONS[section]}</p>`, { button: 'Continue' });
+    if (section === 'speaking' && !aborted) {
+      try { await getMic(); } catch (err) {
+        await screen(html`<h2>Microphone unavailable</h2><p class="error">${micErrorMessage(err)}</p><p>You can continue; Speaking responses will be empty.</p>`);
+      }
+    }
     for (const block of productiveBlocks(test, section)) {
       if (aborted) return;
+      if (has(detail, [block])) continue;
       await screen(html`<p class="eyebrow">${SECTIONS[section].name}</p><h2>${TASKS[block.task].name}</h2><p>${DIRECTIONS[block.task]}</p>`, { button: 'Start task' });
       await runProductive(block);
     }
@@ -342,18 +388,20 @@ export default function testRunner(outlet, { id }, query) {
     where.textContent = test.title;
     mount(stage, html`<div class="exam-card"><h2>Scoring your test…</h2></div>`);
     assessAll();
-    detail.finishedAt = Date.now();
+    if (!resumed) detail.finishedAt = Date.now(); // the report shows minutes only for one sitting
     const result = scoreTest(test, detail);
     const attempt = addAttempt({
       kind: 'test',
       task: null,
-      section: sections.length === 4 ? 'all' : sections[0],
+      section: full ? 'all' : sections[0],
       setId: test.id,
-      title: sections.length === 4 ? test.title : `${test.title} — ${SECTIONS[sections[0]].name}`,
+      title: full ? test.title : `${test.title} — ${SECTIONS[sections[0]].name}`,
       score: { band: result.overall ?? result.bands[sections[0]], sections: result.bands },
       detail,
     });
     sessionAudio.set(attempt.id, audio);
+    forget();
+    window.removeEventListener('beforeunload', warnLeave);
     location.hash = `#/report/${attempt.id}`;
   }
 

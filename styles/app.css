@@ -601,6 +601,7 @@ audio { width: 100%; max-width: 420px; height: 40px; }
 .ets-grid button.current { outline: 3px solid var(--ets, #0d6f79); outline-offset: 2px; }
 .exam-card { max-width: 720px; margin: 2rem auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 4vw, 36px); box-shadow: var(--shadow); }
 .exam-sections { list-style: none; padding: 0; }
+.exam-short { font-size: 1rem; margin: 1.5rem 0 0; }
 .exam-sections li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .checklist { background: var(--surface-2); border-radius: var(--radius); padding: .9rem 1.1rem; margin: 1rem 0; }
 
