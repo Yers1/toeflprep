@@ -5,7 +5,7 @@
 import { html, raw, mount, $, toast } from '../core/ui.js';
 import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro } from '../core/ai.js';
-import { ready, currentUser, signIn } from '../core/account.js';
+import { ready, currentUser, signIn, signInWorks } from '../core/account.js';
 import { track } from '../core/track.js';
 import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
@@ -76,7 +76,7 @@ export default async function proView(outlet, params, query) {
   else if (query.pro) {
     try {
       await redeemPro(query.pro);
-      note = html`<p class="notice good">Pro is on and saved to your Google account: sign in with it on your phone to use Pro there. Backup code: <code>${query.pro}</code></p>`;
+      note = html`<p class="notice good">${(await ready) ? 'Pro is on and saved to your Google account: sign in with it on your phone to use Pro there. Backup code:' : 'Pro is on in this browser. Keep this code to turn Pro on elsewhere:'} <code>${query.pro}</code></p>`;
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
       note = html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
@@ -173,10 +173,11 @@ export default async function proView(outlet, params, query) {
     if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return toast('This promo code is not valid.', 'error');
     btn.disabled = true;
     track('buy_clicked', { signed_in: !!currentUser(), promo: !!code });
-    if (!currentUser()) {
+    // Sign-in down: still sell. Pro then comes as a code on this device.
+    if (!currentUser() && await signInWorks()) {
       return signIn(`#/pro?checkout=${code}`).catch((err) => { btn.disabled = false; toast(err.message, 'error'); });
     }
-    track('checkout_opened', { after_sign_in: false });
+    track('checkout_opened', { after_sign_in: false, sign_in_down: !currentUser() });
     location.href = `/api/pro?buy=1${code ? `&code=${code}` : ''}`;
   });
 }

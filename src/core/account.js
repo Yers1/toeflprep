@@ -47,6 +47,9 @@ export const ready = (async () => {
   return user;
 })();
 
+// False when the account server is down (a paused project has no address at all).
+export const signInWorks = () => fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false);
+
 export async function signIn(after = location.hash || '#/') {
   try { sessionStorage.setItem(AFTER, after); } catch { /* ignore */ }
   flag(true);
