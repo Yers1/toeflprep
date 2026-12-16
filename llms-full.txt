@@ -290,12 +290,12 @@ Build a Sentence is the first Writing task. Someone writes you a short message, 
 
 Format:
 - Items: 10
-- Time: About 5 minutes 50 seconds for all 10
+- Time: About 6 minutes for all 10 (an estimate: ETS gives only the section total)
 - Answer: Drag word tiles into order; some items have an extra tile
 - Scoring: Machine-scored, right or wrong per item
 
 Scoring:
-Each item is scored automatically. Prep sources report no partial credit: one tile in the wrong place and the item is wrong. That makes accuracy more important than speed; 10 items in under six minutes leaves about 35 seconds each.
+Each item is scored automatically. Prep sources report no partial credit: one tile in the wrong place and the item is wrong. That makes accuracy more important than speed; 10 items in about six minutes leaves roughly 35 seconds each.
 
 Example:
 Message: “The team meeting has been moved to tomorrow.”

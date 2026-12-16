@@ -10,7 +10,7 @@ const SITE = 'https://6climb.com';
 const PUBLISHED = '2026-12-06';
 // Change by hand, only after the guides' text changes and the facts are checked against ETS again.
 const UPDATED = '2026-12-06';
-const LANDING_UPDATED = '2026-12-16';
+const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const text = (h) => h.replace(/<br>/g, '\n').replace(/<\/(p|li|div|tr)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 
@@ -20,6 +20,8 @@ const ETS = {
   scores: 'https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html',
   writing: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/writing-rubrics.pdf',
   speaking: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/speaking-rubrics.pdf',
+  overview: 'https://www.ets.org/pdfs/toefl/toefl-ibt-test-overview.pdf',
+  options: 'https://www.ets.org/toefl/test-takers/ibt/about/testing-options.html',
   spec: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf',
 };
 
@@ -152,8 +154,8 @@ ${mcq('Why does the professor mention warblers?', ['To give an example of the th
     slug: 'build-a-sentence', id: 'writing_sentence', section: 'writing', name: 'Build a Sentence',
     desc: 'TOEFL 2026 Build a Sentence: put word tiles in order to answer a short message. 10 items in about 6 minutes. Format, worked examples, the grammar it tests and tips.',
     intro: 'Build a Sentence is the first Writing task. Someone writes you a short message, and you answer it by putting word tiles in the right order. Some items contain an extra tile that does not belong. It mostly tests word order: questions, embedded questions (“Do you know where…”), negatives and tenses.',
-    format: [['Items', '10'], ['Time', 'About 5 minutes 50 seconds for all 10'], ['Answer', 'Drag word tiles into order; some items have an extra tile'], ['Scoring', 'Machine-scored, right or wrong per item']],
-    scoring: '<p>Each item is scored automatically. Prep sources report no partial credit: one tile in the wrong place and the item is wrong. That makes accuracy more important than speed; 10 items in under six minutes leaves about 35 seconds each.</p>',
+    format: [['Items', '10'], ['Time', 'About 6 minutes for all 10 (an estimate: ETS gives only the section total)'], ['Answer', 'Drag word tiles into order; some items have an extra tile'], ['Scoring', 'Machine-scored, right or wrong per item']],
+    scoring: '<p>Each item is scored automatically. Prep sources report no partial credit: one tile in the wrong place and the item is wrong. That makes accuracy more important than speed; 10 items in about six minutes leaves roughly 35 seconds each.</p>',
     example: `<div class="q"><p><b>Message:</b> “The team meeting has been moved to tomorrow.”</p><p>Tiles: <span class="tile">can</span> <span class="tile">you</span> <span class="tile">tell me</span> <span class="tile">where</span> <span class="tile">it</span> <span class="tile">will be</span> <span class="tile">is</span></p><p class="why"><b>Answer:</b> “Can you tell me where it will be?” The extra tile is <i>is</i>. After <i>tell me where</i> the word order is a statement (<i>it will be</i>), not a question (<i>will it be</i>). This embedded-question pattern is the most common trap in the task.</p></div>
 <div class="q"><p><b>Message:</b> “Did you find the book you needed?”</p><p>Tiles: <span class="tile">the library</span> <span class="tile">had</span> <span class="tile">already</span> <span class="tile">lent</span> <span class="tile">it</span> <span class="tile">out</span></p><p class="why"><b>Answer:</b> “No, the library had already lent it out.” Note the position of <i>already</i> (between <i>had</i> and the past participle) and the pronoun inside the phrasal verb: <i>lent it out</i>, never <i>lent out it</i>.</p></div>`,
     tips: [
@@ -275,24 +277,33 @@ const taskLinks = TASKS.map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a
 
 const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb.toefl/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
-function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores] }) {
+const UI = {
+  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', tasks: 'TOEFL 2026 tasks:', scale: 'Score scale', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
+  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', tasks: 'Гайды по заданиям (на английском):', scale: 'Score scale', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
+};
+
+// alt: { en, ru } paths of the same guide in both languages.
+function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores], lang = 'en', published = PUBLISHED, updated = UPDATED, alt }) {
+  const ui = UI[lang];
   const url = SITE + path;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
-    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: 'en', datePublished: `${PUBLISHED}T12:00:00+05:00`, dateModified: `${UPDATED}T12:00:00+05:00`, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
+    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: lang, datePublished: `${published}T12:00:00+05:00`, dateModified: `${updated}T12:00:00+05:00`, image: `${SITE}/assets/landing/og.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
   ];
   if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
   const ld = { '@context': 'https://schema.org', '@graph': graph };
-  const faqHtml = faq.length ? `<h2>Frequently asked questions</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}` : '';
+  const faqHtml = faq.length ? `<h2>${ui.faq}</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}` : '';
   const srcHtml = sources.map((u) => `<a href="${u}">${u.replace('https://www.ets.org', 'ets.org').replace(/\.html$/, '')}</a>`).join(' · ');
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${alt ? `
+<link rel="alternate" hreflang="en" href="${SITE}${alt.en}">
+<link rel="alternate" hreflang="ru" href="${SITE}${alt.ru}">` : ''}
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
@@ -309,18 +320,18 @@ function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<header class="top"><div class="row"><a class="logo" href="/">${LOGO}<span>6climb</span></a><nav><a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a></nav></div></header>
+<header class="top"><div class="row"><a class="logo" href="${ui.home}">${LOGO}<span>6climb</span></a><nav>${ui.nav}</nav></div></header>
 <main>
 <p class="crumbs">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${n}</a>` : n)).join(' › ')}</p>
 ${body.replace('</h1>', `</h1>
-<p class="small">Updated <time datetime="${UPDATED}">${UPDATED}</time> · Facts checked against official ETS pages (sources at the end)</p>`)}
+<p class="small">${ui.updated} <time datetime="${updated}">${updated}</time> · ${ui.checked}</p>`)}
 ${faqHtml}
-<p class="small"><b>Sources:</b> ${srcHtml}</p>
+<p class="small"><b>${ui.sources}:</b> ${srcHtml}</p>
 </main>
 <footer><div class="row">
-<p><b>TOEFL 2026 tasks:</b> ${taskLinks} · <a href="/toefl-2026/score-scale">Score scale</a></p>
-<p><a href="/">6climb</a> · <a href="/ru" hreflang="ru" lang="ru">На русском</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
-<p>6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated ${UPDATED}.</p>
+<p><b>${ui.tasks}</b> ${taskLinks} · <a href="/toefl-2026/score-scale">${ui.scale}</a></p>
+<p><a href="${ui.home}">6climb</a> · ${ui.other} · <a href="/privacy">${ui.privacy}</a> · <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
+<p>${ui.legal} ${updated}.</p>
 </div></footer>
 <script type="module">import { track } from '/src/core/track.js'; track('$pageview', { route: 'guide:${slug}' });</script>
 </body>
@@ -356,6 +367,9 @@ ${cta(t)}
   out.push(path);
 }
 
+// The format guide exists in both languages.
+const FORMAT = { en: '/toefl-2026', ru: '/ru/toefl-2026' };
+
 // Hub. Every answer here was checked against the ETS pages in ETS (2026-12-06).
 const HUB_FAQ = [
   ['When did the new TOEFL iBT format start?', 'On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.'],
@@ -373,6 +387,7 @@ const HUB_FAQ = [
   const bySec = Object.entries(SECTIONS).map(([k, s]) => `<h2>${s.name}</h2><p class="small">${s.meta}</p><ul class="grid">${TASKS.filter((t) => t.section === k).map((t) => `<li><a href="/toefl-2026/${t.slug}">${t.name}<span>${t.format[0][1]}</span></a></li>`).join('')}</ul>`).join('\n');
   const body = `<h1>The new TOEFL iBT 2026: format, tasks and scoring</h1>
 <p class="lead">Since January 21, 2026 the TOEFL iBT is shorter (about 90 minutes of timed sections; ETS says to allow about two hours in total), Reading and Listening are adaptive, Writing and Speaking have new tasks, and scores are reported on a 1–6 scale. Here is every part of the test, with a guide and free practice for each of the 12 task types.</p>
+<p class="small"><a href="/ru/toefl-2026" hreflang="ru" lang="ru">Этот гайд на русском</a></p>
 <h2>What changed in 2026</h2>
 <table><thead><tr><th></th><th>Before 2026</th><th>From January 21, 2026</th></tr></thead><tbody>
 <tr><th>Length</th><td>Just under 2 hours</td><td>About 90 minutes of timed sections (allow about 2 hours with directions)</td></tr>
@@ -392,7 +407,7 @@ const HUB_FAQ = [
 ${bySec}
 <p class="small">ETS: “As the test adapts, test time and items may vary.” Times above are ETS’s approximate base times and do not include directions.</p>
 ${cta(null)}`;
-  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, sources: [ETS.content, ETS.scores, ETS.spec, ETS.writing, ETS.speaking] }));
+  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, alt: FORMAT, sources: [ETS.content, ETS.scores, ETS.spec, ETS.writing, ETS.speaking] }));
   out.unshift('/toefl-2026');
 }
 
@@ -418,7 +433,7 @@ ${BANDS.map((b) => `<tr>${b.map((c, i) => `<td>${i < 2 ? `<b>${c}</b>` : c}</td>
 <ul>
 <li><b>Writing:</b> most points are lost on undeveloped ideas and repeated grammar errors. See <a href="/toefl-2026/write-an-email">Write an Email</a> and <a href="/toefl-2026/academic-discussion">Academic Discussion</a>.</li>
 <li><b>Speaking:</b> exact repetition and fluent 45-second answers. See <a href="/toefl-2026/listen-and-repeat">Listen and Repeat</a> and <a href="/toefl-2026/take-an-interview">Take an Interview</a>.</li>
-<li><b>Reading and Listening:</b> a strong first module unlocks the harder second module, which is needed for the top bands.</li>
+<li><b>Reading and Listening:</b> how you do in the first module decides whether the second one is easier or harder, so take the first questions seriously.</li>
 </ul>
 ${cta(null)}
 <script>
@@ -436,6 +451,87 @@ calc();
   out.splice(1, 0, '/toefl-2026/score-scale');
 }
 
+// Russian format guide. Facts: ETS content, scores and testing-options pages plus the
+// ETS test specification (minutes, two-stage modules, AI scoring) and the ETS test overview
+// (time per task), read 2026-12-16. ETS does not say that module 2 caps the score: do not claim it.
+{
+  const go = (id, name) => `<a href="/app#/practice/${id}">${name}</a>`;
+  const list = (section, about) => `<ul>${TASKS.filter((t) => t.section === section).map((t) => `<li><b>${t.name}.</b> ${about[t.id]} ${go(t.id, 'Попробовать')}</li>`).join('')}</ul>`;
+  const body = `<h1>Новый TOEFL iBT 2026: формат, задания, время и баллы</h1>
+<p class="lead">С 21 января 2026 года TOEFL iBT (по-русски его часто пишут «тоефл») сдают по-новому. Баллы теперь от 1 до 6, в Speaking не осталось ни одного старого задания, а Reading и Listening подстраиваются под твой уровень.</p>
+<p>Если готовишься по старому учебнику, сразу пропусти в нём все четыре задания Speaking и Integrated Writing, где надо было пересказывать текст и лекцию. На экзамене их больше нет.</p>
+<h2>Что поменялось</h2>
+<div class="wide"><table><thead><tr><th></th><th>До 2026 года</th><th>С 21 января 2026</th></tr></thead><tbody>
+<tr><th>Баллы</th><td>0–120, за секцию 0–30</td><td>1–6 с шагом 0,5, и за секцию, и общий</td></tr>
+<tr><th>Reading и Listening</th><td>Одинаковые вопросы для всех</td><td>Два модуля: второй легче или сложнее, смотря как решён первый</td></tr>
+<tr><th>Writing</th><td>Integrated Writing и Academic Discussion</td><td>Build a Sentence, Write an Email, Academic Discussion</td></tr>
+<tr><th>Speaking</th><td>4 задания, перед ответом время на подготовку</td><td>Listen and Repeat и Take an Interview, отвечаешь сразу</td></tr>
+</tbody></table></div>
+<h2>Сколько длится экзамен</h2>
+<div class="wide"><table><thead><tr><th>Секция</th><th>Вопросов</th><th>Время</th></tr></thead><tbody>
+<tr><td>Reading</td><td>50</td><td>около 30 минут</td></tr>
+<tr><td>Listening</td><td>47</td><td>около 29 минут</td></tr>
+<tr><td>Writing</td><td>12</td><td>около 23 минут</td></tr>
+<tr><td>Speaking</td><td>11</td><td>около 8 минут</td></tr>
+</tbody></table></div>
+<p>Секции идут в этом порядке, запланированного перерыва нет. Сами задания занимают от 1 часа 23 минут до 1 часа 29 минут: точное время зависит от того, какой второй модуль тебе попадётся. Инструкции в этот счёт не входят, поэтому ETS советует закладывать два часа.</p>
+<h2>Как работают два модуля</h2>
+<p>В Reading и в Listening все начинают с одинакового первого модуля. Решил его хорошо, получишь сложный второй, решил слабо, получишь лёгкий. Поэтому не разгоняйся на первых вопросах в надежде наверстать потом: от них зависит, каким будет продолжение.</p>
+<p>Часть вопросов в этих двух секциях не оценивается: ETS обкатывает их для будущих тестов. Попался странный вопрос? Ответь и иди дальше.</p>
+<p>Writing и Speaking так не делятся, там у всех с одним вариантом одинаковые задания.</p>
+<h2>Все 12 заданий</h2>
+<h3>Reading</h3>
+${list('reading', {
+    reading_ctw: 'Короткий научный абзац, где у части слов стёрта вторая половина. Дописываешь буквы. Проверяет словарь и грамматику сразу.',
+    reading_daily: 'Объявление, письмо, меню, расписание. К каждому тексту два или три вопроса.',
+    reading_academic: 'Научно-популярный текст примерно на 200 слов и вопросы к нему. Ближе всего к старому Reading, только намного короче.',
+  })}
+<h3>Listening</h3>
+<p>Каждую запись включают один раз. Акценты разные: американский и канадский, британский, австралийский.</p>
+${list('listening', {
+    listening_response: 'Слышишь одну реплику и выбираешь, что на неё естественно ответить. Правильный ответ часто непрямой.',
+    listening_conversation: 'Разговор двух людей, например студента и преподавателя, и вопросы к нему.',
+    listening_announcement: 'Объявление на занятии или в кампусе: что изменилось, куда прийти, что принести.',
+    listening_academic: 'Мини-лекция. Самые длинные записи на экзамене, но и они не больше 250 слов.',
+  })}
+<h3>Writing</h3>
+${list('writing', {
+    writing_sentence: 'Десять раз собираешь ответ собеседнику из перемешанных слов. За предложение 1 балл или 0. Русскоязычных здесь ловит порядок слов в непрямом вопросе: не <i>Do you know what time is it?</i>, а <i>Do you know what time it is?</i>',
+    writing_email: 'Письмо на 7 минут: дают ситуацию и обычно три пункта. Раскрыть надо каждый, даже если английский у тебя хороший.',
+    writing_discussion: 'Пост в обсуждение на 10 минут: вопрос профессора, два ответа студентов и твой, от 100 слов. Это задание перешло из старого формата, старые материалы к нему годятся.',
+  })}
+<h3>Speaking</h3>
+${list('speaking', {
+    speaking_repeat: 'Семь предложений, от коротких к длинным. Услышал, сразу повторяешь слово в слово, на запись до 8–12 секунд. За выпавший артикль или окончание уже не высший балл.',
+    speaking_interview: 'Четыре вопроса на одну тему, на каждый ответ 45 секунд. Первые вопросы про тебя, последние просят мнение.',
+  })}
+<h2>Баллы: что значит от 1 до 6</h2>
+<p>За каждую секцию ставят от 1 до 6. Общий балл равен среднему по четырём секциям, округлённому до ближайшей половины: 5,25 превращается в 5,5, а 5,125 в 5. Ещё два года после января 2026 в отчёте печатают и примерный балл по старой шкале 0–120.</p>
+<div class="wide"><table><thead><tr><th>Новый балл</th><th>Уровень CEFR</th><th>Старая шкала</th></tr></thead><tbody>
+${BANDS.slice(0, 7).map((b) => `<tr><td><b>${b[0].replace('.', ',')}</b></td><td>${b[1]}</td><td>от ${b[6].replace('+', '')}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p>Допустим, на сайте вуза до сих пор написано «TOEFL 90». По таблице это 4,5: он начинается с 86, а 5 только с 95. Но вуз может пересчитать требование по-своему, поэтому смотри страницу своей программы или напиши в приёмную комиссию. Посчитать общий балл по секциям можно в <a href="/toefl-2026/score-scale">калькуляторе</a> (он на английском).</p>
+<h2>С чего начать подготовку</h2>
+<ol>
+<li>Узнай, сколько просит твой вуз, и переведи это в новую шкалу.</li>
+<li>Пройди один полный пробник в новом формате, не останавливая таймер. Бесплатные есть <a href="https://www.ets.org/toefl/test-takers/ibt/prepare.html">у ETS</a> и <a href="/app#/tests">у нас</a>.</li>
+<li>Возьми секцию с самым низким баллом. Общий балл средний, плюс полбалла в любой секции весит одинаково, а в слабой обычно больше места для роста.</li>
+<li>Пиши письма и посты по таймеру и выписывай ошибки, которые повторяются. Новая тема каждый день не поможет, если в каждом тексте пропадает один и тот же <i>is</i>.</li>
+<li>Listen and Repeat делай понемногу каждый день: это навык, за вечер перед экзаменом его не набрать.</li>
+</ol>
+<div class="cta"><p><b>Проверь себя на одном письме.</b> 7 минут, ИИ разберёт его по критериям ETS и объяснит ошибки по-русски (если браузер на английском, выбери русский в Settings). Три проверки в неделю бесплатно, без регистрации.</p><a class="btn" href="/app#/practice/writing_email">Написать письмо</a></div>`;
+  const faq = [
+    ['Можно ли сдать TOEFL 2026 из дома?', 'Да. ETS пишет, что Home Edition — тот же самый тест, только дома: за экзаменом онлайн следит проктор. Записаться надо минимум за 24 часа. Перед оплатой узнай, принимает ли домашнюю версию твой вуз.'],
+    ['Когда приходят результаты и сколько они действуют?', 'Официальные баллы появляются в аккаунте ETS через 3 дня после экзамена. Действуют они два года.'],
+    ['Какой балл считается проходным?', 'Такого нет. ETS не делит результаты на «сдал» и «не сдал», порог ставит каждый вуз.'],
+    ['Кто проверяет Writing и Speaking?', 'В спецификации ETS письмо, пост и устные ответы отмечены как задания с ИИ-оценкой. Критерии открыты: <a href="https://www.ets.org/content/dam/ets-org/pdfs/toefl/writing-rubrics.pdf">Writing</a> и <a href="https://www.ets.org/content/dam/ets-org/pdfs/toefl/speaking-rubrics.pdf">Speaking</a>, в обоих шкала 0–5.'],
+    ['Можно ли делать заметки?', 'Да. В центре дают бумагу и карандаш. Дома можно писать на маленькой белой доске или на листе в прозрачном файле, стираемым маркером.'],
+    ['Подойдут ли учебники, изданные до 2026 года?', 'Частично. Academic Discussion остался, чтение и аудирование по ним тоже можно тренировать. Speaking и Integrated Writing в них устарели, шкала баллов тоже.'],
+  ];
+  mkdirSync('ru', { recursive: true });
+  writeFileSync('ru/toefl-2026.html', page({ path: FORMAT.ru, slug: 'ru-format', lang: 'ru', published: RU_UPDATED, updated: RU_UPDATED, alt: FORMAT, title: 'TOEFL 2026: новый формат, все 12 заданий, время и баллы | 6climb', desc: 'Новый TOEFL iBT с 21 января 2026 года по-русски: секции и время, все 12 заданий, два модуля, шкала 1–6 и перевод из 120, с чего начать подготовку.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru]], body, faq, sources: [ETS.content, ETS.scores, ETS.overview, ETS.spec, ETS.options, ETS.writing, ETS.speaking] }));
+}
+
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
 const guideLine = (t) => `- [TOEFL 2026 ${t.name}](${SITE}/toefl-2026/${t.slug}): ${t.desc.replace(/^TOEFL 2026 [^:]+: /, '')}`;
 writeFileSync('llms.txt', `# 6climb
@@ -450,6 +546,7 @@ Key facts (checked against ETS on ${UPDATED}):
 
 ## Guides
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
+- [TOEFL iBT 2026 format in Russian](${SITE}${FORMAT.ru}): the same facts for Russian speakers, with advice on where to start.
 - [TOEFL 2026 score scale and calculator](${SITE}/toefl-2026/score-scale): bands 1–6, CEFR, comparable old 0–120 and 0–30 section scores.
 ${TASKS.map(guideLine).join('\n')}
 
@@ -492,10 +589,10 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 `);
 
 // Sitemap
-const urls = ['/', '/ru', '/app', ...out, '/privacy'];
+const urls = ['/', '/ru', FORMAT.ru, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === '/' || u === '/ru' ? LANDING_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length} pages + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + 1} pages + sitemap.xml (${urls.length} urls)`);
