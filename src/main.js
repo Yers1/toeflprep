@@ -95,7 +95,7 @@ async function render() {
   daily();
 }
 
-// First visit of the day: the full-screen streak. Never over a running test or the Pro page.
+// First visit of the day: the full-screen streak, then new achievements. Never over a running test or the Pro page.
 let dailyBusy = false;
 async function daily() {
   if (dailyBusy || document.hidden) return;
@@ -104,11 +104,15 @@ async function daily() {
     await Promise.race([ready, new Promise((r) => { setTimeout(r, 2500); })]); // days from the account first
     const due = checkIn();
     const route = routes.find((r) => r.path.test(parseHash().path));
-    if (due && route && !route.focus && route.nav !== 'pro') await (await import('./views/streak.js')).default();
-  } catch (err) { console.warn('Streak:', err.message); }
-  dailyBusy = false;
+    if (!route || route.focus || route.nav === 'pro') return;
+    if (due) await (await import('./views/streak.js')).default();
+    const list = (await import('./core/awards.js')).newAwards();
+    if (list.length) await (await import('./views/streak.js')).showAwards(list);
+  } catch (err) { console.warn('Streak:', err.message); } finally { dailyBusy = false; }
 }
 document.addEventListener('visibilitychange', daily); // a tab left open since yesterday
+let dailySoon;
+window.addEventListener('tp:data', () => { clearTimeout(dailySoon); dailySoon = setTimeout(daily, 1200); }); // a task is done: its score first, then the award
 
 function streakChip() {
   $('.js-streak').innerHTML = `${flameSvg()}<span>${streak().current}</span><span class="sr-only"> in a row. My profile</span>`;

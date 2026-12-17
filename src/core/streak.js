@@ -10,7 +10,20 @@ export function shift(day, n) {
   return iso(d);
 }
 
-export const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
+// The flame changes with the length of the run. Colours: deep, mid, light, core.
+export const LEVELS = [
+  { from: 1, name: 'Spark', pal: ['#8f1409', '#e8341a', '#ff7a3d', '#ffd9b0'] },
+  { from: 2, name: 'Ember', pal: ['#b3260a', '#ff5a1f', '#ff9a3c', '#ffe6b8'] },
+  { from: 3, name: 'Campfire', pal: ['#c43a06', '#ff7d12', '#ffb52e', '#fff3c9'] },
+  { from: 7, name: 'Bonfire', pal: ['#d65f00', '#ffa014', '#ffd447', '#fffbe3'] },
+  { from: 14, name: 'Mint fire', pal: ['#00806f', '#00d8bb', '#6ff7df', '#f0fffc'] },
+  { from: 30, name: 'Blue flame', pal: ['#0f48d8', '#2f8dff', '#79c8ff', '#f1fbff'] },
+  { from: 50, name: 'Violet flame', pal: ['#4a1fd1', '#8a4dff', '#c19bff', '#f8f1ff'] },
+  { from: 100, name: 'Plasma', pal: ['#a3068f', '#ff2fb4', '#ff8fd6', '#fff0fa'] },
+  { from: 200, name: 'White heat', pal: ['#3f86c9', '#a9dcff', '#e2f5ff', '#ffffff'] },
+  { from: 365, name: 'Eternal flame', pal: ['#ff3d6e', '#ffb020', '#fff0b8', '#ffffff'], prism: ['#ff4d5e', '#ff9a2e', '#ffe14d', '#3df0b5', '#45b7ff', '#a777ff', '#ff6fd0'] },
+];
+export const levelOf = (days) => LEVELS.reduce((l, x, i) => (days >= x.from ? i : l), 0);
 
 // day -> finished tasks and lessons (0 = only opened the app).
 export function activity() {
@@ -33,7 +46,7 @@ export function streak(days = activity(), today = iso(new Date())) {
     longest = Math.max(longest, run);
     prev = k;
   });
-  return { current, longest, total: Object.keys(days).length, next: MILESTONES.find((m) => m > current) };
+  return { current, longest, total: Object.keys(days).length };
 }
 
 // Counts today. True when the full-screen streak is due: the first visit of the
@@ -62,4 +75,4 @@ const IN = [
   'M30 41C34 48 45 52 45 62C45 70 39 75 32 75C25 75 19 70 19 62C19 54 25 52 27 45C27 51 30 48 30 41Z',
 ];
 const part = (cls, p, still) => `<path class="${cls}" d="${p[0]}">${still ? '' : `<animate attributeName="d" values="${[...p, p[0]].join(';')}" dur="1.1s" repeatCount="indefinite"/>`}</path>`;
-export const flameSvg = (still = true) => `<svg class="flame" viewBox="0 0 64 80" aria-hidden="true">${part('flame-out', OUT, still)}${part('flame-in', IN, still)}</svg>`;
+export const flameSvg = (still = true, { pal } = LEVELS[levelOf(streak().current)]) => `<svg class="flame" style="--out:${pal[1]};--in:${pal[3]}" viewBox="0 0 64 80" aria-hidden="true">${part('flame-out', OUT, still)}${part('flame-in', IN, still)}</svg>`;

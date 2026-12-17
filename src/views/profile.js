@@ -1,10 +1,11 @@
 // The learner's own page: streak, totals and a year of practice days, one square a day.
 import { html, raw, mount, $, $$ } from '../core/ui.js';
-import { attempts, settings, updateSettings } from '../core/store.js';
-import { activity, streak, iso, shift, flameSvg, MILESTONES } from '../core/streak.js';
+import { attempts, load, settings, updateSettings } from '../core/store.js';
+import { activity, streak, iso, shift, flameSvg } from '../core/streak.js';
 import { ready, currentUser } from '../core/account.js';
 import { TASKS } from '../tasks/index.js';
 import { shareStreak } from './after-task.js';
+import { AWARDS, draw as medal, stats, newAwards } from '../core/awards.js';
 import signInWindow from './sign-in.js';
 
 const WEEKS = 53;
@@ -43,6 +44,8 @@ export default function profile(outlet) {
   function draw() {
     const days = activity();
     const s = streak(days);
+    newAwards(); // counts what is earned by now; main.js shows it
+    const got = load().awards, work = stats(load(), days), all = AWARDS.flatMap(([, list]) => list);
     const user = currentUser();
     const meta = user?.user_metadata || {};
     const name = settings().name || meta.full_name || meta.name || '';
@@ -78,8 +81,13 @@ export default function profile(outlet) {
         </section>
 
         <section class="card">
-          <h2>Flags</h2>
-          <ol class="flags">${MILESTONES.map((m) => html`<li class="${s.longest >= m ? 'is-got' : ''}"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M6 3h15l-4 5.5 4 5.5H6z"/><path d="M5 2v25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><strong>${m} days</strong><span>${s.longest >= m ? 'Reached' : `${m - s.current} to go`}</span></li>`)}</ol>
+          <h2>Achievements <span class="muted">${all.filter((a) => got[a.id]).length} of ${all.length}</span></h2>
+          <div class="awards">${AWARDS.map(([title, list]) => html`<div><h3>${title}</h3><ol>${list.map((a) => {
+            const [n, need] = a.pr(work), at = Math.abs(got[a.id] || 0);
+            return html`<li>${at
+              ? html`<button type="button" data-award="${a.id}">${raw(medal(a))}<strong>${a.n}</strong><span>${a.t}</span></button>`
+              : html`<div class="is-locked">${raw(medal(a))}<strong>${a.n}</strong><span>${a.t}</span>${need > 1 ? html`<i class="award-bar"><i style="width:${Math.min(100, n / need * 100)}%"></i></i><span>${Math.min(n, need)} of ${need}</span>` : ''}</div>`}</li>`;
+          })}</ol></div>`)}</div>
         </section>
       </section>`);
 
@@ -89,6 +97,10 @@ export default function profile(outlet) {
     $('.js-name', outlet).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
     $('.js-sign-in', outlet)?.addEventListener('click', () => signInWindow());
     $('.js-share-streak', outlet).addEventListener('click', () => shareStreak(s.current));
+    $('.awards', outlet).addEventListener('click', async (e) => {
+      const id = e.target.closest('[data-award]')?.dataset.award;
+      if (id) (await import('./streak.js')).showAwards([{ ...all.find((a) => a.id === id), fresh: false }]);
+    });
     $('.cal-grid', outlet).addEventListener('click', (e) => {
       const day = e.target.dataset.day;
       if (!day) return;
