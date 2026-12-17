@@ -9,10 +9,16 @@ const SB_URL = 'https://skkhnxkgxcvthacmubjf.supabase.co';
 const SB_KEY = 'sb_publishable__IlLb_NZtyd5wn2uh1Jzcg_Fy1Q55ep'; // publishable: safe in the page, RLS guards the data
 const FLAG = 'tp3:acct'; // set once this browser started a sign-in
 const AFTER = 'tp3:after'; // route to open after the Google round trip
+// Google shows the host it returns to. Through Supabase that is its technical address,
+// so on the live site Google returns to our own auth.html, which leaves the reply in BACK.
+const GOOGLE_ID = '163645377087-cjt4jjma71hnal0negd3l0it8i75v06i.apps.googleusercontent.com';
+const BACK = 'tp3:google';
+const NONCE = 'tp3:nonce';
 
 let sb = null;
 let user = null;
 
+const take = (k) => { try { const v = sessionStorage.getItem(k); sessionStorage.removeItem(k); return v; } catch { return null; } };
 const flag = (v) => { try { if (v === undefined) return localStorage.getItem(FLAG); if (v) localStorage.setItem(FLAG, '1'); else localStorage.removeItem(FLAG); } catch { return null; } };
 
 async function client() {
@@ -28,14 +34,18 @@ export const currentUser = () => user;
 // Called once at start-up. Resolves to the signed-in user or null.
 export const ready = (async () => {
   const back = new URLSearchParams(location.search);
+  const google = take(BACK);
   if (!flag() && !back.has('code')) return null;
   try {
     const c = await client();
-    const { data } = await c.auth.getSession(); // also finishes the ?code= exchange after Google
+    const token = google && new URLSearchParams(google).get('id_token');
+    const { data, error } = token
+      ? await c.auth.signInWithIdToken({ provider: 'google', token, nonce: take(NONCE) })
+      : await c.auth.getSession(); // also finishes the ?code= exchange after Google
+    if (error) console.warn('Account:', error.message);
     user = data.session?.user || null;
-    if (back.has('code') || back.has('error')) {
-      let to = '#/';
-      try { to = sessionStorage.getItem(AFTER) || '#/'; sessionStorage.removeItem(AFTER); } catch { /* ignore */ }
+    if (google !== null || back.has('code') || back.has('error')) {
+      const to = take(AFTER) || '#/';
       history.replaceState(null, '', location.pathname + to);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
@@ -53,6 +63,16 @@ export const signInWorks = () => fetch(`${SB_URL}/auth/v1/settings`, { headers: 
 export async function signIn(after = location.hash || '#/') {
   try { sessionStorage.setItem(AFTER, after); } catch { /* ignore */ }
   flag(true);
+  if (location.hostname === '6climb.com') {
+    const nonce = crypto.randomUUID();
+    sessionStorage.setItem(NONCE, nonce);
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)); // Google gets the hash, Supabase checks it against the nonce
+    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+      client_id: GOOGLE_ID, redirect_uri: 'https://6climb.com/auth', response_type: 'id_token', scope: 'openid email profile',
+      nonce: [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join(''),
+    });
+    return;
+  }
   const c = await client();
   const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
   if (error) throw error;

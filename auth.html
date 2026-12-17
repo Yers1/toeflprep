@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Signing in to 6climb</title>
+<!-- Google returns here. No analytics on this page: the address holds the sign-in token. -->
+<script>
+  try { sessionStorage.setItem('tp3:google', location.hash.slice(1)); } catch { /* ignore */ }
+  location.replace('/app');
+</script>
+<p><a href="/app">Continue to 6climb</a></p>
