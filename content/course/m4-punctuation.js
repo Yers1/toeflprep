@@ -10,7 +10,7 @@ export default {
     {
       id: 'pun-intro',
       title: 'Запятая после вводных и if-части',
-      why: '«In my opinion it\'s…» без запятой — первая строка твоего Discussion, и рейтер видит ошибку сразу. Пунктуация входит в оценку за точность языка, а вводные фразы есть в каждом тексте.',
+      why: '«In my opinion it\'s…» без запятой часто стоит в первой строке Discussion, и рейтер видит ошибку сразу. Пунктуация входит в оценку за точность языка, а вводные фразы есть в каждом тексте.',
       theory: [
         'Если предложение начинается с вводного слова или фразы, после неё ставится <strong>запятая</strong>: <strong>However,</strong> <strong>For example,</strong> <strong>In my opinion,</strong> <strong>As a result,</strong> <strong>Therefore,</strong> <strong>In addition,</strong> <strong>On the other hand,</strong> <strong>Unfortunately,</strong> <strong>Personally,</strong>. (После короткого обстоятельства места или времени — <em>In 2024 I moved to Astana</em> — запятая по желанию.)',
         'Твоя частая ошибка: «In my opinion it\'s not necessary». Правильно: <em>In my opinion, it is not necessary.</em>',
@@ -189,7 +189,7 @@ export default {
       title: 'Оформление письма',
       why: 'Приветствие и прощание рейтер читает первыми. «Dear, Professor» и «Best regards.» сразу показывают, что ты не знаешь формата письма, и снижают оценку за тон и точность.',
       theory: [
-        'Начало: <strong>Dear Professor Lee,</strong> — после Dear запятой <em>нет</em>, после имени — запятая. «Dear, Professor» — твоя ошибка. Другу: <strong>Hi Sam,</strong> / <strong>Hello Sam,</strong>. Двоеточие (Dear Professor Lee:) — американский деловой стиль, в TOEFL запятая безопаснее.',
+        'Начало: <strong>Dear Professor Lee,</strong> — после Dear запятой <em>нет</em>, после имени — запятая. «Dear, Professor» — ошибка. Другу: <strong>Hi Sam,</strong> / <strong>Hello Sam,</strong>. Двоеточие (Dear Professor Lee:) — американский деловой стиль, в TOEFL запятая безопаснее.',
         'Обращение: <strong>Professor</strong> + фамилия, <strong>Dr.</strong> / <strong>Ms.</strong> / <strong>Mr.</strong> + фамилия (после Mr. и Ms. — пробел). Нельзя «Professor Ms. Smith» — выбери одно. Не знаешь имени — <strong>Dear Sir or Madam,</strong>.',
         'После приветствия — новая строка и <strong>заглавная</strong> буква: <em>Dear Professor Lee,<br>I am writing to ask about…</em> (не «i am»). Первое предложение — цель письма.',
         'Конец: благодарность — отдельное предложение с точкой: <strong>Thank you for your time.</strong> / <strong>I look forward to hearing from you.</strong> Потом прощание <strong>с запятой</strong>: <strong>Best regards,</strong> / <strong>Kind regards,</strong> / <strong>Sincerely,</strong> (другу — <strong>Best,</strong>), и на новой строке имя без точки.',
@@ -206,7 +206,7 @@ export default {
         ['Dear Professor Lee,', 'Уважаемый профессор Ли,', 'Dear Professor Lee, I am writing about the essay deadline.', 'Dear Professor Lee, I am writing to ask whether I could submit my lab report two days late.'],
         ['Hi Sam,', 'Привет, Сэм, (другу)', 'Hi Sam, thanks for the photos!', 'Hi Sam, I am so glad you are coming to Astana next month!'],
         ['Thank you for your time.', 'Спасибо, что уделили время.', 'Thank you for your time. Best regards, Aruzhan', 'I understand that you are very busy. Thank you for your time.'],
-        ['Best regards,', 'С уважением,', 'Best regards, Yersultan', 'Thank you again for your help. Best regards, Yersultan'],
+        ['Best regards,', 'С уважением,', 'Best regards, Amir', 'Thank you again for your help. Best regards, Amir'],
         ['I look forward to hearing from you.', 'Жду вашего ответа.', 'I look forward to hearing from you. Best regards, Dana', 'Please let me know if Thursday works for you. I look forward to hearing from you.'],
         ['Kind regards,', 'С наилучшими пожеланиями,', 'Kind regards, Timur', 'I hope this information is helpful. Kind regards, Timur'],
         ['Dear Sir or Madam,', 'Уважаемые господа, (имя неизвестно)', 'Dear Sir or Madam, I am writing about my order.', 'Dear Sir or Madam, I am writing to ask whether the summer program is still accepting applications.'],

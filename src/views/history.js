@@ -1,5 +1,5 @@
-import { html, mount, $, on, fmtDateTime, toast, confirmDialog } from '../core/ui.js';
-import { attempts, deleteAttempt, exportData, importData } from '../core/store.js';
+import { html, mount, $, on, fmtDateTime, confirmDialog } from '../core/ui.js';
+import { attempts, deleteAttempt } from '../core/store.js';
 import { fmtBand, attemptBand } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 
@@ -25,13 +25,7 @@ export default function history(outlet) {
     const testPoints = attempts({ kind: 'test' }).filter((a) => a.score?.band != null).reverse().map((a) => ({ band: a.score.band, label: a.title }));
     mount(outlet, html`
       <section class="page">
-        <header class="page-head row between wrap">
-          <div><p class="eyebrow">Progress</p><h1>History</h1></div>
-          <div class="row gap-s wrap">
-            <button class="btn btn-ghost js-export" type="button">Export JSON</button>
-            <label class="btn btn-ghost">Import JSON<input class="sr-only js-import" type="file" accept="application/json,.json"></label>
-          </div>
-        </header>
+        <header class="page-head"><h1>History</h1></header>
         ${testPoints.length >= 2 ? html`<section class="card"><h2>Test band trend</h2>${trendSvg(testPoints)}</section>` : ''}
         <div class="tabs" role="tablist">
           ${[['all', 'All'], ['tests', 'Tests'], ...Object.entries(SECTIONS).map(([k, v]) => [k, v.name])].map(([k, l]) => html`<button class="tab js-filter" type="button" data-f="${k}" aria-selected="${k === filter}">${l}</button>`)}
@@ -51,33 +45,13 @@ export default function history(outlet) {
                 <td><button class="link-btn js-del" type="button" data-id="${a.id}" aria-label="Delete attempt">Delete</button></td>
               </tr>`;
             })}</tbody>
-          </table></div>` : html`<p class="muted">Nothing here yet.</p>`}
+          </table></div>` : html`<p>Finished tasks and tests appear here.</p><p><a class="btn btn-primary" href="#/practice">Start a task</a></p>`}
       </section>`);
-
-    $('.js-import', outlet).addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const n = importData(await file.text());
-        toast(`Imported ${n} attempt${n === 1 ? '' : 's'}.`);
-        draw();
-      } catch (err) {
-        toast(err.message || 'Import failed.', 'error');
-      }
-    });
   }
 
   on(outlet, 'click', '.js-filter', (e, b) => { filter = b.dataset.f; draw(); });
   on(outlet, 'click', '.js-del', async (e, b) => {
     if (await confirmDialog('Delete this attempt?', { okLabel: 'Delete', danger: true })) { deleteAttempt(b.dataset.id); draw(); }
-  });
-  on(outlet, 'click', '.js-export', () => {
-    const blob = new Blob([exportData()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `toefl-prep-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   draw();
 }

@@ -1,6 +1,7 @@
 import { html, mount, fmtDateTime } from '../core/ui.js';
 import { attempts, plan as getPlan, settings, cards as cardStates, customCards, courseState, officialState } from '../core/store.js';
 import { fmtBand, CEFR, roundHalf, attemptBand } from '../core/scoring.js';
+import { explainLang } from '../core/ai.js';
 import { itemDone, planItemHref, todayIso, daysBetween } from '../core/planner.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { RUBRICS } from '../data/rubrics.js';
@@ -33,7 +34,8 @@ function nextSteps(weak) {
   const open = (l) => !courseState().lessons[l.id]?.done;
   // Start with the weakest diagnostic module, not simply the next lesson in order.
   const lesson = (weak || []).map((w) => LESSONS.find((l) => l.module === w.tag && open(l))).find(Boolean) || LESSONS.find(open);
-  if (lesson) out.push({ label: `Course: ${lesson.title}`, meta: 'Writing course · about 25 min', href: `#/course/${lesson.id}` });
+  if (lesson && explainLang() === 'ru') out.push( // the course is in Russian
+    { label: `Course: ${lesson.title}`, meta: 'Writing course · about 25 min', href: `#/course/${lesson.id}` });
   const fc = flashcardsDue();
   out.push(fc.due > 0
     ? { label: `${fc.due} flashcard${fc.due === 1 ? '' : 's'} due`, meta: 'Flashcards · 10 min', href: '#/flashcards' }
@@ -194,7 +196,7 @@ export default async function home(outlet) {
           ${weak ? html`
             <p class="muted small">From your writing diagnostic</p>
             <ul class="weak-list">${weak.map((w) => html`<li><a href="#/course">${w.name}</a><b>${w.ok} / ${w.n}</b></li>`)}</ul>`
-            : html`<p class="muted small">Take the 40-question writing diagnostic to see which grammar topics cost you points.</p>
+            : html`<p class="muted small">Take the 40-question writing diagnostic (in Russian) to see which grammar topics cost you points.</p>
               <a class="btn btn-ghost" href="#/course/diag">Start the diagnostic</a>`}
           <div class="course-progress">
             <p class="small muted">Writing course · ${lessonsDone} of ${LESSONS.length} lessons</p>

@@ -4,6 +4,7 @@
 // row-level security lets each user read and write only their own row.
 // The library loads only for people who have signed in (or are signing in).
 import { load, mergeData } from './store.js';
+import { toast } from './ui.js';
 
 const SB_URL = 'https://skkhnxkgxcvthacmubjf.supabase.co';
 const SB_KEY = 'sb_publishable__IlLb_NZtyd5wn2uh1Jzcg_Fy1Q55ep'; // publishable: safe in the page, RLS guards the data
@@ -54,6 +55,7 @@ export const ready = (async () => {
   } catch (err) {
     console.warn('Account:', err.message);
   }
+  if (google !== null) toast(user ? `Signed in as ${user.email}` : 'Sign-in did not finish. Please try again.', user ? 'info' : 'error');
   return user;
 })();
 
@@ -82,6 +84,7 @@ export async function signOut() {
   if (sb) await sb.auth.signOut();
   user = null;
   flag(false);
+  window.dispatchEvent(new Event('tp:account'));
 }
 
 // "Delete all progress" while signed in: remove the account copy too, then sign out.

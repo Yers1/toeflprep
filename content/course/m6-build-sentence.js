@@ -190,7 +190,7 @@ export default {
     {
       id: 'bas-conditional',
       title: 'Условные предложения',
-      why: '«If this would happen», «if I wouldn\'t have an exam» — твои реальные ошибки. В Build a Sentence плитка will/would для части с if — классический дистрактор, а в Discussion условные — главный способ привести гипотетический пример.',
+      why: '«If this would happen», «if I wouldn\'t have an exam» — реальные ошибки учеников. В Build a Sentence плитка will/would для части с if — классический дистрактор, а в Discussion условные — главный способ привести гипотетический пример.',
       theory: [
         '<strong>Главное правило: в части с if нет will и would.</strong> Будущее и «бы» — только во второй части. Русское «если бы это случилось» — это <em>if this happened</em>, а не <em>if this would happen</em>. Исключение — вежливые формулы: <em>If you would like more information, …</em>',
         '<strong>Zero</strong> — общее правило: If + present, present: If students <strong>sleep</strong> less, they <strong>remember</strong> less. <strong>First</strong> — реальное будущее: If + present, <strong>will</strong> + глагол: If it <strong>rains</strong>, the picnic <strong>will be</strong> cancelled. If I <strong>finish</strong> early, I <strong>will call</strong> you.',

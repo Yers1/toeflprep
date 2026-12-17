@@ -13,7 +13,7 @@ export const DECKS = [
   { id: 'c1-grammar', name: 'Destination C1 grammar', blurb: 'Two key rules from every grammar unit of Destination C1 & C2, as fix-the-sentence cards.', mode: 'fix' },
   { id: 'phrases', name: 'Phrases RU → EN', blurb: 'Active recall: see the Russian, produce the English. Words and templates for Email, Discussion and Interview.', mode: 'produce' },
   { id: 'pronunciation', name: 'Pronunciation', blurb: 'Stress and TH sounds. Say the word out loud first, then press 🔊 and compare.' },
-  { id: 'mine', name: 'My words', blurb: 'Words you add yourself while working through the books.', mode: 'produce' },
+  { id: 'mine', name: 'My words', blurb: 'Words you add yourself.', mode: 'produce' },
   { id: 'academic-verbs', name: 'Academic verbs', blurb: 'Verbs that show up constantly in academic reading, lectures and your own writing.' },
   { id: 'academic-nouns', name: 'Academic nouns', blurb: 'Concepts common in research papers, lectures and Academic Discussion prompts.' },
   { id: 'science-nature', name: 'Science & nature', blurb: 'Vocabulary from biology, earth science and environmental reading passages.' },

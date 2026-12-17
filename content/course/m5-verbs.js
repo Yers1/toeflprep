@@ -5,7 +5,7 @@
 export default {
   id: 'verbs',
   title: 'Глагол',
-  blurb: 'Времена, согласование, модели глаголов, вежливые просьбы и пассив: то, на чём ломаются твои письма.',
+  blurb: 'Времена, согласование, модели глаголов, вежливые просьбы и пассив: то, на чём ломаются письма.',
   lessons: [
     {
       id: 'verb-perfect',
@@ -55,7 +55,7 @@ export default {
     {
       id: 'verb-backshift',
       title: 'Согласование времён',
-      why: 'После «I received an email / I heard / They said» внутри тоже нужно прошедшее: will → would. «I received an email that tomorrow my dormitory will be closed» — фраза из твоего реального письма, типичный маркер уровня 3.',
+      why: 'После «I received an email / I heard / They said» внутри тоже нужно прошедшее: will → would. «I received an email that tomorrow my dormitory will be closed» — фраза из реального письма, типичный маркер уровня 3.',
       theory: [
         'Если глагол-«рамка» стоит в прошедшем — said, told, heard, received an email, was informed, thought, knew, found out — время внутри обычно сдвигается на шаг назад. По-русски так не делают («сказали, что общежитие <em>закроют</em>»), поэтому ошибка почти автоматическая.',
         'Сдвиги: <strong>will → would</strong>: They said the dorm <strong>would</strong> be closed. <strong>is/are → was/were</strong>: He told me the room <strong>was</strong> available. <strong>can → could</strong>: She said I <strong>could</strong> submit it later. <strong>present simple → past simple</strong>: I thought the course <strong>started</strong> in May. <strong>did / has done → had done</strong>: They told us the event <strong>had been</strong> cancelled. (Для did сдвиг часто необязателен: He said he <strong>missed / had missed</strong> the bus.)',
@@ -99,7 +99,7 @@ export default {
     {
       id: 'verb-patterns',
       title: 'Глагол + -ing или to',
-      why: '«suggest to your team to add», «help you out to organize», «spend summer by helping» — три твои реальные ошибки из одного письма. Неправильная модель глагола видна в каждом совете и предложении, а это ядро и Email, и Discussion.',
+      why: '«suggest to your team to add», «help you out to organize», «spend summer by helping» — три реальные ошибки из одного письма. Неправильная модель глагола видна в каждом совете и предложении, а это ядро и Email, и Discussion.',
       theory: [
         'После многих глаголов следующий глагол стоит в строго определённой форме — её нельзя вывести логикой, только выучить парами. Русское «предложить кому-то сделать» дословно даёт <em>suggest somebody to do</em> — такой модели в английском нет.',
         '<strong>suggest</strong>: suggest <strong>doing</strong> (I suggest <strong>adding</strong> a quiz) или suggest <strong>that</strong> + кто + базовая форма (I suggest that your team <strong>add</strong> a quiz). Никогда: <em>suggest somebody to do</em>, <em>suggest to do</em>. <strong>recommend</strong> — так же: I recommend <strong>taking</strong> the course / I recommend that you <strong>take</strong> it.',

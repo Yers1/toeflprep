@@ -28,8 +28,8 @@ free-response tasks, a personal study plan, and a directory of every other pract
 5. **Actionable history and planning.** Attempts feed a per-section band estimate and a
    per-criterion weak-spot panel; the study plan adapts to test date, target band and current
    level, and reschedules around a diagnostic and a final mock test.
-6. **Privacy by default.** No account. Data lives in `localStorage`; recordings never leave the
-   browser tab; API keys default to session-only storage.
+6. **Privacy by default.** Data lives in `localStorage`; recordings never leave the
+   browser tab. A Google account is optional.
 7. **Original content, real resources.** All practice material is authored for this project.
    Where other official or third-party practice tests exist, they're linked in `#/resources`
    rather than reproduced.

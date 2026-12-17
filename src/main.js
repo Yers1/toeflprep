@@ -2,20 +2,21 @@
 
 import { settings, aiQuota } from './core/store.js';
 import { stopSpeaking } from './core/audio.js';
-import { html, mount, $, $$ } from './core/ui.js';
+import { html, mount, $, $$, toast } from './core/ui.js';
 import { track } from './core/track.js';
-import { ready } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
+import { ready, currentUser, signOut } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
 import { checkIn, streak, flameSvg } from './core/streak.js';
 
 const routes = [
   { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Dashboard' },
+  { path: /^\/signin\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Sign in' }, // the landing page links here
   { path: /^\/practice\/?$/, view: () => import('./views/practice-hub.js'), nav: 'practice', title: 'Practice' },
   { path: /^\/practice\/([a-z_]+)\/?$/, view: () => import('./views/practice-task.js'), nav: 'practice', title: 'Practice', keys: ['task'] },
   { path: /^\/tests\/?$/, view: () => import('./views/tests.js'), nav: 'tests', title: 'Practice tests' },
   { path: /^\/flashcards\/?$/, view: () => import('./views/flashcards.js'), nav: 'flashcards', title: 'Flashcards' },
   { path: /^\/course\/?$/, view: () => import('./views/course.js'), nav: 'course', title: 'Course' },
   { path: /^\/course\/([\w-]+)\/?$/, view: () => import('./views/course.js'), nav: 'course', title: 'Course', keys: ['lesson'] },
-  { path: /^\/lesson\/?$/, view: () => import('./views/lesson.js'), nav: 'lesson', title: 'Writing lesson' },
+  { path: /^\/lesson\/?$/, view: () => import('./views/course.js'), nav: 'course', title: 'Course' }, // old address
   { path: /^\/drill\/?$/, view: () => import('./views/drill.js'), nav: 'drill', title: 'Listening Drill' },
   { path: /^\/stages\/?$/, view: () => import('./views/stages.js'), nav: 'drill', title: 'Stages 4–8' },
   { path: /^\/hard\/?$/, view: () => import('./views/hard.js'), nav: 'drill', title: 'Hard Repeat' },
@@ -86,6 +87,11 @@ async function render() {
   }
   if (!query.keepScroll) window.scrollTo({ top: 0 });
   outlet.focus({ preventScroll: true });
+  if (path.startsWith('/signin')) {
+    if (!(await ready)) (await import('./views/sign-in.js')).default('#/');
+    history.replaceState(null, '', '#/');
+    return;
+  }
   daily();
 }
 
@@ -113,10 +119,38 @@ function proButton(route = routes.find((r) => r.path.test(parseHash().path))) {
   const proTop = $('.js-pro-top');
   if (!proTop) return;
   const pro = aiQuota().pro;
-  proTop.textContent = pro ? 'Pro ✓' : 'Get Pro · $2.99';
+  proTop.innerHTML = pro ? 'Pro ✓' : 'Get Pro<span class="top-price">· $2.99</span>';
   proTop.classList.toggle('is-pro', pro);
   proTop.hidden = route?.nav === 'pro';
 }
+
+// Right end of the bar: "Sign in", or the learner's picture with a small menu.
+const meTop = $('.js-me');
+function accountButton() {
+  const user = currentUser();
+  const meta = user?.user_metadata || {};
+  const name = settings().name || meta.full_name || meta.name || '';
+  meTop.classList.toggle('is-in', !!user);
+  if (!user) {
+    meTop.removeAttribute('popovertarget');
+    meTop.textContent = 'Sign in';
+    return;
+  }
+  meTop.setAttribute('popovertarget', 'me-menu');
+  mount(meTop, html`${meta.avatar_url ? html`<img src="${meta.avatar_url}" alt="" width="40" height="40" referrerpolicy="no-referrer">` : (name || user.email)[0].toUpperCase()}<span class="sr-only">Account</span>`);
+  mount($('.js-me-who'), html`${name ? html`<strong>${name}</strong>` : ''}<span>${user.email}</span>`);
+}
+meTop.addEventListener('click', async () => { if (!currentUser()) (await import('./views/sign-in.js')).default(); });
+const meMenu = $('#me-menu');
+meMenu.addEventListener('beforetoggle', () => {
+  const r = meTop.getBoundingClientRect();
+  meMenu.style.top = `${r.bottom + 18}px`;
+  meMenu.style.right = `${Math.max(12, document.documentElement.clientWidth - r.right)}px`;
+});
+meMenu.addEventListener('click', (e) => { if (e.target.closest('a, button')) meMenu.hidePopover(); });
+$('.js-me-out').addEventListener('click', async () => { await signOut(); toast('Signed out. Progress stays on this device too.'); });
+window.addEventListener('tp:account', accountButton);
+ready.then(accountButton);
 
 function applyTheme() {
   const t = settings().theme;

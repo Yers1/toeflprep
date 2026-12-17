@@ -92,15 +92,15 @@ export default async function proView(outlet, params, query) {
   const free = [
     [`First ${FREE_SETS} sets of each of the 12 task types`, true],
     [`Mock test ${FREE_TESTS} and ETS practice test ${FREE_OFFICIAL}`, true],
-    [`First ${FREE_MODULES} course modules`, true],
+    [`First ${FREE_MODULES} modules of the writing course (in Russian)`, true],
     [`${FREE_AI_PER_WEEK} AI checks a week`, true],
     [`The other mock tests and ${OFFICIAL_TESTS.length - FREE_OFFICIAL} more ETS tests`, false],
     ['Unlimited AI checks', false],
   ];
   const pro = [
     'Every set of all 12 task types',
-    `All ${ALL_TESTS} mock tests and all ${OFFICIAL_TESTS.length} ETS tests`,
-    `All ${ALL_MODULES} course modules`,
+    `Both mock tests and all ${OFFICIAL_TESTS.length} ETS tests`,
+    `All ${ALL_MODULES} modules of the writing course (in Russian)`,
     'Unlimited AI checks with corrections',
     'Error tracker and Listening Drill',
     'Nothing renews: it ends after 30 days',

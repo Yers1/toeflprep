@@ -5,6 +5,7 @@ import { activity, streak, iso, shift, flameSvg, MILESTONES } from '../core/stre
 import { ready, currentUser } from '../core/account.js';
 import { TASKS } from '../tasks/index.js';
 import { shareStreak } from './after-task.js';
+import signInWindow from './sign-in.js';
 
 const WEEKS = 53;
 const level = (n) => (n === undefined ? 0 : n === 0 ? 1 : n < 3 ? 2 : n < 6 ? 3 : 4);
@@ -53,7 +54,7 @@ export default function profile(outlet) {
           <div>
             <h1 class="sr-only">My profile</h1>
             <input class="me-name js-name" aria-label="Your name" maxlength="40" placeholder="Add your name" value="${name}" autocomplete="off" spellcheck="false">
-            <p class="muted small">${since ? `On 6climb since ${fmt(since, { month: 'long', year: 'numeric' })}` : ''}${user ? '' : html` · <a href="#/settings">Sign in to keep this on all your devices</a>`}</p>
+            <p class="muted small">${since ? `On 6climb since ${fmt(since, { month: 'long', year: 'numeric' })}` : ''}${user ? '' : html` · <button class="link-btn js-sign-in" type="button">Sign in to keep this on all your devices</button>`}</p>
           </div>
         </header>
 
@@ -86,6 +87,7 @@ export default function profile(outlet) {
     box.scrollLeft = box.scrollWidth; // today is on the right
     $('.js-name', outlet).addEventListener('change', (e) => updateSettings({ name: e.target.value.trim() }));
     $('.js-name', outlet).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('.js-sign-in', outlet)?.addEventListener('click', () => signInWindow());
     $('.js-share-streak', outlet).addEventListener('click', () => shareStreak(s.current));
     $('.cal-grid', outlet).addEventListener('click', (e) => {
       const day = e.target.dataset.day;

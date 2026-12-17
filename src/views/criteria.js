@@ -11,7 +11,7 @@ const TABS = [
   ['speaking_repeat', 'Listen and Repeat'],
   ['speaking_interview', 'Take an Interview'],
   ['scale', 'Score scale'],
-  ['method', 'How this app scores'],
+  ['method', 'How 6climb scores'],
 ];
 
 function rubricTab(task) {
@@ -93,19 +93,19 @@ function scaleTab() {
 function methodTab() {
   return html`
     <article class="prose-block">
-      <p class="lead">This app gives practice estimates. It cannot reproduce ETS scoring, which uses adaptive item statistics and a trained AI engine checked by certified raters. Here is exactly how each number is produced.</p>
+      <p class="lead">6climb gives practice estimates. It cannot reproduce ETS scoring, which uses adaptive item statistics and a trained AI engine checked by certified raters. Here is exactly how each number is produced.</p>
       <h2>Reading and Listening</h2>
       <p>Tests have two modules. If you answer at least 60% of module 1 correctly, you get the harder module 2; otherwise the easier one. The share of correct answers across both modules is placed on the old 0–30 scale (the easier route is capped at 21) and converted to a band with the ETS concordance table.</p>
       <h2>Writing</h2>
       <p>Build a Sentence is right or wrong per item. Email and Academic Discussion get a 0–5 rubric score. The section estimate weights them 30% / 30% / 40% and converts the 0–5 average to a band (band ≈ 1 + average).</p>
-      <p><strong>Local estimate (no key needed):</strong> checks the required points, length, greeting and closing, register, sentence variety, repeated words, copying from the prompt and basic mechanics. It cannot judge grammar fully, so its accuracy criterion never exceeds 4.</p>
-      <p><strong>AI rater (with a key or server):</strong> receives the rubric summary, the prompt and your response, and returns a score per criterion, corrections and a level-5 rewrite.</p>
+      <p><strong>First estimate, made on your device:</strong> checks the required points, length, greeting and closing, register, sentence variety, repeated words, copying from the prompt and basic mechanics. It cannot judge grammar fully, so its accuracy criterion never exceeds 4.</p>
+      <p><strong>AI rater:</strong> receives the rubric summary, the prompt and your response, and returns a score per criterion, corrections and a level-5 rewrite.</p>
       <h2>Speaking</h2>
       <p><strong>Listen and Repeat:</strong> your speech is transcribed by the browser and aligned word by word with the sentence. Missing or changed function words, endings and content words map onto the official 0–5 descriptions. Recognition mistakes can lower the score — listen to your recording and edit if needed.</p>
       <p><strong>Take an Interview:</strong> the app measures your speaking time, words per minute, pauses (from the microphone signal), start delay, fillers and connectors. Pronunciation is not measured directly; the recognizer’s confidence is used as a rough proxy for intelligibility and labeled as such.</p>
       <p>The Speaking estimate is the average of all 11 item scores converted to a band.</p>
       <h2>Privacy</h2>
-      <p>Everything is stored in this browser. Recordings stay in memory and disappear when you close the tab. Only the text you send for AI feedback leaves your device.</p>
+      <p>Your progress is stored in this browser and, if you sign in, in your account. We do not store your recordings: they disappear when you close the tab. <a href="/privacy">Full privacy policy</a></p>
     </article>`;
 }
 

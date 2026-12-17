@@ -3,7 +3,7 @@
 import { html, raw, mount, $, uid, toast, wordCount } from '../core/ui.js';
 import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, updateAttempt, seenCount } from '../core/store.js';
-import { aiMode, evaluate, PRO_OFFER } from '../core/ai.js';
+import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { setLocked, lockScreen } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
@@ -181,11 +181,11 @@ export default function practiceTask(outlet, { task }, query) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     draw();
-    const mode = await aiMode();
+    const ai = await aiReady();
     mount(feedback, html`
       <div class="ai-bar">
-        ${mode.mode === 'off'
-          ? html`<p class="small">For a full rubric evaluation with corrections and an improved version, <a href="#/settings">add an AI key in Settings</a>.</p>`
+        ${!ai
+          ? html`<p class="small">AI feedback is not available right now. The score above is an estimate made on your device.</p>`
           : html`<button class="btn btn-primary js-ai" type="button">Get AI rater feedback</button><span class="muted small">Scores all criteria, lists corrections and writes a level-5 version.</span>`}
       </div>
       ${nextSetLink()}`);

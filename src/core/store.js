@@ -6,12 +6,8 @@ import { uid } from './ui.js';
 import { track } from './track.js';
 
 const KEY = 'tp3:data';
-const KEY_SECRET = 'tp3:apikey';
 
 const DEFAULT_SETTINGS = {
-  provider: 'auto',       // auto | server | anthropic | openai | gemini | deepseek | github | off
-  model: '',              // empty = provider default
-  rememberKey: false,
   voiceA: '',             // preferred TTS voices (names); empty = auto
   voiceB: '',
   rate: 0.95,
@@ -53,6 +49,7 @@ export function load() {
     if (data.settings.theme === 'system') data.settings.theme = 'light';
     data.settings.etsLight = true;
   }
+  safeRemove(localStorage, 'tp3:apikey'); // left by the old "your own AI key" setting
   cache = data;
   return cache;
 }
@@ -184,30 +181,6 @@ export function plan() {
 export function savePlan(p) {
   load().plan = p;
   persist();
-}
-
-// ---- API key: session by default, local only when the user opts in ---------
-
-export function getApiKey() {
-  return safeGet(sessionStorage, KEY_SECRET) || safeGet(localStorage, KEY_SECRET) || '';
-}
-
-export function setApiKey(key, remember) {
-  safeRemove(sessionStorage, KEY_SECRET);
-  safeRemove(localStorage, KEY_SECRET);
-  if (!key) return;
-  safeSet(remember ? localStorage : sessionStorage, KEY_SECRET, key);
-}
-
-// ---- import / export -------------------------------------------------------
-
-export function exportData() {
-  const d = load();
-  return JSON.stringify({ ...d, exportedAt: new Date().toISOString() }, null, 2);
-}
-
-export function importData(text) {
-  return mergeData(JSON.parse(text));
 }
 
 // Adds what this device lacks from another copy (an export file or the account's

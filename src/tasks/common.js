@@ -116,7 +116,7 @@ export function rubricResult(task, result, { title = '' } = {}) {
           ${title ? html`<p class="eyebrow">${title}</p>` : ''}
           <p class="rr-level">${level.label}</p>
           <p class="muted small">${result.summary || level.summary}</p>
-          <p class="rr-method">${isAi ? `AI rater (${result.provider})` : 'Local estimate — automatic measures only'}</p>
+          <p class="rr-method">${isAi ? 'AI rater' : 'First estimate, made on your device'}</p>
         </div>
       </header>
       <div class="criteria-grid">

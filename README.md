@@ -97,19 +97,14 @@ parse grammar:
 
 ## Optional AI feedback
 
-Writing and Speaking can be scored by an AI rater in two ways:
-
-1. **Server** — set `DEEPSEEK_API_KEY` (or `ANTHROPIC_API_KEY`; optionally `TOEFL_AI_MODEL`) on the
+Writing and Speaking can be scored by an AI rater on the server: set `DEEPSEEK_API_KEY` (or `ANTHROPIC_API_KEY`; optionally `TOEFL_AI_MODEL`) on the
    deployment; `api/evaluate.js` then scores requests for every visitor. Keep the DeepSeek account
    prepaid: its balance is the spending cap. Visitors get 3 free AI checks a week (counted in the
    browser); a Pro code removes the limit. Set `PRO_SECRET` and make codes with
    `PRO_SECRET=… node tools/make-pro-code.mjs <days> <id>`. Pro is sold through Dodo Payments: set
    `DODO_API_KEY` and `DODO_PRODUCT_ID` (copied from the Dodo dashboard; `DODO_MODE=test` for test
    mode). `/api/pro?buy=1` opens the checkout; Dodo returns to `/api/pro`, which checks the payment
-   with Dodo and turns Pro on in Settings.
-2. **Bring your own key** — in Settings, paste a key for Anthropic, OpenAI, Gemini, DeepSeek or
-   GitHub Models. By default the key lives only in `sessionStorage` and disappears when the tab
-   closes; permanent storage is opt-in and should not be used on shared computers.
+   with Dodo and turns Pro on.
 
 Objective tasks (Reading, Listening, Build a Sentence) and a solid offline estimate for every
 Writing/Speaking task work with **no key at all**.

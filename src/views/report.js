@@ -2,7 +2,7 @@
 
 import { html, mount, $, $$, fmtDateTime, toast } from '../core/ui.js';
 import { getAttempt, updateAttempt } from '../core/store.js';
-import { aiMode, evaluate } from '../core/ai.js';
+import { aiReady, evaluate } from '../core/ai.js';
 import { CEFR, IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
@@ -44,7 +44,7 @@ export default async function report(outlet, { id }) {
   }
   const detail = attempt.detail;
   const audio = sessionAudio.get(id) || {};
-  const ai = await aiMode();
+  const ai = await aiReady();
 
   function save() {
     const r = scoreTest(test, detail);
@@ -71,8 +71,8 @@ export default async function report(outlet, { id }) {
           <div>
             <h1>${attempt.title}</h1>
             <p class="muted">${fmtDateTime(attempt.ts)}${minutes ? ` · ${minutes} min` : ''}</p>
-            <p class="small">Reading and Listening are estimated from the share of correct answers and the module-2 route. Writing and Speaking come from rubric scores${ai.mode === 'off' ? ' (local estimates — add an AI key in Settings for rubric-level scoring)' : ''}. Only ETS issues official scores.</p>
-            ${ai.mode !== 'off' && hasUnscored() ? html`<button class="btn btn-primary js-ai-all" type="button">Score Writing & Speaking with AI</button>` : ''}
+            <p class="small">Reading and Listening are estimated from the share of correct answers and the module-2 route. Writing and Speaking come from rubric scores. Only ETS issues official scores.</p>
+            ${ai && hasUnscored() ? html`<button class="btn btn-primary js-ai-all" type="button">Score Writing & Speaking with AI</button>` : ''}
             ${headline != null ? testShareButton() : ''}
           </div>
         </header>
@@ -137,7 +137,7 @@ export default async function report(outlet, { id }) {
         mount(box, html`<p class="lead">${g.correct}/${g.total} correct</p>${engine.review(item, response)}`);
       } else if (task === 'writing_email' || task === 'writing_discussion') {
         mount(box, html`${engine.review(item, response || '', detail.assess[ref])}
-          ${ai.mode !== 'off' && detail.assess[ref]?.method !== 'ai' ? html`<button class="btn btn-primary js-ai" data-ref="${ref}" type="button">Get AI rater feedback</button>` : ''}`);
+          ${ai && detail.assess[ref]?.method !== 'ai' ? html`<button class="btn btn-primary js-ai" data-ref="${ref}" type="button">Get AI rater feedback</button>` : ''}`);
         $('.js-ai', box)?.addEventListener('click', (e) => scoreWriting(ref, e.currentTarget));
       } else if (task === 'speaking_repeat') {
         const withAudio = (response || []).map((r, i) => r && { ...r, url: audio[ref]?.[i] || null });

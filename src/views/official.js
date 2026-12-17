@@ -67,7 +67,7 @@ function summary(testId) {
     const s = sectionScore(saved, sec);
     return s ? `${sec} ${s.ok}/${s.n}${s.band ? ` ≈ ${fmtBand(s.band)}` : ''}` : '';
   }).filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'Не начат';
+  return parts.length ? parts.join(' · ') : 'Not started';
 }
 
 function list(outlet) {
@@ -76,7 +76,7 @@ function list(outlet) {
       <header class="page-head">
         <p class="eyebrow">Official · free · 2026 format</p>
         <h1>ETS practice tests</h1>
-        <p class="lead">Семь официальных тестов ETS в формате 21 января 2026 года: PDF с заданиями, аудио и ключи к Reading, Listening и Build a Sentence. Отвечаешь здесь, в бланке, потом вставляешь ключ из PDF, и сайт показывает ошибки.</p>
+        <p class="lead">Seven official ETS tests in the January 2026 format: a PDF with the tasks, audio, and answer keys for Reading, Listening and Build a Sentence. Answer here, then paste the key from the PDF to see your mistakes.</p>
       </header>
       <div class="off-list">
         ${OFFICIAL_TESTS.map((t, k) => html`
@@ -85,7 +85,7 @@ function list(outlet) {
             <p class="small muted">${officialLocked(k) ? '🔒 Pro' : summary(t.id)}</p>
           </a>`)}
       </div>
-      <p class="small muted">Тесты и ключи принадлежат ETS, поэтому здесь только ссылки на ets.org. Твои ответы и вставленные ключи хранятся только в этом браузере.</p>
+      <p class="small muted">The tests and keys belong to ETS, so this page only links to ets.org. Your answers and the keys you paste are saved with your progress.</p>
     </section>`);
 }
 
@@ -99,26 +99,26 @@ function sheet(outlet, test) {
         <p class="eyebrow"><a href="#/official">ETS practice tests</a></p>
         <h1>${test.name}</h1>
         <div class="row gap-s wrap">
-          <a class="btn btn-primary" href="${test.pdf}" target="_blank" rel="noopener">Открыть PDF ↗</a>
-          <a class="btn btn-ghost" href="${test.audio}" target="_blank" rel="noopener">Скачать аудио (zip) ↗</a>
+          <a class="btn btn-primary" href="${test.pdf}" target="_blank" rel="noopener">Open the PDF ↗</a>
+          <a class="btn btn-ghost" href="${test.audio}" target="_blank" rel="noopener">Download the audio (zip) ↗</a>
         </div>
       </header>
       <details class="card">
-        <summary><strong>Как проходить</strong></summary>
+        <summary><strong>How to take it</strong></summary>
         <ol class="off-howto">
-          <li>Открой PDF и распакуй аудио. Ключи в PDF не смотри до конца секции.</li>
-          <li>Reading: нажми «Старт» у таймера, отвечай в бланке. В Complete the Words пиши только недостающие буквы, как в ключе (например <em>ght</em>). В остальных вопросах пиши букву: A, B, C или D.</li>
-          <li>Listening: включай аудио по порядку, каждую запись один раз, без пауз. Отвечай сразу.</li>
-          <li>Build a Sentence: пиши предложение целиком.</li>
-          <li>После модуля найди в PDF таблицу «… Module 1 Answer Key», скопируй её и вставь в поле «Проверить по ключу».</li>
-          <li>Email и Academic Discussion из PDF напиши на время (7 и 10 минут) и пришли Claude на разбор.</li>
+          <li>Open the PDF and unzip the audio. Do not look at the keys before you finish a section.</li>
+          <li>Reading: press Start next to the timer and answer below. In Complete the Words, type only the missing letters, as in the key (for example, <em>ght</em>). For the other questions, type A, B, C or D.</li>
+          <li>Listening: play the recordings in order, once each and without pauses. Answer right away.</li>
+          <li>Build a Sentence: type the whole sentence.</li>
+          <li>After a module, find its table in the PDF (for example, “Module 1 Answer Key”), copy it and paste it under “Check with the key”.</li>
+          <li>Write the Email and the Academic Discussion from the PDF with a timer: 7 and 10 minutes.</li>
         </ol>
       </details>
       ${SECTIONS.map((sec) => html`
         <section class="section-block">
           <div class="section-title">
             <h2>${sec}</h2>
-            ${TIMES[sec] ? html`<span class="row gap-s"><span class="timer-pill js-pill" data-sec="${sec}"></span><button class="btn btn-ghost btn-sm js-timer" type="button" data-sec="${sec}">Старт</button></span>` : html`<span class="muted small">темп задаёт аудио</span>`}
+            ${TIMES[sec] ? html`<span class="row gap-s"><span class="timer-pill js-pill" data-sec="${sec}"></span><button class="btn btn-ghost btn-sm js-timer" type="button" data-sec="${sec}">Start</button></span>` : html`<span class="muted small">the audio sets the pace</span>`}
           </div>
           ${OFFICIAL_MODULES.filter((m) => m.section === sec).map((m) => html`
             <div class="card off-mod" data-mod="${m.id}">
@@ -128,9 +128,9 @@ function sheet(outlet, test) {
                   <label class="off-row"><span>${i + 1}</span><input class="js-ans" data-i="${i}" value="${saved()[m.id]?.answers?.[i] || ''}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`)}
               </div>
               <details class="off-key" ${saved()[m.id]?.key ? 'open' : ''}>
-                <summary>Проверить по ключу</summary>
-                <textarea class="js-key" rows="3" placeholder="Вставь сюда таблицу ключа этого модуля из PDF">${saved()[m.id]?.key || ''}</textarea>
-                <button class="btn btn-primary btn-sm js-check" type="button">Проверить</button>
+                <summary>Check with the key</summary>
+                <textarea class="js-key" rows="3" placeholder="Paste this module’s answer key table from the PDF">${saved()[m.id]?.key || ''}</textarea>
+                <button class="btn btn-primary btn-sm js-check" type="button">Check</button>
               </details>
               <div class="js-res"></div>
             </div>`)}
@@ -154,7 +154,7 @@ function sheet(outlet, test) {
     });
     const p = r && pct(r.ok, r.n);
     mount($('.js-res', box), r ? html`<div class="result-banner ${p >= 85 ? 'good' : p >= 60 ? 'mid' : 'low'}"><strong>${r.ok} / ${r.n}</strong><span>${p}%</span></div>
-      <p class="small muted">Ключ распознан: ${r.n} ответов. Если число не совпадает с вопросами модуля, проверь, что вставил таблицу целиком.</p>` : '');
+      <p class="small muted">${r.n} answers found in the key. If the module has a different number of questions, check that you pasted the whole table.</p>` : '');
   }
 
   function predict(sec) {
@@ -162,9 +162,9 @@ function sheet(outlet, test) {
     if (!box) return;
     const s = sectionScore(saved(), sec);
     mount(box, s?.band
-      ? html`<div class="card off-pred"><p class="eyebrow">Прогноз ${sec}</p><p class="off-pred-num">${fmtBand(s.band)} <span>/ 6 · ${CEFR[s.band]}</span></p>
-          <p class="small muted">${s.ok} из ${s.n} верно. Это оценка по шкале соответствия ETS (0–30 → 1–6), а не официальный балл: в бумажной версии нет адаптивного второго модуля.</p></div>`
-      : html`<p class="small muted">Прогноз балла ${sec} появится, когда проверишь оба модуля.</p>`);
+      ? html`<div class="card off-pred"><p class="eyebrow">${sec} estimate</p><p class="off-pred-num">${fmtBand(s.band)} <span>/ 6 · ${CEFR[s.band]}</span></p>
+          <p class="small muted">${s.ok} of ${s.n} correct. This is an estimate from the ETS conversion table (0–30 → 1–6), not an official score: the paper version has no adaptive second module.</p></div>`
+      : html`<p class="small muted">Your ${sec} estimate appears after you check both modules.</p>`);
   }
 
   OFFICIAL_MODULES.forEach(paint);
@@ -178,7 +178,7 @@ function sheet(outlet, test) {
   on(root, 'click', '.js-check', (e) => {
     const mod = modOf(e.target);
     const key = $('.js-key', e.target.closest('[data-mod]')).value;
-    if (!parseKey(key, mod.sentences).length) { toast('Ключ не распознан: вставь таблицу Answer Key из PDF.', 'error'); return; }
+    if (!parseKey(key, mod.sentences).length) { toast('No answers found. Paste the Answer Key table from the PDF.', 'error'); return; }
     officialSave(test.id, mod.id, { key });
     paint(mod);
     predict(mod.section);
@@ -188,9 +188,9 @@ function sheet(outlet, test) {
     const pill = $(`.js-pill[data-sec="${sec}"]`, outlet);
     const t = timers[sec] ||= new Countdown(TIMES[sec], {
       onTick: (left, total) => timerPill(pill, left, total),
-      onEnd: () => { toast(`${sec}: время вышло.`); e.target.disabled = true; },
+      onEnd: () => { toast(`${sec}: time is up.`); e.target.disabled = true; },
     });
-    if (t.running) { t.pause(); e.target.textContent = 'Продолжить'; } else { t.start(); e.target.textContent = 'Пауза'; }
+    if (t.running) { t.pause(); e.target.textContent = 'Continue'; } else { t.start(); e.target.textContent = 'Pause'; }
   });
   $$('.js-pill', outlet).forEach((p) => timerPill(p, TIMES[p.dataset.sec], TIMES[p.dataset.sec]));
 

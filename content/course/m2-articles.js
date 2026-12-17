@@ -99,7 +99,7 @@ export default {
     {
       id: 'art-the',
       title: 'the: тот самый, понятно какой',
-      why: 'The — это «тот самый, понятно какой». Пропуск the перед конкретным (the university, the second module, the best way) — твоя самая частая ошибка в письмах, и рейтер видит её почти в каждом абзаце.',
+      why: 'The — это «тот самый, понятно какой». Пропуск the перед конкретным (the university, the second module, the best way) — самая частая ошибка в письмах, и рейтер видит её почти в каждом абзаце.',
       theory: [
         '<strong>the</strong> = «понятно, какой именно» — и тебе, и читателю. Если читатель может спросить «какой?» и ответа нет — a/an или мн. ч. без артикля. Если ответ очевиден — the.',
         '<strong>Второе упоминание:</strong> <em>I came across <strong>a</strong> post… <strong>The</strong> post said that…</em> <strong>Единственное в ситуации:</strong> the university (твой), the professor (этого курса), the deadline, the library. В письме своему университету — <em>the university</em>, не «university is planning…».',
@@ -146,7 +146,7 @@ export default {
     {
       id: 'art-zero',
       title: 'Без артикля: говорим «вообще»',
-      why: 'Лишний the перед общими понятиями (the nature, the technology, the students в смысле «все студенты») — твоя ошибка из реальных текстов. В Academic Discussion ты постоянно рассуждаешь «вообще», поэтому она повторяется там в каждом ответе.',
+      why: 'Лишний the перед общими понятиями (the nature, the technology, the students в смысле «все студенты») — частая ошибка в реальных текстах. В Academic Discussion ты постоянно рассуждаешь «вообще», поэтому она повторяется там в каждом ответе.',
       theory: [
         'Когда говоришь <strong>в общем</strong> — о понятии или о всех представителях, — нужно <strong>мн. ч. без артикля</strong> или <strong>неисчисляемое без артикля</strong>: <em>Students need sleep. Technology changes quickly. Education should be free. Nature needs protection.</em> Русские «природа, технологии, студенты» — без the.',
         'Сравни общее и конкретное: <em><strong>Teachers</strong> should be paid more</em> (все учителя) — <em><strong>The teachers</strong> at my school are friendly</em> (конкретные). <em><strong>Music</strong> helps me relax</em> — <em>I liked <strong>the music</strong> at the party</em>.',
