@@ -4,7 +4,8 @@ import { settings, aiQuota } from './core/store.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
 import { track } from './core/track.js';
-import './core/account.js'; // optional Google account: starts syncing if this browser signed in before
+import { ready } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
+import { checkIn, streak, flameSvg } from './core/streak.js';
 
 const routes = [
   { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Dashboard' },
@@ -28,6 +29,7 @@ const routes = [
   { path: /^\/feedback\/?$/, view: () => import('./views/feedback.js'), nav: 'feedback', title: 'Feedback' },
   { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
+  { path: /^\/profile\/?$/, view: () => import('./views/profile.js'), nav: 'profile', title: 'My profile' },
   { path: /^\/pro\/?$/, view: () => import('./views/pro.js'), nav: 'pro', title: 'Pro' },
   { path: /^\/settings\/?$/, view: () => import('./views/settings.js'), nav: 'settings', title: 'Settings' },
 ];
@@ -84,6 +86,26 @@ async function render() {
   }
   if (!query.keepScroll) window.scrollTo({ top: 0 });
   outlet.focus({ preventScroll: true });
+  daily();
+}
+
+// First visit of the day: the full-screen streak. Never over a running test or the Pro page.
+let dailyBusy = false;
+async function daily() {
+  if (dailyBusy || document.hidden) return;
+  dailyBusy = true;
+  try {
+    await Promise.race([ready, new Promise((r) => { setTimeout(r, 2500); })]); // days from the account first
+    const due = checkIn();
+    const route = routes.find((r) => r.path.test(parseHash().path));
+    if (due && route && !route.focus && route.nav !== 'pro') await (await import('./views/streak.js')).default();
+  } catch (err) { console.warn('Streak:', err.message); }
+  dailyBusy = false;
+}
+document.addEventListener('visibilitychange', daily); // a tab left open since yesterday
+
+function streakChip() {
+  $('.js-streak').innerHTML = `${flameSvg()}<span>${streak().current}</span><span class="sr-only"> in a row. My profile</span>`;
 }
 
 // Top "Get Pro" button on every page; a quiet Pro badge once bought; none on the Pro page itself.
@@ -103,7 +125,7 @@ function applyTheme() {
 }
 
 window.addEventListener('hashchange', render);
-window.addEventListener('tp:data', () => { applyTheme(); proButton(); });
+window.addEventListener('tp:data', () => { applyTheme(); proButton(); streakChip(); });
 
 function openNav(open) {
   document.body.classList.toggle('nav-open', open);
@@ -114,4 +136,6 @@ document.addEventListener('click', (e) => { if (e.target.closest('.nav a') || !e
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openNav(false); });
 
 applyTheme();
+checkIn(); // today counts before anything is drawn
+streakChip();
 render();

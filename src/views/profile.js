@@ -1,0 +1,108 @@
+// The learner's own page: streak, totals and a year of practice days, one square a day.
+import { html, raw, mount, $, $$ } from '../core/ui.js';
+import { attempts, settings, updateSettings } from '../core/store.js';
+import { activity, streak, iso, shift, flameSvg, MILESTONES } from '../core/streak.js';
+import { ready, currentUser } from '../core/account.js';
+import { TASKS } from '../tasks/index.js';
+import { shareStreak } from './after-task.js';
+
+const WEEKS = 53;
+const level = (n) => (n === undefined ? 0 : n === 0 ? 1 : n < 3 ? 2 : n < 6 ? 3 : 4);
+const fmt = (day, opts) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', opts);
+const nice = (day) => fmt(day, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+function calendar(days) {
+  const today = iso(new Date());
+  const monday = shift(today, -((new Date(`${today}T12:00:00`).getDay() + 6) % 7));
+  const start = shift(monday, -7 * (WEEKS - 1));
+  let month = '';
+  const months = [], cells = [];
+  for (let w = 0; w < WEEKS; w++) {
+    const first = shift(start, w * 7);
+    const m = fmt(first, { month: 'short' });
+    if (m !== month) months.push({ w, m });
+    month = m;
+    for (let d = 0; d < 7; d++) {
+      const day = shift(first, d);
+      if (day > today) break;
+      const n = days[day];
+      const what = n === undefined ? 'no visit' : n ? `${n} done` : 'opened the app';
+      cells.push(html`<i class="sq sq-${level(n)} ${day === today ? 'is-today' : ''}" data-day="${day}" style="--w:${w}" title="${nice(day)}: ${what}"></i>`);
+    }
+  }
+  // A month that starts right before the next one has no room for its name.
+  const shown = months.filter((x, i) => (months[i + 1]?.w ?? WEEKS) - x.w > 2);
+  return html`<div class="cal-scroll" tabindex="0" role="group" aria-label="The last year: ${plural(Object.keys(days).filter((k) => k >= start).length, 'day')} on 6climb">
+    <div class="cal" aria-hidden="true"><div class="cal-months">${shown.map((x) => html`<span style="grid-column:${x.w + 1}">${x.m}</span>`)}</div>
+    <div class="cal-days"><span>Mon</span><span>Wed</span><span>Fri</span></div><div class="cal-grid">${cells}</div></div></div>`;
+}
+
+export default function profile(outlet) {
+  function draw() {
+    const days = activity();
+    const s = streak(days);
+    const user = currentUser();
+    const meta = user?.user_metadata || {};
+    const name = settings().name || meta.full_name || meta.name || '';
+    const since = Object.keys(days).sort()[0];
+    mount(outlet, html`
+      <section class="page profile">
+        <header class="me">
+          ${meta.avatar_url ? html`<img class="me-pic" src="${meta.avatar_url}" alt="" width="88" height="88" referrerpolicy="no-referrer">` : html`<span class="me-pic" aria-hidden="true">${(name || '6')[0].toUpperCase()}</span>`}
+          <div>
+            <h1 class="sr-only">My profile</h1>
+            <input class="me-name js-name" aria-label="Your name" maxlength="40" placeholder="Add your name" value="${name}" autocomplete="off" spellcheck="false">
+            <p class="muted small">${since ? `On 6climb since ${fmt(since, { month: 'long', year: 'numeric' })}` : ''}${user ? '' : html` · <a href="#/settings">Sign in to keep this on all your devices</a>`}</p>
+          </div>
+        </header>
+
+        <section class="card me-streak">
+          <div class="me-now">${raw(flameSvg(matchMedia('(prefers-reduced-motion: reduce)').matches))}<p><strong>${s.current}</strong><span>${s.current === 1 ? 'day' : 'days'} in a row</span></p></div>
+          <dl class="me-stats">
+            <div><dt>Longest run</dt><dd>${plural(s.longest, 'day')}</dd></div>
+            <div><dt>Days on 6climb</dt><dd>${s.total}</dd></div>
+            <div><dt>Tasks and tests</dt><dd>${attempts().length}</dd></div>
+          </dl>
+          <button class="btn btn-ghost js-share-streak" type="button">Share my streak</button>
+        </section>
+
+        <section class="card">
+          <h2>Last 12 months</h2>
+          ${calendar(days)}
+          <div class="cal-foot">
+            <p class="small js-day" aria-live="polite">Tap a square to see that day.</p>
+            <p class="small muted cal-key"><span>Opened</span>${[1, 2, 3, 4].map((l) => html`<i class="sq sq-${l}"></i>`)}<span>6+ tasks</span></p>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Flags</h2>
+          <ol class="flags">${MILESTONES.map((m) => html`<li class="${s.longest >= m ? 'is-got' : ''}"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M6 3h15l-4 5.5 4 5.5H6z"/><path d="M5 2v25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><strong>${m} days</strong><span>${s.longest >= m ? 'Reached' : `${m - s.current} to go`}</span></li>`)}</ol>
+        </section>
+      </section>`);
+
+    const box = $('.cal-scroll', outlet);
+    box.scrollLeft = box.scrollWidth; // today is on the right
+    $('.js-name', outlet).addEventListener('change', (e) => updateSettings({ name: e.target.value.trim() }));
+    $('.js-name', outlet).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('.js-share-streak', outlet).addEventListener('click', () => shareStreak(s.current));
+    $('.cal-grid', outlet).addEventListener('click', (e) => {
+      const day = e.target.dataset.day;
+      if (!day) return;
+      $$('.is-picked', outlet).forEach((x) => x.classList.remove('is-picked'));
+      e.target.classList.add('is-picked');
+      const count = {};
+      attempts().filter((a) => iso(new Date(a.ts)) === day).forEach((a) => {
+        const t = a.kind === 'test' ? a.title : TASKS[a.task]?.name || a.title;
+        count[t] = (count[t] || 0) + 1;
+      });
+      const list = Object.entries(count).map(([t, c]) => (c > 1 ? `${t} ×${c}` : t)).join(', ');
+      const n = days[day];
+      mount($('.js-day', outlet), html`<strong>${nice(day)}</strong>: ${list || (n === undefined ? 'no visit' : n ? 'lesson or listening drill' : 'opened the app, no tasks')}`);
+    });
+  }
+  draw();
+  const before = currentUser();
+  ready.then((u) => { if (u && u !== before && outlet.isConnected) draw(); });
+}

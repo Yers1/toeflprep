@@ -9,6 +9,7 @@ import { TESTS } from '../../content/index.js';
 import { scoreTest, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
+import { testShareButton, shareTest } from './after-task.js';
 
 const PRACTICE_FOR = {
   reading: ['reading_ctw', 'reading_academic'],
@@ -72,6 +73,7 @@ export default async function report(outlet, { id }) {
             <p class="muted">${fmtDateTime(attempt.ts)}${minutes ? ` · ${minutes} min` : ''}</p>
             <p class="small">Reading and Listening are estimated from the share of correct answers and the module-2 route. Writing and Speaking come from rubric scores${ai.mode === 'off' ? ' (local estimates — add an AI key in Settings for rubric-level scoring)' : ''}. Only ETS issues official scores.</p>
             ${ai.mode !== 'off' && hasUnscored() ? html`<button class="btn btn-primary js-ai-all" type="button">Score Writing & Speaking with AI</button>` : ''}
+            ${headline != null ? testShareButton() : ''}
           </div>
         </header>
 
@@ -97,6 +99,7 @@ export default async function report(outlet, { id }) {
       else drawProductive(el, sec);
     });
     $('.js-ai-all', outlet)?.addEventListener('click', scoreAllWithAi);
+    $('.js-share-test', outlet)?.addEventListener('click', () => shareTest(fmtBand(headline), full ? '' : SECTIONS[detail.sections[0]].name));
   }
 
   function hasUnscored() {

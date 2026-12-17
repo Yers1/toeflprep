@@ -10,6 +10,7 @@ import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
 import { RUBRICS } from '../data/rubrics.js';
+import { shareButton, afterTask } from './after-task.js';
 
 // Inference drill: the bank's academic passages with only the inference and
 // "why does the author mention" questions (the student's weakest types).
@@ -130,12 +131,14 @@ export default function practiceTask(outlet, { task }, query) {
     return etsClock(s);
   };
 
+  const wordOfMouth = () => afterTask(feedback, { task, hash: base + encodeURIComponent(item.id), index: sets.indexOf(item) });
   function nextSetLink() {
     const next = open.length > 1 ? pickSet(task, null, open.filter((s) => s.id !== item.id)) : item;
     return html`<div class="row gap-s wrap">
       <a class="btn btn-primary" href="${base}${encodeURIComponent(next.id)}">Next set</a>
       <a class="btn btn-ghost" href="${base}${encodeURIComponent(item.id)}&r=${Date.now()}">Try this set again</a>
       <a class="btn btn-ghost" href="#/practice">All tasks</a>
+      ${shareButton(task)}
     </div>`;
   }
 
@@ -159,6 +162,7 @@ export default function practiceTask(outlet, { task }, query) {
       </div>
       ${engine.review(item, response, g)}`);
     mount(feedback, nextSetLink());
+    wordOfMouth();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -185,6 +189,7 @@ export default function practiceTask(outlet, { task }, query) {
           : html`<button class="btn btn-primary js-ai" type="button">Get AI rater feedback</button><span class="muted small">Scores all criteria, lists corrections and writes a level-5 version.</span>`}
       </div>
       ${nextSetLink()}`);
+    wordOfMouth();
     $('.js-ai', feedback)?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
@@ -221,6 +226,7 @@ export default function practiceTask(outlet, { task }, query) {
     });
     mount(body, engine.review(item, response, result));
     mount(feedback, nextSetLink());
+    wordOfMouth();
   }
 
   function finishInterview(response) {
@@ -240,6 +246,7 @@ export default function practiceTask(outlet, { task }, query) {
       updateAttempt(attempt.id, { score: { rubric: r.overall }, detail: interviewDetail(response, r) });
     });
     mount(feedback, nextSetLink());
+    wordOfMouth();
   }
 
   const ctx = {

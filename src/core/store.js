@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS = {
 };
 
 function blank() {
-  return { version: 3, attempts: [], external: [], plan: null, settings: { ...DEFAULT_SETTINGS }, seen: {}, cards: {}, custom: [], drill: { speed: 1, lastUsed: {}, log: {} }, course: { lessons: {}, wrong: {} }, official: {} };
+  return { version: 3, attempts: [], external: [], plan: null, settings: { ...DEFAULT_SETTINGS }, seen: {}, cards: {}, custom: [], drill: { speed: 1, lastUsed: {}, log: {} }, course: { lessons: {}, wrong: {} }, official: {}, days: {} };
 }
 
 let cache = null;
@@ -150,6 +150,14 @@ export function seenCount(task, setId) {
   return load().seen?.[task]?.[setId] || 0;
 }
 
+// ---- days the app was opened (core/streak.js) ------------------------------
+
+export function markDay(day) {
+  if (load().days[day]) return;
+  cache.days[day] = 1;
+  persist();
+}
+
 // ---- external tests (taken on ETS, Magoosh, etc.) ---------------------------
 
 export function externalTests() {
@@ -213,7 +221,7 @@ export function mergeData(parsed, { silent = false } = {}) {
   d.external = [...fresh(d.external, parsed.external), ...d.external];
   d.custom.push(...fresh(d.custom, parsed.custom));
   if (!d.plan && parsed.plan) d.plan = parsed.plan;
-  for (const k of ['cards', 'drill', 'course', 'official', 'seen']) if (parsed[k]) d[k] = fill(d[k] || {}, parsed[k]);
+  for (const k of ['cards', 'drill', 'course', 'official', 'seen', 'days']) if (parsed[k]) d[k] = fill(d[k] || {}, parsed[k]);
   if ((parsed.ai?.proUntil || 0) > (d.ai?.proUntil || 0)) Object.assign((d.ai ||= {}), { code: parsed.ai.code, proUntil: parsed.ai.proUntil });
   if (silent) save(); else persist();
   return incoming.length;
