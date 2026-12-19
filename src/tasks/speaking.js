@@ -9,6 +9,14 @@ import { transcriptDiff, rubricResult, scoreChip } from './common.js';
 
 export const INTERVIEW_SECONDS = 45;
 
+// Silence counts as 0, as on the real test. Only when no answer was recognized at
+// all is there no score: then it is almost surely the microphone, not the speaker.
+export const heard = (r) => r.metrics?.words > 0;
+export const average = (items) => (items.some(heard)
+  ? Math.round((items.reduce((a, r) => a + r.overall, 0) / items.length) * 10) / 10
+  : null);
+const NOT_HEARD = html`<p class="notice" role="status">No speech was recognized in this answer, so it counts as 0. Check that the microphone is allowed for 6climb (Chrome or Edge recognize speech best). Or listen to your recording, type what you said above and press "Re-score with edited transcript".</p>`;
+
 function supportNotice() {
   const notes = [];
   if (!support.mic || !support.recorder) notes.push('This browser cannot record audio. Use a recent Chrome, Edge, Safari or Firefox.');
@@ -308,15 +316,15 @@ export const interview = {
 
   assess(item, response) {
     const items = item.questions.map((q, i) => interview.assessOne(q, response?.[i]));
-    const avg = items.reduce((a, r) => a + r.overall, 0) / items.length;
-    return { overall: Math.round(avg * 10) / 10, items, method: 'local' };
+    return { overall: average(items), items, method: 'local' };
   },
 
   review(item, response, result) {
     const res = result || interview.assess(item, response);
+    const n = res.items.filter(heard).length;
     return html`
       <div class="interview-review">
-        <p class="lead">Average: <strong>${res.overall}</strong> / 5 across ${item.questions.length} questions</p>
+        <p class="lead">${res.overall == null ? 'No answer was recognized, so there is no score yet.' : html`Average: <strong>${res.overall}</strong> / 5 across ${item.questions.length} questions${n < item.questions.length ? ` (${item.questions.length - n} not recognized)` : ''}`}</p>
         ${item.questions.map((q, i) => {
           const cap = response?.[i];
           const r = res.items[i];
@@ -336,7 +344,7 @@ export const interview = {
                   <div><dt>Start delay</dt><dd>${m.latency != null ? `${m.latency.toFixed(1)}s` : '—'}</dd></div>
                   <div><dt>Connectors</dt><dd>${m.connectors}</dd></div>
                 </dl>` : ''}
-              <div class="js-result">${rubricResult('speaking_interview', r)}</div>
+              <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : NOT_HEARD}</div>
               <div class="row gap-s"><button class="btn btn-ghost js-rescore" type="button" data-i="${i}">Re-score with edited transcript</button>
                 <button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>
             </section>`;
@@ -348,7 +356,7 @@ export const interview = {
 // Wires the interview review controls: transcript edits, re-scoring, AI.
 export function bindInterviewReview(root, item, response, result, onChange = () => {}) {
   const recompute = () => {
-    result.overall = Math.round((result.items.reduce((a, r) => a + r.overall, 0) / result.items.length) * 10) / 10;
+    result.overall = average(result.items);
     onChange(result);
   };
   root.addEventListener('click', async (e) => {
@@ -359,6 +367,9 @@ export function bindInterviewReview(root, item, response, result, onChange = () 
     const text = section.querySelector('.js-transcript').value.trim();
     response[i] = { ...(response[i] || {}), transcript: text };
     const local = interview.assessOne(item.questions[i], response[i]);
+    if (btn.classList.contains('js-ai') && !heard(local)) {
+      return mount(section.querySelector('.js-result'), html`<p class="error" role="alert">Type what you said first: an empty answer is not sent to the AI rater.</p>${NOT_HEARD}`);
+    }
     if (btn.classList.contains('js-rescore')) {
       result.items[i] = local;
     } else {
@@ -382,7 +393,7 @@ export function bindInterviewReview(root, item, response, result, onChange = () 
       }
       btn.textContent = 'AI scored';
     }
-    mount(section.querySelector('.js-result'), rubricResult('speaking_interview', result.items[i]));
+    mount(section.querySelector('.js-result'), heard(result.items[i]) ? rubricResult('speaking_interview', result.items[i]) : NOT_HEARD);
     recompute();
   });
 }
