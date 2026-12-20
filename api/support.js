@@ -11,6 +11,17 @@
 const { SUPABASE_URL: SB, SUPABASE_SERVICE_ROLE_KEY: KEY, DEEPSEEK_API_KEY: DEEPSEEK, PRO_SECRET } = process.env;
 const AI_PER_DAY = 20;
 const THREAD = /^[\w-]{16,64}$/;
+// A new thread id resets the daily AI cap, so also cap messages per IP.
+// ponytail: per-instance only, like /api/evaluate; the prepaid DeepSeek balance is the real cap.
+const PER_IP_HOUR = 30;
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 3600_000);
+  list.push(now);
+  hits.set(ip, list);
+  return list.length > PER_IP_HOUR;
+}
 
 async function db(path, opts = {}) {
   const r = await fetch(`${SB}/rest/v1/${path}`, {
@@ -75,8 +86,9 @@ export default async function handler(req, res) {
         const rows = await db('support_messages?select=thread,role,text,meta,created_at&order=id.desc&limit=1000');
         const threads = new Map();
         for (const m of rows) {
-          const t = threads.get(m.thread) || { thread: m.thread, last: m.created_at, preview: m.text, count: 0, waiting: null };
+          const t = threads.get(m.thread) || { thread: m.thread, last: m.created_at, preview: '', count: 0, waiting: null };
           t.count++;
+          if (!t.preview && m.role === 'user') t.preview = m.text; // the learner's latest words, not the AI's
           // Rows come newest first: the first handoff or admin reply seen decides.
           if (t.waiting === null && m.role === 'admin') t.waiting = false;
           if (t.waiting === null && m.meta?.human) t.waiting = true;
@@ -98,6 +110,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ messages: await thread(id) });
     }
 
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    if (limited(ip)) return res.status(429).json({ error: 'Too many messages. Try again in an hour.' });
     const where = String(b.where || '').slice(0, 120) || undefined;
     await add({ thread: id, role: 'user', text, meta: where ? { where } : null });
     const history = await thread(id);
