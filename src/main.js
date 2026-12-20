@@ -27,7 +27,8 @@ const routes = [
   { path: /^\/criteria\/?$/, view: () => import('./views/criteria.js'), nav: 'criteria', title: 'Scoring criteria' },
   { path: /^\/plan\/?$/, view: () => import('./views/plan.js'), nav: 'plan', title: 'Study plan' },
   { path: /^\/resources\/?$/, view: () => import('./views/resources.js'), nav: 'resources', title: 'Resources' },
-  { path: /^\/feedback\/?$/, view: () => import('./views/feedback.js'), nav: 'feedback', title: 'Feedback' },
+  { path: /^\/(help|feedback)\/?$/, view: () => import('./views/help.js'), nav: 'help', title: 'Help' },
+  { path: /^\/admin\/?$/, view: () => import('./views/admin.js'), nav: 'admin', title: 'Help chats' },
   { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
   { path: /^\/profile\/?$/, view: () => import('./views/profile.js'), nav: 'profile', title: 'My profile' },
@@ -177,3 +178,4 @@ applyTheme();
 checkIn(); // today counts before anything is drawn
 streakChip();
 render();
+import('./views/help.js').then((h) => h.checkReplies()).then((dot) => dot && $('[data-nav="help"]')?.classList.add('has-dot'));

@@ -1148,3 +1148,15 @@ input.me-name:hover { border-color: var(--line-strong); }
 @media (prefers-reduced-motion: no-preference) {
   .cal-grid .sq:not(.sq-0) { animation: sq-in .45s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--w) * 9ms); }
 }
+
+/* Help chat */
+.chat { display: grid; gap: 1rem; }
+.chat-log { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; max-height: 60vh; overflow-y: auto; }
+.msg { max-width: 85%; padding: .6rem .85rem; border-radius: 14px; background: var(--surface-2); }
+.msg p { margin: .2rem 0 0; white-space: pre-wrap; }
+.msg-user { justify-self: end; background: var(--ink); color: var(--surface); }
+.msg-user .muted { color: inherit; opacity: .7; }
+.msg-admin { border: 2px solid var(--ink); }
+.chat-form { display: grid; gap: .5rem; }
+.admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.nav a.has-dot span::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: .35rem; border-radius: 50%; background: #e5484d; vertical-align: middle; }
