@@ -11,6 +11,7 @@ const PUBLISHED = '2026-12-06';
 // Change by hand, only after the guides' text changes and the facts are checked against ETS again.
 const UPDATED = '2026-12-06';
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
+const RU_TASKS = '2026-12-21'; // the 12 Russian task guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const text = (h) => h.replace(/<br>/g, '\n').replace(/<\/(p|li|div|tr)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 
@@ -33,8 +34,8 @@ const SECTIONS = {
   speaking: { name: 'Speaking', meta: '~8 minutes · 11 items · no preparation time' },
 };
 
-const rubric = (rows) => `<table><thead><tr><th>Score</th><th>What it looks like</th></tr></thead><tbody>${rows.map(([s, t]) => `<tr><td><b>${s}</b></td><td>${t}</td></tr>`).join('')}</tbody></table>`;
-const mcq = (q, opts, right, why) => `<div class="q"><p><b>${q}</b></p><ol type="A">${opts.map((o, i) => `<li${i === right ? ' class="ok"' : ''}>${o}</li>`).join('')}</ol><p class="why"><b>Answer: ${'ABCD'[right]}.</b> ${why}</p></div>`;
+const rubric = (rows, head = ['Score', 'What it looks like']) => `<table><thead><tr><th>${head[0]}</th><th>${head[1]}</th></tr></thead><tbody>${rows.map(([s, t]) => `<tr><td><b>${s}</b></td><td>${t}</td></tr>`).join('')}</tbody></table>`;
+const mcq = (q, opts, right, why, ans = 'Answer') => `<div class="q"><p><b>${q}</b></p><ol type="A">${opts.map((o, i) => `<li${i === right ? ' class="ok"' : ''}>${o}</li>`).join('')}</ol><p class="why"><b>${ans}: ${'ABCD'[right]}.</b> ${why}</p></div>`;
 
 const TASKS = [
   // ── Reading ─────────────────────────────────────────────────────────
@@ -275,7 +276,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 32px;display:grid;gap:12px;f
 const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><g fill="#6ea8f5"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>';
 
 const SCALE = { en: '/toefl-2026/score-scale', ru: '/ru/toefl-2026/score-scale' };
-const taskLinks = ['reading', 'listening', 'writing', 'speaking'].map((s) => `<div><b>${s[0].toUpperCase()}${s.slice(1)}</b>${TASKS.filter((t) => t.section === s).map((t) => `<a href="/toefl-2026/${t.slug}">${t.name}</a>`).join('')}</div>`).join('\n');
+const taskLinks = (lang) => ['reading', 'listening', 'writing', 'speaking'].map((s) => `<div><b>${s[0].toUpperCase()}${s.slice(1)}</b>${TASKS.filter((t) => t.section === s).map((t) => `<a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026/${t.slug}">${t.name}</a>`).join('')}</div>`).join('\n');
 
 const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb.toefl/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
@@ -334,7 +335,7 @@ ${faqHtml}
 <div class="contact"><p>${ui.ask} <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
 <div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
 <div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${SCALE[lang]}">${ui.scale}</a>${ui.other}</div>
-${taskLinks}</div>
+${taskLinks(lang)}</div>
 <p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
 </footer>
 <script type="module">import { track } from '/src/core/track.js'; track('$pageview', { route: 'guide:${slug}' });</script>
@@ -354,6 +355,7 @@ for (const t of TASKS) {
   const siblings = TASKS.filter((x) => x !== t);
   const body = `<h1>TOEFL 2026 ${t.name}: format, example and tips</h1>
 <p class="lead">${t.intro}</p>
+<p class="small"><a href="/ru/toefl-2026/${t.slug}" hreflang="ru" lang="ru">Этот гайд на русском</a></p>
 <h2>Format</h2>
 <table><tbody><tr><th>Section</th><td>${sec.name} (${sec.meta})</td></tr>${t.format.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
 <h2>How ${t.name} is scored</h2>
@@ -374,7 +376,7 @@ ${cta(t)}
     [`How is ${t.name} scored?`, (t.scoring.match(/<p>(.*?)<\/p>/s) || [, t.scoring])[1].replace(/\s*In short:\s*$/, '').replace(/:\s*$/, '.')],
     [`Where can I practise ${t.name} for free?`, `On 6climb: free ${t.name} sets in the real test format, no signup. <a href="/app#/practice/${t.id}">Start practising</a>.`],
   ];
-  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
   out.push(path);
 }
 
@@ -468,7 +470,7 @@ calc();
 // (time per task), read 2026-12-16. ETS does not say that module 2 caps the score: do not claim it.
 {
   const go = (id, name) => `<a href="/app#/practice/${id}">${name}</a>`;
-  const list = (section, about) => `<ul>${TASKS.filter((t) => t.section === section).map((t) => `<li><b>${t.name}.</b> ${about[t.id]} ${go(t.id, 'Попробовать')}</li>`).join('')}</ul>`;
+  const list = (section, about) => `<ul>${TASKS.filter((t) => t.section === section).map((t) => `<li><b><a href="/ru/toefl-2026/${t.slug}">${t.name}</a>.</b> ${about[t.id]} ${go(t.id, 'Попробовать')}</li>`).join('')}</ul>`;
   const body = `<h1>Новый TOEFL iBT 2026: формат, задания, время и баллы</h1>
 <p class="lead">С 21 января 2026 года TOEFL iBT (по-русски его часто пишут «тоефл») сдают по-новому. Баллы теперь от 1 до 6, в Speaking не осталось ни одного старого задания, а Reading и Listening подстраиваются под твой уровень.</p>
 <p>Если готовишься по старому учебнику, сразу пропусти в нём все четыре задания Speaking и Integrated Writing, где надо было пересказывать текст и лекцию. На экзамене их больше нет.</p>
@@ -619,6 +621,232 @@ fromOld(); fromSections();
   writeFileSync('ru/toefl-2026/score-scale.html', page({ path: SCALE.ru, slug: 'ru-score-scale', lang: 'ru', published: RU_UPDATED, updated: RU_UPDATED, alt: SCALE, title: 'Баллы TOEFL 2026: калькулятор, перевод из 120 в 1–6 и IELTS | 6climb', desc: 'Переведи балл TOEFL из 0–120 в новую шкалу 1–6 и посчитай общий балл по секциям. Таблицы ETS: CEFR, IELTS и сколько теперь нужно, если вуз просит 80, 90 или 100.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru], ['Баллы', SCALE.ru]], body, faq, sources: [ETS.scores, ETS.scale] }));
 }
 
+// Russian task guides: a translation of the English guides above, no new facts. Example items stay in
+// English (as on the test); explanations, tips and FAQ are Russian. example(p) gets the English passages.
+const SEC_RU = { reading: 'около 30 минут · около 50 вопросов · адаптивная, 2 модуля', listening: 'около 29 минут · около 47 вопросов · адаптивная, 2 модуля', writing: 'около 23 минут · 12 заданий · 3 типа заданий', speaking: 'около 8 минут · 11 заданий · без времени на подготовку' };
+const RUB_RU = ['Балл', 'Как это выглядит'];
+const AUTO = ['Оценка', 'Автоматическая'];
+const mcqRu = (q, opts, right, why) => mcq(q, opts, right, why, 'Ответ');
+const RU = {
+  'complete-the-words': {
+    desc: 'Complete the Words в TOEFL 2026: короткий научный абзац, у примерно 10 слов стёрта вторая половина. Формат, как оценивают, пример с ответами и советы.',
+    intro: 'Complete the Words — первое задание Reading в новом TOEFL iBT. На экране короткий научный абзац. Первое предложение целое, а дальше примерно у десяти слов стёрта вторая половина, и ты дописываешь недостающие буквы. Задание проверяет сразу словарь, орфографию и грамматику в контексте.',
+    format: [['Текст', 'Научный абзац на 70–100 слов'], ['Пропуски', 'Около 10 слов, у каждого нет второй половины'], ['Ответ', 'Впечатать недостающие буквы'], AUTO],
+    scoring: '<p>Ответы однозначные, поэтому задание проверяет компьютер. Слово засчитывают, только если оно написано без ошибок и подходит к предложению: правильное слово в неправильной форме (<i>walk</i> вместо <i>walks</i>) не засчитают.</p>',
+    example: (p) => `${p[0]}
+<p class="why"><b>Ответы:</b> finds, source, returns, hive, walks, figure, pattern, angle, central, shows. Обрати внимание на грамматические подсказки: после <i>a bee that fi___</i> нужен глагол в единственном числе настоящего времени (<i>finds</i>), а <i>sh___</i> после подлежащего <i>the angle</i> может быть только <i>shows</i>, не <i>show</i>.</p>`,
+    tips: [
+      'Внимательно прочитай первое, целое предложение: оно задаёт тему, а тема сужает выбор в каждом пропуске.',
+      'Прежде чем угадывать слово, реши по соседним словам, какая часть речи нужна: существительное, глагол или прилагательное.',
+      'Проверяй окончания: согласование подлежащего и сказуемого (<i>-s</i>), множественное число, прошедшее время <i>-ed</i>. Чаще всего баллы теряют на верном слове в неверной форме.',
+      'Орфография считается. Потренируйся писать научные слова, которые ты знаешь по смыслу, но редко пишешь: <i>environment, significant, necessary, occurrence</i>.',
+      'Не застревай на одном пропуске. Сначала заполни лёгкие: готовое предложение часто подсказывает трудное слово.',
+    ],
+  },
+  'read-in-daily-life': {
+    desc: 'Read in Daily Life в TOEFL 2026: короткие тексты из жизни (объявления, письма, меню, расписания) и 2–3 вопроса к каждому. Формат, пример с ответами и советы.',
+    intro: 'В Read in Daily Life короткие ненаучные тексты, которые встречаются где угодно: объявление на двери, письмо, меню, расписание, пост в соцсети. К каждому тексту два или три вопроса с выбором ответа: о деталях, о цели текста и о том, что из него следует.',
+    format: [['Тексты', 'Объявления, письма, меню, расписания, посты (15–150 слов)'], ['Вопросы', '2–3 к тексту, выбор ответа'], ['Навыки', 'Детали, цель, вывод'], AUTO],
+    scoring: '<p>У каждого вопроса один правильный ответ, проверяет компьютер. Неправильные варианты обычно повторяют слова из текста, но меняют одну деталь: дату, условие, кто что делает.</p>',
+    example: (p) => `${p[0]}
+${mcqRu('What is the notice mainly about?', ['New library opening hours', 'A change in how study rooms are reserved', 'The location of the front desk', 'An increase in the number of study rooms'], 1, 'Главное предложение: с 3 марта комнаты «can only be booked online». Остальные варианты упоминают то, что есть в объявлении или звучит правдоподобно, но ни один не говорит о том, что меняется.')}
+${mcqRu('What will most likely happen to a student who arrives 20 minutes after their booking starts?', ['Their booking will be extended', 'They will have to pay a fee', 'The room may be given to someone else', 'They must book again 48 hours later'], 2, 'Комнаты, которые не заняли в течение 15 минут, «will be released to other students». Это вопрос на вывод: про 20 минут в тексте ничего нет, ты применяешь правило.')}`,
+    tips: [
+      'Сначала прочитай вопрос, потом найди в тексте одну строку, которая на него отвечает. Тексты короткие, перечитывать их почти никогда не нужно.',
+      'Ищи мелкие подмены в неправильных вариантах: другой день, «must» вместо «can», верное действие, которое делает не тот человек.',
+      'В вопросах о цели («Why was this email written?») смотри на первую и последнюю строки: там автор говорит, чего хочет.',
+      'Выучи слова бытовых текстов: <i>refund, deadline, valid, in advance, upon request, subject to availability</i>.',
+    ],
+  },
+  'read-an-academic-passage': {
+    desc: 'Read an Academic Passage в TOEFL 2026: текст примерно на 200 слов и 5 вопросов на главную мысль, детали, вывод, лексику и цель автора. Формат, пример и стратегия.',
+    intro: 'Read an Academic Passage ближе всего к старому TOEFL Reading, но намного короче: около 200 слов на университетскую тему и пять вопросов. Вопросы бывают на главную мысль, детали, вывод, значение слова в контексте и цель автора.',
+    format: [['Текст', 'Научный текст, около 200 слов'], ['Вопросы', '5, выбор ответа'], ['Типы', 'Главная мысль, деталь, вывод, лексика, цель'], AUTO],
+    scoring: '<p>Каждый вопрос проверяет компьютер, один балл за правильный ответ. Reading адаптивный: от результата первого модуля зависит, будет второй сложнее (больше научных текстов) или легче.</p>',
+    example: (p) => `${p[0]}
+${mcqRu('According to the passage, why do cities stay warm at night?', ['Traffic produces more heat after dark', 'Dark surfaces release heat they stored during the day', 'Trees trap warm air near the ground', 'Wind is weaker in cities at night'], 1, 'Во втором предложении сказано, что тёмные поверхности «release the stored heat slowly at night». Про A и D в тексте ничего нет, а в C роль деревьев перевёрнута.')}
+${mcqRu('What can be inferred about white roofs?', ['They work equally well in every city', 'They are the only proven solution', 'Their effect may depend on the local climate', 'They increase the amount of evaporation'], 2, '«Results vary with climate» значит, что эффект не везде одинаковый. Вариант A этому противоречит, а B слишком категоричный.')}`,
+    tips: [
+      'Первое предложение читай медленно: в тексте на 200 слов в нём обычно и есть главная мысль.',
+      'В вопросах на лексику подставь каждый вариант вместо слова и перечитай предложение. Нужен смысл в этом контексте, а не самое частое значение.',
+      'Не доверяй крайним вариантам: <i>only, always, never, all</i>. Научные тексты говорят осторожно (<i>suggest, may, often</i>), и правильные ответы тоже.',
+      'В вопросах на вывод ответ должен следовать из текста, а не из того, что ты сам знаешь о теме.',
+    ],
+  },
+  'listen-and-choose-a-response': {
+    desc: 'Listen and Choose a Response в TOEFL 2026: слышишь одну реплику и выбираешь самый естественный ответ. Как работают непрямые ответы, пример с разбором и советы.',
+    intro: 'В Listen and Choose a Response звучит одна короткая реплика, вопрос или замечание, и ты выбираешь ответ, который подходит лучше всего. Звучит просто, но правильный ответ часто непрямой, как в живой речи: «I’m on the last chapter» вместо «No, not yet».',
+    format: [['Аудио', 'Одна реплика, звучит один раз'], ['Ответ', 'Выбрать самый естественный ответ'], ['Навыки', 'Непрямые ответы, тон, намерение говорящего'], AUTO],
+    scoring: '<p>Один балл за правильный ответ, проверяет компьютер. Неправильные варианты специально звучат похоже: повторяют услышанное слово, отвечают на другой вопрос или стоят не в том времени.</p>',
+    example: (p) => `${p[0]}
+${mcqRu('Choose the best response.', ['The seminar room is on the third floor.', 'I’m on the last chapter.', 'Yes, I read it last Thursday.', 'Reading is my favourite subject.'], 1, 'B отвечает непрямо: человек почти дочитал. A и D просто повторяют слова из вопроса («seminar», «reading»). C похоже на «да», но «last Thursday» не подходит к чтению <i>к</i> этому четвергу.')}`,
+    tips: [
+      'Сначала пойми, что ты услышал: вопрос «да/нет», вопрос с wh-словом, просьбу, предложение или жалобу. Ответ должен подходить именно к этому.',
+      'Осторожно с вариантами, которые повторяют слово из записи. В этом задании повтор чаще ловушка, чем подсказка.',
+      'Жди непрямых ответов. «I have a class until five» может значить «нет» на приглашение.',
+      'Проверяй время: ответ про прошлое не подходит к вопросу про будущее.',
+    ],
+  },
+  'listen-to-a-conversation': {
+    desc: 'Listen to a Conversation в TOEFL 2026: короткий диалог в кампусе или в жизни и 2 вопроса. Формат, пример диалога с вопросами и советы по заметкам.',
+    intro: 'В Listen to a Conversation звучит короткий диалог двух людей, около десяти реплик, в кампусе или в обычной жизни: студент и преподаватель, два однокурсника, покупатель и сотрудник. Потом два вопроса, обычно о том, зачем они разговаривают и что будет дальше.',
+    format: [['Аудио', 'Разговор примерно из 10 реплик'], ['Вопросы', '2, выбор ответа'], ['Навыки', 'Цель, ключевые детали, отношение говорящего'], AUTO],
+    scoring: '<p>Каждый вопрос стоит один балл, проверяет компьютер. Первый вопрос часто о главной цели разговора, второй о детали или о том, что сделает один из говорящих.</p>',
+    example: (p) => `${p[0]}
+${mcqRu('Why does the student talk to the professor?', ['To ask for a higher grade', 'To find a way to do a missed experiment', 'To complain about the lab equipment', 'To change lab partners'], 1, 'Студент пропустил эксперимент и спрашивает «Is there any way I can still do it?»')}
+${mcqRu('What will the student most likely do on Thursday?', ['Hand in the report', 'Meet the professor in her office', 'Do the experiment with the assistant', 'Take a make-up exam'], 2, 'Профессор говорит, что в четверг днём ассистент присмотрит за студентом в лаборатории. На отчёт дают три лишних дня, поэтому A неверно.')}`,
+    tips: [
+      'В первых двух-трёх репликах слушай проблему или просьбу. Почти всегда это и есть ответ на вопрос о цели.',
+      'Замечай смену планов: «Actually…», «Let’s…», «Instead…». Вопросы часто проверяют окончательное решение, а не первое предложение.',
+      'Заметки делай очень короткие: кто, проблема, решение, следующий шаг. Хватит четырёх слов.',
+      'Слушай интонацию: «Well, I guess…» значит сомнение, а вопросы об отношении говорящего держатся на ней.',
+    ],
+  },
+  'listen-to-an-announcement': {
+    desc: 'Listen to an Announcement в TOEFL 2026: объявление в кампусе или на занятии и 2 вопроса о главном и об изменениях. Пример и советы.',
+    intro: 'В Listen to an Announcement один человек делает объявление в кампусе или на занятии: изменилось расписание, появилось новое правило, будет мероприятие. Ты отвечаешь на два вопроса: что главное и что слушателям нужно сделать.',
+    format: [['Аудио', 'Один говорящий, объявление в кампусе или на занятии'], ['Вопросы', '2, выбор ответа'], ['Навыки', 'Главная информация, изменения, инструкции'], AUTO],
+    scoring: '<p>Один балл за вопрос, проверяет компьютер. Обычно в объявлении одно изменение и одна инструкция, и вопросы бьют ровно в них.</p>',
+    example: (p) => `${p[0]}
+${mcqRu('What has changed about the guest lecture?', ['The day', 'The time', 'The location', 'The speaker'], 2, 'Лекцию переносят в главную аудиторию, а про время сказано «the time stays the same».')}
+${mcqRu('What are students asked to do?', ['Sign up again online', 'Bring their student ID', 'Arrive before nine-thirty', 'Read an article in advance'], 1, '«Please bring your student ID.» Девять тридцать относится к тому, когда нужен студенческий, поэтому C — ловушка, собранная из настоящей детали.')}`,
+    tips: [
+      'Лови слова-сигналы изменения: <i>instead, no longer, moving to, has been cancelled, will now</i>.',
+      'Отделяй то, что меняется, от того, что остаётся. Ловушки строят на деталях, которые не поменялись.',
+      'Инструкция обычно в конце: <i>please…, make sure…, don’t forget…</i>.',
+      'Записывай числа и время, как только услышал. Вопросы любят разницу между старым и новым временем.',
+    ],
+  },
+  'listen-to-an-academic-talk': {
+    desc: 'Listen to an Academic Talk в TOEFL 2026: короткая лекция и 4 вопроса на главную мысль, примеры и структуру. Пример с вопросами и советы.',
+    intro: 'Listen to an Academic Talk — короткая лекция профессора на университетскую тему, намного короче лекций в старом TOEFL. К ней четыре вопроса: главная мысль, примеры, которые приводит лектор, как построена лекция и что из неё следует.',
+    format: [['Аудио', 'Короткая лекция, один говорящий'], ['Вопросы', '4, выбор ответа'], ['Навыки', 'Главная мысль, примеры, структура, вывод'], AUTO],
+    scoring: '<p>Каждый вопрос стоит один балл, проверяет компьютер. Лекции чаще встречаются в сложном втором модуле, поэтому они важны для высоких баллов.</p>',
+    example: (p) => `${p[0]}
+${mcqRu('What is the talk mainly about?', ['How birds find food', 'The advantages of migrating at night', 'Why warblers eat insects', 'How weather affects bird songs'], 1, 'Тему лектор называет в первом предложении, а потом перечисляет три преимущества.')}
+${mcqRu('Why does the professor mention warblers?', ['To give an example of the third advantage', 'To compare day and night migration', 'To introduce a new topic', 'To correct a mistake in the video'], 0, 'Славки (warblers) летят ночью, а днём кормятся, и это иллюстрирует третий пункт. Вопросы о том, <i>зачем</i> приведён пример, встречаются часто.')}`,
+    tips: [
+      'Тему почти всегда называют в первых одном-двух предложениях. Не пропусти начало, разглядывая экран.',
+      'Слушай слова структуры: <i>first, second, another reason, for example, take…, in contrast</i>. На них строятся вопросы о структуре лекции.',
+      'Когда лектор приводит пример, спроси себя, какой пункт он подкрепляет. Ровно это и спрашивает вопрос «why does the professor mention…».',
+      'Заметки: тема, потом пункты по номерам, пример рядом со своим пунктом.',
+    ],
+  },
+  'build-a-sentence': {
+    desc: 'Build a Sentence в TOEFL 2026: собери ответ на короткое сообщение из карточек со словами. 10 заданий примерно за 6 минут. Формат, разобранные примеры, грамматика и советы.',
+    intro: 'Build a Sentence — первое задание Writing. Тебе пишут короткое сообщение, а ты отвечаешь, расставляя карточки со словами в правильном порядке. В некоторых заданиях есть лишняя карточка. В основном проверяется порядок слов: вопросы, косвенные вопросы («Do you know where…»), отрицания и времена.',
+    format: [['Заданий', '10'], ['Время', 'Около 6 минут на все 10 (оценка: ETS называет только время всей секции)'], ['Ответ', 'Перетащить карточки в нужном порядке; иногда одна лишняя'], ['Оценка', 'Автоматическая, каждое задание верно или неверно']],
+    scoring: '<p>Каждое задание проверяет компьютер. По данным подготовительных материалов, частичных баллов нет: одна карточка не на месте, и задание не засчитано. Поэтому точность важнее скорости: 10 заданий примерно за шесть минут — это около 35 секунд на каждое.</p>',
+    example: () => `<div class="q"><p><b>Сообщение:</b> “The team meeting has been moved to tomorrow.”</p><p>Карточки: <span class="tile">can</span> <span class="tile">you</span> <span class="tile">tell me</span> <span class="tile">where</span> <span class="tile">it</span> <span class="tile">will be</span> <span class="tile">is</span></p><p class="why"><b>Ответ:</b> “Can you tell me where it will be?” Лишняя карточка — <i>is</i>. После <i>tell me where</i> порядок слов как в утверждении (<i>it will be</i>), а не как в вопросе (<i>will it be</i>). Этот косвенный вопрос — самая частая ловушка задания.</p></div>
+<div class="q"><p><b>Сообщение:</b> “Did you find the book you needed?”</p><p>Карточки: <span class="tile">the library</span> <span class="tile">had</span> <span class="tile">already</span> <span class="tile">lent</span> <span class="tile">it</span> <span class="tile">out</span></p><p class="why"><b>Ответ:</b> “No, the library had already lent it out.” Посмотри, где стоит <i>already</i> (между <i>had</i> и причастием) и где местоимение во фразовом глаголе: <i>lent it out</i>, никогда <i>lent out it</i>.</p></div>`,
+    tips: [
+      'Сначала прочитай сообщение: твоё предложение должно на него отвечать, а время в сообщении обычно подсказывает время ответа.',
+      'В косвенных вопросах порядок слов как в утверждении: <i>Do you know where <b>the station is</b>?</i>, а не <i>where is the station</i>. Одно это правило решает многие задания.',
+      'Найди лишнюю карточку до того, как начнёшь. Обычно это второй вспомогательный глагол (<i>is</i> / <i>does</i>) или слово не в той форме.',
+      'Запомни, где стоят наречия: <i>already, never, still, just</i> идут между вспомогательным и основным глаголом.',
+      'Местоимение ставится внутрь фразового глагола: <i>turn it off, pick her up</i>.',
+    ],
+  },
+  'write-an-email': {
+    desc: 'Write an Email в TOEFL 2026: 7 минут, одно письмо, три обязательных пункта, оценка 0–5. Официальные критерии простыми словами, образец ответа и советы.',
+    intro: 'В Write an Email дают короткую ситуацию из университетской или обычной жизни и три пункта, которые письмо должно раскрыть: что-то объяснить, о чём-то попросить, что-то предложить. На всё 7 минут. Письмо оценивают по шкале 0–5: насколько оно достигает цели, какой в нём язык и подходит ли тон.',
+    format: [['Заданий', '1 письмо'], ['Время', '7 минут'], ['Задача', 'Ситуация и 3 пункта, которые надо раскрыть'], ['Оценка', '0–5 по критериям ETS']],
+    scoring: `<p>Критерии ETS смотрят на четыре вещи: <b>раскрытие</b> (все три пункта есть и развиты, а не просто упомянуты), <b>синтаксис и выбор слов</b> (разные конструкции, точная лексика), <b>социальные нормы</b> (вежливость, подходящий стиль, понятный порядок просьб) и <b>точность</b> (ошибки в грамматике и лексике). Коротко:</p>
+${rubric([['5', 'Задача решена полностью: ясно, убедительно, язык под контролем, ошибок почти нет, кроме мелких опечаток'], ['4', 'В целом решена: деталей достаточно, предложения разнообразные, тон в основном уместный, ошибок мало'], ['3', 'Решена частично: почти всё сделано, но местами непонятно; средний запас средств; заметные ошибки в структуре или тоне'], ['2', 'В основном не решена: мало деталей или они не по делу, однообразные предложения, ошибки копятся'], ['1', 'Не решена: телеграфный стиль, частые серьёзные ошибки, язык в основном скопирован из задания'], ['0', 'Пусто, не по теме, не на английском или скопировано']], RUB_RU)}<p class="small">Пересказ <a href="${ETS.writing}">критериев ETS для Writing (PDF)</a>.</p>`,
+    example: (p) => `${p[0]}
+${p[1]}
+<p class="why">Почему это работает: каждый пункт раскрыт деталью (экзамен перенесли, свободна после 15-го, плакаты и список записи); тон дружелюбный, но вежливый; предложения разные. Около 120 слов, за 7 минут это успеваешь спокойно.</p>`,
+    tips: [
+      'Раскрой все три пункта, каждый в отдельном коротком абзаце. Пропущенный пункт или пункт в одно слово — самый быстрый способ опуститься на целую ступень шкалы.',
+      'Подкрепи каждый пункт одной конкретной деталью: датой, причиной, примером. «I can help» слабее, чем «I can make posters».',
+      'Подбирай стиль под адресата: профессору нужно «Dear Professor Kim» и вежливые непрямые просьбы (<i>Would it be possible…</i>), другу нет.',
+      'Не копируй предложения из задания, перефразируй их. За скопированный текст оценку прямо снижают.',
+      'Оставь минуту, чтобы перечитать: согласование, артикли и пропущенный <i>be</i>. Эти ошибки проверяющие замечают первыми.',
+    ],
+  },
+  'academic-discussion': {
+    desc: 'Academic Discussion в TOEFL 2026: 10 минут, от 100 слов, оценка 0–5. Критерии ETS простыми словами, образец ответа и простая структура.',
+    intro: 'В Writing for an Academic Discussion ты видишь онлайн-обсуждение на занятии: профессор задаёт вопрос, двое студентов отвечают. За 10 минут ты пишешь свой пост: высказываешь мнение и обосновываешь его. ETS советует писать не меньше 100 слов.',
+    format: [['Заданий', '1 пост'], ['Время', '10 минут'], ['Объём', 'Рекомендуется от 100 слов'], ['Оценка', '0–5 по критериям ETS']],
+    scoring: `<p>Критерии ETS оценивают три вещи: <b>уместность и раскрытие</b> (ясный вклад в обсуждение, подкреплённый объяснениями, примерами или деталями), <b>разнообразие предложений и точность лексики</b> и <b>правильность</b>.</p>
+${rubric([['5', 'Уместный, очень ясный вклад; хорошо развитые объяснения и примеры; разные конструкции, точные слова; ошибок почти нет'], ['4', 'Уместно и легко читается; раскрыто достаточно; ошибок мало'], ['3', 'В основном по теме; части объяснения или примера нет или она неясна; заметные ошибки'], ['2', 'Попытка есть, но мысли слабо развиты или лишь отчасти по теме; бедный набор средств; много ошибок'], ['1', 'Слова и фразы без связных мыслей; в основном скопировано из задания'], ['0', 'Пусто, не по теме или скопировано']], RUB_RU)}<p class="small">Пересказ <a href="${ETS.writing}">критериев ETS для Writing (PDF)</a>.</p>`,
+    example: (p) => `${p[0]}
+${p[1]}
+<p class="why">Почему это работает: позиция видна с первого предложения, есть новый довод, которого не было у других студентов (кому на самом деле выгодно), конкретный пример из города автора и короткий ответ другому студенту. Около 130 слов.</p>`,
+    tips: [
+      'Назови свою позицию в первом предложении. Проверяющему не нужно её искать.',
+      'Добавь что-то новое. Пересказ довода Kenji или Amara другими словами — самая частая причина тройки.',
+      'Подкрепи одну главную причину конкретным примером (твой город, твоя школа, цифра, в которой ты уверен), а не перечисляй три тонкие причины.',
+      'Коротко упомяни одного из студентов (<i>Kenji is right that…, but…</i>), чтобы было видно, что ты участвуешь в обсуждении.',
+      'Целься в 110–150 слов. Длиннее не значит лучше, если падает точность.',
+    ],
+  },
+  'listen-and-repeat': {
+    desc: 'Listen and Repeat в TOEFL 2026: 7 предложений, каждое повторить слово в слово, без подготовки. Как оценивают по шкале 0–5, примеры и советы, как запомнить длинное предложение.',
+    intro: 'Listen and Repeat — первое задание Speaking. Ты в одной обстановке, например в библиотеке кампуса, и слышишь семь предложений по одному, каждое длиннее предыдущего. После каждого повторяешь его как можно точнее. Времени на подготовку нет.',
+    format: [['Заданий', '7 предложений, одна обстановка'], ['Подготовка', 'Нет'], ['Время на ответ', 'Около 8–12 секунд, на длинные предложения больше'], ['Оценка', '0–5 за каждое предложение']],
+    scoring: `<p>Критерий один: насколько точно и понятно ты повторил предложение.</p>
+${rubric([['5', 'Точный повтор, всё понятно'], ['4', 'Смысл сохранён, мелкие отличия: одно-два служебных слова, близкий синоним одного значимого слова, время или окончание множественного числа, два слова поменялись местами'], ['3', 'Большая часть предложения и большинство значимых слов на месте, но смысл меняется; местами трудно понять'], ['2', 'Большой части нет; обрывок, а не предложение'], ['1', 'Несколько слов или почти ничего не понятно'], ['0', 'Нет ответа, не по-английски или «I don’t know»']], RUB_RU)}<p class="small">Пересказ <a href="${ETS.speaking}">критериев ETS для Speaking (PDF)</a>.</p>`,
+    example: (p) => `${p[0]}
+<p class="why">Если на предложение 7 сказать «If you need help finding an article, ask at the information desk on the second floor», смысл сохранён с одним мелким изменением, это скорее всего 4. А «Ask at the desk on the second floor» теряет половину предложения и получит максимум 2.</p>`,
+    tips: [
+      'Слушай смысл, а не отдельные слова. Понятое предложение повторить намного легче, чем набор звуков.',
+      'Начинай говорить сразу. Пока ждёшь, конец предложения стирается из памяти.',
+      'Сохраняй структуру, даже если потерял слово: целое предложение с одним синонимом получит больше, чем идеальная первая половина.',
+      'Не глотай маленькие слова и окончания: <i>the, to, -s, -ed</i>. Их изменение тоже стоит баллов.',
+      'Тренируйся шэдоуингом: включи предложение, пауза, повтори, сравни. Десять минут каждый день дают больше, чем одно длинное занятие раз в неделю.',
+    ],
+  },
+  'take-an-interview': {
+    desc: 'Take an Interview в TOEFL 2026: 4 вопроса на одну тему, по 45 секунд, без подготовки. Четыре критерия оценки, пример структуры ответа и советы.',
+    intro: 'В Take an Interview интервьюер задаёт четыре вопроса на одну тему. Вопросы идут от личных («How do you usually study?») к более общим («Should schools ban phones?»). На каждый отвечаешь 45 секунд, без времени на подготовку.',
+    format: [['Заданий', '4 вопроса на одну тему'], ['Подготовка', 'Нет'], ['Время на ответ', '45 секунд на каждый'], ['Оценка', '0–5 за каждый ответ']],
+    scoring: `<p>Ответы оценивают по четырём критериям: <b>раскрытие темы</b> (по теме, развито, мысли связаны), <b>беглость</b> (естественный темп; частые или долгие паузы и «эээ» снижают оценку), <b>понятность</b> (произношение, ритм и интонация передают смысл) и <b>владение языком</b> (запас и точность грамматики и лексики).</p>
+${rubric([['5', 'Полностью отвечает на вопрос, ясно и бегло; хорошо развито; естественный темп; легко понять; точная грамматика и лексика'], ['4', 'Отвечает достаточно ясно; развито, но связей может не хватать; небольшие паузы; некоторые слова понимаешь с усилием'], ['3', 'Отвечает ограниченно; рваный темп, много «uh/um»; местами трудно понять; бедная лексика'], ['2', 'Слабая связь с вопросом, почти не развито или повторяет вопрос; часто трудно понять'], ['1', 'Связано с вопросом лишь отдалённо; отдельные слова; почти ничего не понятно'], ['0', 'Нет ответа, не по-английски или «I don’t know»']], RUB_RU)}<p class="small">Пересказ <a href="${ETS.speaking}">критериев ETS для Speaking (PDF)</a>.</p>`,
+    example: (p) => `${p[0]}
+${p[1].replace('A 45-second answer to question 4:', 'Ответ на вопрос 4 за 45 секунд:')}`,
+    tips: [
+      'Держись простой схемы: ответ одним предложением, одна причина, один конкретный пример, одно завершающее предложение. Так 45 секунд заполняются естественно.',
+      'Отвечай на заданный вопрос. В общих вопросах ясное мнение лучше взвешенного, но расплывчатого ответа.',
+      'Заменяй «uh/um» короткими связками: <i>For example…, The main reason is…, That’s why…</i>',
+      'Закончил раньше — добавь вторую деталь, а не замолкай: тишина в конце снижает беглость.',
+      'Запиши себя и послушай один раз. Почти все находят свои две-три повторяющиеся грамматические ошибки уже в первой записи.',
+    ],
+  },
+};
+
+const ruOut = [];
+for (const t of TASKS) {
+  const r = RU[t.slug];
+  const sec = SECTIONS[t.section];
+  const path = `/ru/toefl-2026/${t.slug}`;
+  const p = (t.example.match(/<p class="passage[^"]*">[\s\S]*?<\/p>/g) || []).map((x) => x.replace('<b>You hear:</b>', '<b>Звучит:</b>').replace('<b>Situation:</b>', '<b>Ситуация:</b>'));
+  const siblings = TASKS.filter((x) => x !== t);
+  const body = `<h1>${t.name} в TOEFL 2026: формат, пример и советы</h1>
+<p class="lead">${r.intro}</p>
+<p class="small"><a href="/toefl-2026/${t.slug}" hreflang="en" lang="en">This guide in English</a></p>
+<h2>Формат</h2>
+<table><tbody><tr><th>Секция</th><td>${sec.name} (${SEC_RU[t.section]})</td></tr>${r.format.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+<h2>Как оценивают ${t.name}</h2>
+${r.scoring}
+<h2>Пример</h2>
+<p class="small">Наше тренировочное задание в стиле настоящего, не вопрос ETS. Само задание на английском, как на экзамене.</p>
+${r.example(p)}
+<h2>Советы</h2>
+<ul>${r.tips.map((x) => `<li>${x}</li>`).join('')}</ul>
+<div class="cta"><p><b>Потренируй ${t.name} прямо сейчас, бесплатно.</b> Бесплатные наборы в формате настоящего экзамена${t.section === 'writing' && t.id !== 'writing_sentence' ? ', с разбором ИИ по критериям ETS (3 бесплатные проверки в неделю)' : ''}${t.section === 'speaking' ? ', ответы записываются прямо в браузере' : ''}. Без регистрации.</p><a class="btn" href="/app#/practice/${t.id}">Начать тренировку</a></div>
+<h2>Другие задания TOEFL 2026</h2>
+<ul class="grid">${siblings.filter((x) => x.section === t.section).concat(siblings.filter((x) => x.section !== t.section)).slice(0, 6).map((x) => `<li><a href="/ru/toefl-2026/${x.slug}">${x.name}<span>${SECTIONS[x.section].name}</span></a></li>`).join('')}<li><a href="${SCALE.ru}">Баллы 1–6<span>Калькулятор и перевод из 120</span></a></li><li><a href="${FORMAT.ru}">Формат TOEFL 2026<span>Все 12 заданий, время, баллы</span></a></li></ul>`;
+  const faq = [
+    [`Что такое ${t.name} в TOEFL iBT 2026?`, r.intro],
+    [`Какой формат у ${t.name}?`, `${t.name} входит в секцию ${sec.name} (${SEC_RU[t.section]}). ${r.format.map(([k, v]) => `${k}: ${v.replace(/^[А-ЯЁ](?=[а-яё])/, (c) => c.toLowerCase())}`).join('. ')}.`],
+    [`Как оценивают ${t.name}?`, (r.scoring.match(/<p>(.*?)<\/p>/s) || [, r.scoring])[1].replace(/\s*Коротко:\s*$/, '').replace(/:\s*$/, '.')],
+    [`Где бесплатно потренировать ${t.name}?`, `На 6climb: бесплатные наборы ${t.name} в формате настоящего экзамена, без регистрации. <a href="/app#/practice/${t.id}">Начать тренировку</a>.`],
+  ];
+  writeFileSync(`ru/toefl-2026/${t.slug}.html`, page({ path, slug: `ru-${t.slug}`, lang: 'ru', published: RU_TASKS, updated: RU_TASKS, alt: { en: `/toefl-2026/${t.slug}`, ru: path }, title: `${t.name} в TOEFL 2026: формат, пример и советы | 6climb`, desc: r.desc, crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru], [t.name, path]], body, faq, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
+  ruOut.push(path);
+}
+
 // Free full practice test: the page for "TOEFL 2026 practice test free". Facts from the app (content/tests, src/views/tests.js) and the landing pricing.
 {
   const PT = '/toefl-2026/practice-test';
@@ -666,6 +894,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - [TOEFL 2026 score calculators in Russian](${SITE}${SCALE.ru}): old 0–120 to new 1–6, overall band from sections, ETS's IELTS comparison.
 - [TOEFL 2026 score scale and calculator](${SITE}/toefl-2026/score-scale): bands 1–6, CEFR, comparable old 0–120 and 0–30 section scores.
 ${TASKS.map(guideLine).join('\n')}
+${TASKS.map((t) => `- [${t.name} in Russian](${SITE}/ru/toefl-2026/${t.slug}): the same guide for Russian speakers.`).join('\n')}
 
 ## Practice
 - [Practice app](${SITE}/app): every task type in the real test format, free to start, no signup.
@@ -706,10 +935,10 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 `);
 
 // Sitemap
-const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, '/app', ...out, '/privacy'];
+const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') ? '2026-12-21' : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') ? '2026-12-21' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length + 2} pages + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);
