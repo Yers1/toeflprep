@@ -55,6 +55,7 @@ export function build(src, lang) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${RU.title}`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${RU.ogDesc}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${RU.url}`)
+    .replace('/og-share.png', '/og-share-ru.png')
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${RU.url}`)
     .replaceAll('class="logo" href="/"', 'class="logo" href="/ru"');
 }
