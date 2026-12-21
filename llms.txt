@@ -9,6 +9,7 @@ Key facts (checked against ETS on 2026-12-06):
 - Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, answer sheets for all 7 free ETS practice tests and the full course.
 
 ## Guides
+- [Free TOEFL iBT 2026 practice test](https://6climb.com/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](https://6climb.com/toefl-2026): what changed in 2026, sections at a glance, FAQ.
 - [TOEFL iBT 2026 format in Russian](https://6climb.com/ru/toefl-2026): the same facts for Russian speakers, with advice on where to start.
 - [TOEFL 2026 score calculators in Russian](https://6climb.com/ru/toefl-2026/score-scale): old 0–120 to new 1–6, overall band from sections, ETS's IELTS comparison.
