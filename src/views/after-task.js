@@ -36,8 +36,27 @@ export const shareButton = (task) => html`<button class="btn btn-ghost js-share"
 async function share(where, text, hash) {
   const url = `https://6climb.com/app?utm_source=friend${hash}`;
   track('friend_share', { where });
+  // Phone: the system sheet (WhatsApp, Telegram, Instagram...). The link goes separately so the chat shows its preview card.
   if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ text, url }).catch(() => {});
-  try { await navigator.clipboard.writeText(`${text}: ${url}`); toast('Copied. Paste it into a chat.'); } catch { prompt('Copy this link', url); }
+  const full = `${text}: ${url}`, enc = encodeURIComponent;
+  const box = document.createElement('dialog');
+  box.className = 'dialog share-box';
+  mount(box, html`
+    <h2>Send to a friend</h2>
+    <div class="share-row">
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(full)}">WhatsApp</a>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://t.me/share/url?url=${enc(url)}&text=${enc(text)}">Telegram</a>
+      <button class="btn btn-ghost js-copy" type="button">Copy link</button>
+    </div>
+    <button class="btn btn-ghost btn-sm js-close" type="button">Close</button>`);
+  document.body.append(box);
+  box.addEventListener('close', () => box.remove());
+  box.addEventListener('click', async (e) => {
+    if (e.target === box || e.target.closest('.js-close, a')) return box.close();
+    if (!e.target.closest('.js-copy')) return;
+    try { await navigator.clipboard.writeText(full); toast('Copied. Paste it into a chat.'); box.close(); } catch { prompt('Copy this link', url); }
+  });
+  box.showModal();
 }
 
 // Mock test report. Test 1 is the free one, so the friend always gets that.

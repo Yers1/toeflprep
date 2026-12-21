@@ -1,4 +1,4 @@
-// The learner's own page: streak, totals and a year of practice days, one square a day.
+// The learner's own page: streak, totals and 3 months of practice days, one square a day.
 import { html, raw, mount, $, $$ } from '../core/ui.js';
 import { attempts, load, settings, updateSettings } from '../core/store.js';
 import { activity, streak, iso, shift, flameSvg } from '../core/streak.js';
@@ -8,7 +8,7 @@ import { shareStreak } from './after-task.js';
 import { AWARDS, draw as medal, stats, newAwards } from '../core/awards.js';
 import signInWindow from './sign-in.js';
 
-const WEEKS = 53;
+const WEEKS = 13; // about 3 months
 const level = (n) => (n === undefined ? 0 : n === 0 ? 1 : n < 3 ? 2 : n < 6 ? 3 : 4);
 const fmt = (day, opts) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', opts);
 const nice = (day) => fmt(day, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -34,8 +34,8 @@ function calendar(days) {
     }
   }
   // A month that starts right before the next one has no room for its name.
-  const shown = months.filter((x, i) => (months[i + 1]?.w ?? WEEKS) - x.w > 2);
-  return html`<div class="cal-scroll" tabindex="0" role="group" aria-label="The last year: ${plural(Object.keys(days).filter((k) => k >= start).length, 'day')} on 6climb">
+  const shown = months.filter((x, i) => (months[i + 1]?.w ?? WEEKS) - x.w >= 2);
+  return html`<div class="cal-scroll" tabindex="0" role="group" aria-label="The last 3 months: ${plural(Object.keys(days).filter((k) => k >= start).length, 'day')} on 6climb">
     <div class="cal" aria-hidden="true"><div class="cal-months">${shown.map((x) => html`<span style="grid-column:${x.w + 1}">${x.m}</span>`)}</div>
     <div class="cal-days"><span>Mon</span><span>Wed</span><span>Fri</span></div><div class="cal-grid">${cells}</div></div></div>`;
 }
@@ -72,7 +72,7 @@ export default function profile(outlet) {
         </section>
 
         <section class="card">
-          <h2>Last 12 months</h2>
+          <h2>Last 3 months</h2>
           ${calendar(days)}
           <div class="cal-foot">
             <p class="small js-day" aria-live="polite">Tap a square to see that day.</p>

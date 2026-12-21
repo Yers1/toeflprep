@@ -71,7 +71,7 @@ export default function tests(outlet) {
 
         <section class="section-block">
           <h2>Tests taken elsewhere</h2>
-          <p class="muted">Log a score from the free ETS test, TestReady, Magoosh or any other source so the dashboard tracks it alongside your practice here. See <a href="#/resources">Resources</a> for the full list of practice tests.</p>
+          <p class="muted">Log a score from an official ETS practice test or any other source so the dashboard tracks it alongside your practice here.</p>
           <form class="ext-form" autocomplete="off">
             <label class="field"><span>Source</span><input type="text" name="source" required placeholder="e.g. ETS free practice test" maxlength="80"></label>
             <label class="field"><span>Date</span><input name="date" type="date" required></label>
