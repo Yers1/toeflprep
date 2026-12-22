@@ -59,13 +59,18 @@ export async function evaluate(payload) {
     e.quota = true;
     throw e;
   }
+  // A failed check is counted too: until Dec 2026 only the successful ones were visible.
+  const fail = (reason, message) => { track('ai_check_failed', { task: payload.task, reason }); return new Error(message); };
   const r = await fetch('/api/evaluate', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...payload, lang: explainLang(), ...(q.pro && { code: proCode() }) }),
-  });
+  }).catch(() => null);
+  if (!r) throw fail('network', 'No connection to the AI rater. Your answer is saved: check the internet and try again.');
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Server error ${r.status}`);
+  if (!r.ok) throw fail(String(r.status), j.error || `Server error ${r.status}`);
+  // Without a score the learner would see 0 out of 5 for a good text.
+  if (j.score == null || !Number.isFinite(Number(j.score))) throw fail('no_score', 'The AI rater did not return a score. Try again: this check was not counted.');
   useAiCheck();
   track('ai_check', { task: payload.task, plan: q.pro ? 'pro' : 'free' });
   return { ...normalizeResult(j, payload.task, payload), method: 'ai' };

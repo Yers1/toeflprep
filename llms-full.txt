@@ -4,6 +4,9 @@ Source: https://6climb.com/toefl-2026 · updated 2026-12-06 · 6climb is not aff
 
 ## TOEFL iBT 2026 format: FAQ
 
+### What is the new TOEFL pattern in 2026?
+Four sections and 12 task types, about 90 minutes of timed work. Reading and Listening adapt to your answers. Each section is scored from 1 to 6, and the overall score is the average of the four.
+
 ### When did the new TOEFL iBT format start?
 On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.
 
@@ -358,6 +361,76 @@ Thanks for understanding,
 Aliya
 
 Why this works: every point is covered and developed with a detail (the exam moved, free after the 15th, posters and sign-up list); the tone is friendly but polite; sentences vary. It is about 120 words, which fits comfortably in 7 minutes.
+
+A simple template
+
+- Greeting that fits the reader: Dear Professor Lin, or Hi Leo,
+- One or two sentences: who you are, if they may not know, and why you are writing.
+- Point 1 with one concrete detail.
+- Point 2 with one concrete detail.
+- Point 3 with one concrete detail.
+- A short closing line and your name.
+
+Learn the order, not ready-made sentences. The three points change every time, and most of the email has to answer them.
+
+Sample 2: formal, to a professor
+
+Situation: Your laptop broke two days before your biology report is due. Write to Professor Lin. Explain what happened, ask for more time, and offer a way to show the work you have done.
+
+Dear Professor Lin,
+
+I am in your Tuesday biology lab, and I am writing about the report due this Friday. My laptop stopped working last night, and the repair shop needs until Saturday to recover my files.
+
+Could I submit the report on Monday instead? I have only the last section left to write, so Sunday would be enough to finish it.
+
+In the meantime, I could show you my handwritten lab notes and the graphs I printed last week. I can bring them to your office hours on Thursday.
+
+Thank you for considering my request.
+
+Sincerely,
+Maya Torres
+
+Why it works: the request comes after the reason, and it names an exact day. Could I is more polite than Can I, which suits a professor.
+
+Sample 3: formal, to an office
+
+Situation: The heater in your dorm room has been broken for a week, and nobody has answered your first report. Write to the housing office. Describe the problem, explain how it affects you, and ask when it will be fixed.
+
+Hello,
+
+My name is Omar Haddad, and I live in room 214 of Maple Hall. The heater in my room stopped working last Monday. I reported it through the online form the next day, but nobody has come yet.
+
+The room gets very cold at night, so I study in the library until it closes and sleep in a sweater. My roommate has already caught a cold.
+
+Could you tell me when someone will be able to repair it? I am in my room every day after 3 p.m. If it takes longer than two days, could we borrow a portable heater?
+
+Thank you for your help.
+
+Best regards,
+Omar Haddad
+
+Why it works: it is firm but not angry. Look at the word order: when someone will be able, not when will someone be able. A question inside another question keeps normal word order.
+
+Sample 4: informal, to a classmate
+
+Situation: Your classmate Leo invited you to a study group, but you work at that time. Write to Leo. Thank him, explain the problem, and suggest another time.
+
+Hi Leo,
+
+Thanks for inviting me to the economics study group! I’d love to join before the midterm, because I still find the chapter on inflation confusing.
+
+The only problem is the time. I work at the campus café on Wednesdays until 7, so I’d miss most of the meeting.
+
+How about Thursday at 5 instead? There are still a few free study rooms in the library that day. If Thursday doesn’t work for everyone, I could also do Sunday afternoon. I can bring my notes from the last two lectures, too.
+
+Let me know what the group thinks!
+
+See you in class,
+Nina
+
+Why it works: contractions and How about…? sound natural with a friend. The email offers two times, so Leo can choose without writing back twice.
+
+Write your own email now: 7 minutes, no signup
 
 Tips:
 - Cover all three points, each in its own short paragraph. A missing or one-word point is the fastest way to lose a full band.

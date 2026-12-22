@@ -20,6 +20,11 @@ export const support = {
 export const IOS = hasWindow && (/iP(hone|ad|od)/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
+// Android gives the microphone to one user at a time: with a recording open, recognition starts,
+// reports no error and returns no words (PostHog, Dec 2026: 0 words in 4 of 4 answers). A score
+// matters more than a playback, so there recognition works alone, without a recording.
+const ASR_ALONE = hasWindow && !!SR && /Android/.test(navigator.userAgent);
+
 // Safari only: tells iOS whether we are playing or recording, so a question
 // is not played through the quiet earpiece after the microphone was used.
 function audioSession(type) {
@@ -238,6 +243,7 @@ export function beep(freq = 880, ms = 160) {
 // ------------------------------------------------------- Microphone -------
 
 let streamPromise = null;
+let micAllowed = false;
 
 export function getMic() {
   if (!support.mic) return Promise.reject(new Error('Microphone access is not available in this browser.'));
@@ -246,13 +252,15 @@ export function getMic() {
     streamPromise = navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     }).catch((err) => { streamPromise = null; throw err; });
+    streamPromise.then(() => { micAllowed = true; }, () => {});
   }
   return streamPromise;
 }
 
 // iOS keeps playback quiet while a microphone is open, so give it back after each answer.
+// Android: recognition hears nothing while it is open.
 function releaseMic() {
-  if (!IOS || !streamPromise) return;
+  if (!(IOS || ASR_ALONE) || !streamPromise) return;
   streamPromise.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
   streamPromise = null;
   audioSession('playback');
@@ -283,6 +291,14 @@ export class Capture {
 
   async start() {
     audioSession('play-and-record');
+    if (ASR_ALONE && this.useAsr) {
+      if (!micAllowed) await getMic(); // asks for permission; a refusal is reported like everywhere else
+      if (streamPromise) { releaseMic(); await wait(200); }
+      this.startedAt = performance.now();
+      this.active = true;
+      this.startAsr();
+      return this;
+    }
     const stream = await getMic();
     const c = ctx();
     this.source = c.createMediaStreamSource(stream);
@@ -319,8 +335,28 @@ export class Capture {
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
+    if (ASR_ALONE) {
+      rec.onspeechstart = () => this.onLevel(0.08); // no loudness without a recording: the meter only shows "I hear you"
+      rec.onspeechend = () => this.onLevel(0);
+    }
+    let from = this.finals.length; // where the current recognition session begins
     rec.onresult = (e) => {
       let interim = '';
+      if (ASR_ALONE) {
+        // Android repeats the phrase as it grows ("I", "I like", "I like tea"), each one marked final:
+        // rebuild this session from the whole list and let the longer version replace the shorter.
+        const list = [];
+        for (const r of e.results) {
+          const t = r[0].transcript.trim();
+          if (!t) continue;
+          const last = list.at(-1);
+          if (last && t.toLowerCase().startsWith(last.toLowerCase())) list[list.length - 1] = t; else list.push(t);
+        }
+        this.finals.length = from;
+        this.finals.push(...list);
+        this.onTranscript(this.transcript());
+        return;
+      }
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
         if (r.isFinal) {
@@ -344,6 +380,7 @@ export class Capture {
       if (this.active && !this.asrBlocked) {
         // A session cut by a network hiccup never finalizes its interim words; keep them.
         if (this.interim) { this.finals.push(this.interim); this.interim = ''; }
+        from = this.finals.length;
         try { rec.start(); } catch { /* already started */ }
       } else if (this.asrEnded) {
         this.asrEnded();
@@ -362,7 +399,7 @@ export class Capture {
     this.active = false;
     clearInterval(this.sampler);
     const duration = (performance.now() - this.startedAt) / 1000;
-    try { this.source.disconnect(); } catch { /* ignore */ }
+    try { this.source?.disconnect(); } catch { /* ignore */ }
 
     const recorded = new Promise((resolve) => {
       if (!this.recorder || this.recorder.state === 'inactive') return resolve(null);
@@ -394,7 +431,7 @@ export class Capture {
       // For analytics only (no words): why recognition did or did not work.
       diag: { asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
       confidence: conf,
-      timing: analyzeFrames(this.frames),
+      timing: this.source ? analyzeFrames(this.frames) : {}, // no recording: pauses are unknown, not zero
     };
     return this.result;
   }

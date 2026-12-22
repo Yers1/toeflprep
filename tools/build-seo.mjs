@@ -10,6 +10,7 @@ const SITE = 'https://6climb.com';
 const PUBLISHED = '2026-12-06';
 // Change by hand, only after the guides' text changes and the facts are checked against ETS again.
 const UPDATED = '2026-12-06';
+const NEW_PATTERN = '2026-12-22'; // the format hub and Write an Email
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
 const RU_TASKS = '2026-12-21'; // the 12 Russian task guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -23,6 +24,8 @@ const ETS = {
   speaking: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/speaking-rubrics.pdf',
   scale: 'https://www.ets.org/toefl/institutions/ibt/score-scale-update.html',
   overview: 'https://www.ets.org/pdfs/toefl/toefl-ibt-test-overview.pdf',
+  flyer: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/toefl-ibt-updates-flyer-for-students.pdf', // the old structure
+  india: 'https://www.in.ets.org/toefl/test-takers/ibt/register/fees.html', // opened 2026-12-22
   options: 'https://www.ets.org/toefl/test-takers/ibt/about/testing-options.html',
   spec: 'https://www.ets.org/content/dam/ets-org/pdfs/toefl/toefl-ibt-test-specifications-2026.pdf',
 };
@@ -33,6 +36,8 @@ const SECTIONS = {
   writing: { name: 'Writing', meta: '~23 minutes · 12 items · 3 task types' },
   speaking: { name: 'Speaking', meta: '~8 minutes · 11 items · no preparation time' },
 };
+
+const EMAIL_NOW = '/app#/practice/writing_email?set=em-ets-2-lunch';
 
 const rubric = (rows, head = ['Score', 'What it looks like']) => `<table><thead><tr><th>${head[0]}</th><th>${head[1]}</th></tr></thead><tbody>${rows.map(([s, t]) => `<tr><td><b>${s}</b></td><td>${t}</td></tr>`).join('')}</tbody></table>`;
 const mcq = (q, opts, right, why, ans = 'Answer') => `<div class="q"><p><b>${q}</b></p><ol type="A">${opts.map((o, i) => `<li${i === right ? ' class="ok"' : ''}>${o}</li>`).join('')}</ol><p class="why"><b>${ans}: ${'ABCD'[right]}.</b> ${why}</p></div>`;
@@ -170,7 +175,8 @@ ${mcq('Why does the professor mention warblers?', ['To give an example of the th
   },
   {
     slug: 'write-an-email', id: 'writing_email', section: 'writing', name: 'Write an Email',
-    desc: 'TOEFL 2026 Write an Email: 7 minutes, one email, three required points, scored 0–5. The official scoring criteria in plain words, a model answer and tips.',
+    title: 'TOEFL 2026 Write an Email: 4 Samples, Template & Tips | 6climb', updated: NEW_PATTERN,
+    desc: 'Four TOEFL 2026 Write an Email samples with notes, a simple template, the scoring criteria in plain words and free practice. 7 minutes, three points, scored 0–5.',
     intro: 'In Write an Email you get a short situation from university or daily life and three points your email must cover: explain something, ask for something, suggest something. You have 7 minutes. The email is scored on a 0–5 scale for how well it achieves its purpose, its language and its tone.',
     format: [['Items', '1 email'], ['Time', '7 minutes'], ['Task', 'A situation plus 3 points you must cover'], ['Scoring', '0–5 by the ETS rubric']],
     scoring: `<p>The ETS scoring guide looks at four things: <b>elaboration</b> (all three points covered and developed, not just mentioned), <b>syntax and word choice</b> (varied sentences, precise vocabulary), <b>social conventions</b> (polite, right register, clear order of requests) and <b>accuracy</b> (grammar and vocabulary errors). In short:</p>
@@ -178,6 +184,22 @@ ${rubric([['5', 'Fully successful: clear, effective, consistent control of langu
     example: `<p class="passage"><b>Situation:</b> You recently joined your university’s hiking club. The next trip is on the same day as one of your exams. Write to the organizer, Dana. In your email: explain your situation; ask about other trips this month; offer to help the club in some way.</p>
 <p class="passage model">Hi Dana,<br><br>I joined the hiking club two weeks ago and was really looking forward to Saturday’s trip to Pine Ridge. Unfortunately, I’ve just found out that my statistics exam was moved to that morning, so I won’t be able to come.<br><br>Are there any other trips planned for this month? I’m free most weekends after the 15th, and I’d be happy to join a shorter hike if there is one.<br><br>Also, I know the club is new, so if you need help with anything, for example making posters or organizing the sign-up list, just let me know. I enjoy that kind of work.<br><br>Thanks for understanding,<br>Aliya</p>
 <p class="why">Why this works: every point is covered and developed with a detail (the exam moved, free after the 15th, posters and sign-up list); the tone is friendly but polite; sentences vary. It is about 120 words, which fits comfortably in 7 minutes.</p>`,
+    more: `<h2>A simple template</h2>
+<ol><li>Greeting that fits the reader: <i>Dear Professor Lin,</i> or <i>Hi Leo,</i></li><li>One or two sentences: who you are, if they may not know, and why you are writing.</li><li>Point 1 with one concrete detail.</li><li>Point 2 with one concrete detail.</li><li>Point 3 with one concrete detail.</li><li>A short closing line and your name.</li></ol>
+<p>Learn the order, not ready-made sentences. The three points change every time, and most of the email has to answer them.</p>
+<h2>Sample 2: formal, to a professor</h2>
+<p class="passage"><b>Situation:</b> Your laptop broke two days before your biology report is due. Write to Professor Lin. Explain what happened, ask for more time, and offer a way to show the work you have done.</p>
+<p class="passage model">Dear Professor Lin,<br><br>I am in your Tuesday biology lab, and I am writing about the report due this Friday. My laptop stopped working last night, and the repair shop needs until Saturday to recover my files.<br><br>Could I submit the report on Monday instead? I have only the last section left to write, so Sunday would be enough to finish it.<br><br>In the meantime, I could show you my handwritten lab notes and the graphs I printed last week. I can bring them to your office hours on Thursday.<br><br>Thank you for considering my request.<br><br>Sincerely,<br>Maya Torres</p>
+<p class="why"><b>Why it works:</b> the request comes after the reason, and it names an exact day. <i>Could I</i> is more polite than <i>Can I</i>, which suits a professor.</p>
+<h2>Sample 3: formal, to an office</h2>
+<p class="passage"><b>Situation:</b> The heater in your dorm room has been broken for a week, and nobody has answered your first report. Write to the housing office. Describe the problem, explain how it affects you, and ask when it will be fixed.</p>
+<p class="passage model">Hello,<br><br>My name is Omar Haddad, and I live in room 214 of Maple Hall. The heater in my room stopped working last Monday. I reported it through the online form the next day, but nobody has come yet.<br><br>The room gets very cold at night, so I study in the library until it closes and sleep in a sweater. My roommate has already caught a cold.<br><br>Could you tell me when someone will be able to repair it? I am in my room every day after 3 p.m. If it takes longer than two days, could we borrow a portable heater?<br><br>Thank you for your help.<br><br>Best regards,<br>Omar Haddad</p>
+<p class="why"><b>Why it works:</b> it is firm but not angry. Look at the word order: <i>when someone will be able</i>, not <i>when will someone be able</i>. A question inside another question keeps normal word order.</p>
+<h2>Sample 4: informal, to a classmate</h2>
+<p class="passage"><b>Situation:</b> Your classmate Leo invited you to a study group, but you work at that time. Write to Leo. Thank him, explain the problem, and suggest another time.</p>
+<p class="passage model">Hi Leo,<br><br>Thanks for inviting me to the economics study group! I’d love to join before the midterm, because I still find the chapter on inflation confusing.<br><br>The only problem is the time. I work at the campus café on Wednesdays until 7, so I’d miss most of the meeting.<br><br>How about Thursday at 5 instead? There are still a few free study rooms in the library that day. If Thursday doesn’t work for everyone, I could also do Sunday afternoon. I can bring my notes from the last two lectures, too.<br><br>Let me know what the group thinks!<br><br>See you in class,<br>Nina</p>
+<p class="why"><b>Why it works:</b> contractions and <i>How about…?</i> sound natural with a friend. The email offers two times, so Leo can choose without writing back twice.</p>
+<p><a class="btn" href="${EMAIL_NOW}">Write your own email now: 7 minutes, no signup</a></p>`,
     tips: [
       'Cover all three points, each in its own short paragraph. A missing or one-word point is the fastest way to lose a full band.',
       'Develop each point with one concrete detail: a date, a reason, an example. “I can help” is weaker than “I can make posters”.',
@@ -363,7 +385,7 @@ for (const t of TASKS) {
 ${t.scoring}
 <h2>Example</h2>
 <p class="small">An original practice item in the style of the real task, not an ETS question.</p>
-${t.example}
+${t.example}${t.more ? `\n${t.more}` : ''}
 <h2>Tips</h2>
 <ul>${t.tips.map((x) => `<li>${x}</li>`).join('')}</ul>
 ${cta(t)}
@@ -377,7 +399,7 @@ ${cta(t)}
     [`How is ${t.name} scored?`, (t.scoring.match(/<p>(.*?)<\/p>/s) || [, t.scoring])[1].replace(/\s*In short:\s*$/, '').replace(/:\s*$/, '.')],
     [`Where can I practise ${t.name} for free?`, `On 6climb: free ${t.name} sets in the real test format, no signup. <a href="/app#/practice/${t.id}">Start practising</a>.`],
   ];
-  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, title: `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, updated: t.updated, title: t.title || `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
   out.push(path);
 }
 
@@ -386,6 +408,7 @@ const FORMAT = { en: '/toefl-2026', ru: '/ru/toefl-2026' };
 
 // Hub. Every answer here was checked against the ETS pages in ETS (2026-12-06).
 const HUB_FAQ = [
+  ['What is the new TOEFL pattern in 2026?', 'Four sections and 12 task types, about 90 minutes of timed work. Reading and Listening adapt to your answers. Each section is scored from 1 to 6, and the overall score is the average of the four.'],
   ['When did the new TOEFL iBT format start?', 'On January 21, 2026. Tests taken from that date use the new task types and the 1–6 score scale.'],
   ['How long is the TOEFL iBT in 2026?', 'The four timed sections take about 90 minutes: Reading about 30, Listening about 29, Writing about 23 and Speaking about 8. The ETS test specification puts the total test time at 1 hour 23 minutes to 1 hour 29 minutes, depending on the adaptive modules. ETS says to allow about two hours in total, because directions are not included.'],
   ['What are the 12 task types of the new TOEFL iBT?', 'Reading: Complete the Words, Read in Daily Life, Read an Academic Passage. Listening: Listen and Choose a Response, Listen to a Conversation, Listen to an Announcement, Listen to an Academic Talk. Writing: Build a Sentence, Write an Email, Write for an Academic Discussion. Speaking: Listen and Repeat, Take an Interview.'],
@@ -410,6 +433,17 @@ const HUB_FAQ = [
 <tr><th>Writing</th><td>Integrated + Academic Discussion</td><td>Build a Sentence, Write an Email, Academic Discussion</td></tr>
 <tr><th>Speaking</th><td>4 tasks with preparation time</td><td>Listen and Repeat, Take an Interview, no preparation</td></tr>
 </tbody></table>
+<h2>Old pattern vs new pattern: what to stop practising</h2>
+<div class="wide"><table><thead><tr><th>Section</th><th>Until January 20, 2026</th><th>Since January 21, 2026</th></tr></thead><tbody>
+<tr><th>Reading</th><td>20 questions on long passages, 35 minutes</td><td>Complete the Words, Read in Daily Life, Read an Academic Passage</td></tr>
+<tr><th>Listening</th><td>28 questions on lectures and discussions, 36 minutes</td><td>Choose a Response, Conversation, Announcement, Academic Talk</td></tr>
+<tr><th>Speaking</th><td>4 tasks, some based on a text and a recording, 16 minutes</td><td>Listen and Repeat, Take an Interview, about 8 minutes</td></tr>
+<tr><th>Writing</th><td>Integrated Writing and Academic Discussion, 29 minutes</td><td>Build a Sentence, Write an Email, Academic Discussion, about 23 minutes</td></tr>
+</tbody></table></div>
+<p>If your book has Integrated Writing, it was written for the old pattern. You can still use its Academic Discussion tasks. For everything else, practise the new task types.</p>
+<h2>Preparing in India</h2>
+<p>The registration fee on the <a href="${ETS.india}">ETS India site</a> is ₹15,729 (checked December 22, 2026). Many programs still list the old score, such as 90 or 100. ETS matches 90 to 4.5 and 100 to 5 on the new scale, but your university decides which number it looks at, so ask before you book. The <a href="/toefl-2026/score-scale">score scale page</a> has the full table and a calculator.</p>
+<p><a class="btn" href="${EMAIL_NOW}">Try one task now: write an email in 7 minutes</a></p>
 <h2>Sections at a glance</h2>
 <table><thead><tr><th>Section</th><th>Tasks</th><th>Items</th><th>Time</th></tr></thead><tbody>
 <tr><td>Reading</td><td>Complete the Words, Read in Daily Life, Read an Academic Passage</td><td>~50</td><td>~30 min</td></tr>
@@ -421,7 +455,7 @@ const HUB_FAQ = [
 ${bySec}
 <p class="small">ETS: “As the test adapts, test time and items may vary.” Times above are ETS’s approximate base times and do not include directions.</p>
 ${cta(null)}`;
-  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', title: 'TOEFL iBT 2026 Format: All 12 Tasks, Timing & Scoring | 6climb', desc: 'The new TOEFL iBT (since January 21, 2026): sections, all 12 task types, timing, adaptive modules and the 1–6 score scale. A guide and free practice for every task.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, alt: FORMAT, sources: [ETS.content, ETS.scores, ETS.spec, ETS.writing, ETS.speaking] }));
+  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', updated: NEW_PATTERN, title: 'TOEFL iBT 2026 New Pattern: Format, Timing & Scoring | 6climb', desc: 'The new TOEFL exam pattern since January 21, 2026: 12 task types, about 90 minutes, adaptive Reading and Listening, scores from 1 to 6. Old vs new, with free practice.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, alt: FORMAT, sources: [ETS.content, ETS.scores, ETS.scale, ETS.spec, ETS.flyer, ETS.india, ETS.writing, ETS.speaking] }));
   out.unshift('/toefl-2026');
 }
 
@@ -963,7 +997,7 @@ Scoring:
 ${text(t.scoring.replace(/<tr>/g, '\n').replace(/<\/td><td>/g, ': '))}
 
 Example:
-${text(t.example.replace(/<li[^>]*>/g, '- '))}
+${text(`${t.example}\n${t.more || ''}`.replace(/<li[^>]*>/g, '- ').replace(/<h2>/g, '\n').replace(/<\/h2>/g, '\n'))}
 
 Tips:
 ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
@@ -973,7 +1007,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);

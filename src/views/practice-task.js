@@ -1,6 +1,6 @@
 // Single-task practice: pick a set, work through it, get feedback, save.
 
-import { html, raw, mount, $, uid, toast, wordCount } from '../core/ui.js';
+import { html, raw, mount, $, uid, toast, wordCount, confirmDialog } from '../core/ui.js';
 import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, attempts, updateAttempt, seenCount } from '../core/store.js';
 import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
@@ -73,7 +73,11 @@ export default function practiceTask(outlet, { task }, query) {
     mount(outlet, lockScreen(`${meta.name}, set ${wanted + 1}`, `#/practice/${task}`));
     return;
   }
-  const item = pickSet(task, query.set, open);
+  // A text in progress survives a reload, a closed tab and a look at the criteria.
+  const draftKey = `tp3:draft:${task}`;
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(draftKey)); } catch { /* storage blocked */ }
+  const item = pickSet(task, query.set || (open.some((s) => s.id === draft?.id) && draft.id), open);
   const base = `#/practice/${task}?${focus ? 'focus=inference&' : ''}set=`;
   let controller = null;
 
@@ -176,6 +180,7 @@ export default function practiceTask(outlet, { task }, query) {
   // ------------------------------------------------------ writing tasks --
   async function finishWriting(text) {
     controller?.destroy?.();
+    try { localStorage.removeItem(draftKey); } catch { /* storage blocked */ }
     actions.innerHTML = '';
     const local = engine.assess(item, text);
     const attempt = addAttempt({
@@ -261,7 +266,9 @@ export default function practiceTask(outlet, { task }, query) {
   const ctx = {
     mode: 'practice',
     seed,
+    draft: draft?.id === item.id ? draft.text : '',
     setCanAdvance: () => {},
+    onInternalDone: () => finishObjective(controller.collect()), // the last Listen and Choose item
     onDone: (response) => {
       if (task === 'writing_sentence') finishObjective(response);
       else if (task === 'writing_email' || task === 'writing_discussion') finishWriting(response);
@@ -271,10 +278,24 @@ export default function practiceTask(outlet, { task }, query) {
   };
 
   controller = engine.render(body, item, ctx);
+  $('.js-text', body)?.addEventListener('input', (e) => {
+    const text = e.target.value;
+    try {
+      if (text.trim()) localStorage.setItem(draftKey, JSON.stringify({ id: item.id, text })); else localStorage.removeItem(draftKey);
+    } catch { /* storage full or blocked */ }
+  });
+  // $pageview is sent before the task loads, so these two tell "never saw it" from "saw it and left".
+  track('task_shown', { task, ms: Math.round(performance.now()) });
+  body.addEventListener('click', () => track('task_touched', { task }), { once: true });
 
   if (meta.kind === 'objective' && task !== 'writing_sentence') {
     mount(actions, html`<div class="row end"><button class="btn btn-primary js-check" type="button">Check answers</button></div>`);
-    $('.js-check', actions).addEventListener('click', () => finishObjective(controller.collect()));
+    $('.js-check', actions).addEventListener('click', async () => {
+      const answers = controller.collect();
+      const left = answers.filter((a) => a == null || a === '').length;
+      if (left && !(await confirmDialog(`${left} question${left > 1 ? 's are' : ' is'} not answered yet. Check anyway?`, { okLabel: 'Check answers', cancelLabel: 'Keep going' }))) return;
+      finishObjective(controller.collect());
+    });
     clockHandle = setInterval(() => { const el = $('.js-clock', outlet); if (el) el.textContent = spent(); }, 1000);
   }
 

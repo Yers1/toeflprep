@@ -104,6 +104,7 @@ body {
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
 .shell-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 main { flex: 1; outline: none; }
+.loading { min-height: 100vh; margin: 0; padding-top: 38vh; text-align: center; color: var(--muted); } /* slow phones: without it the first thing seen was the footer */
 h1, h2, h3, h4 { color: var(--ink); line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 .5em; }
 h1 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); font-weight: 700; }
 h2 { font-size: 1.25rem; font-weight: 650; }
