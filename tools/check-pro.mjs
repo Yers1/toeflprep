@@ -44,6 +44,14 @@ assert.match((await call({ payment_id: 'pay_bad1' })).url, /pro=failed/);
 assert.match((await call({ payment_id: 'pay_wait' })).url, /pro=pending/);
 assert.match((await call({ payment_id: 'pay_nope' })).url, /pro=unknown/);
 
+const realNow = Date.now;
+Date.now = () => Date.parse('2026-12-25T23:59:00+05:00');
+assert.match((await call({ buy: '1', code: 'FREE14' })).url, /pro=TP-\d{8}-free14-/);
+assert.match((await call({ buy: '1', code: 'TG5' })).url, /pro=TP-\d{8}-tg5-/);
+Date.now = () => Date.parse('2026-12-26T00:01:00+05:00');
+assert.equal((await call({ buy: '1', code: 'TG5' })).url, 'https://checkout.example/1', 'an ended free code gives no Pro');
+Date.now = realNow;
+
 const store = await import('../src/core/store.js');
 const day = 864e5;
 store.setPro('TP-paid', Date.now() + 30 * day);

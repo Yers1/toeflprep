@@ -12,6 +12,12 @@ const BASE = process.env.DODO_MODE === 'test' ? 'https://test.dodopayments.com' 
 const KEY = process.env.DODO_API_KEY;
 const PRODUCT = process.env.DODO_PRODUCT_ID;
 const PRO_DAYS = 30;
+// Free Pro for followers, no payment: code -> [days from activation, when the code stops working].
+// Anyone can use a code until then: activations are not counted.
+const FREE = new Map([
+  ['FREE14', [14, '2027-01-01T00:00:00+05:00']],
+  ['TG5', [5, '2026-12-26T00:00:00+05:00']], // Telegram group
+]);
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
@@ -22,9 +28,9 @@ export default async function handler(req, res) {
 
   try {
     if (req.query.buy != null) {
-      // FREE14: 14 days of Pro for followers, no payment, until the end of 2026.
-      if (req.query.code === 'FREE14' && Date.now() < Date.parse('2027-01-01T00:00:00+05:00')) {
-        return go(`/app#/pro?pro=${encodeURIComponent(makeProCode(14, 'free14', process.env.PRO_SECRET))}`);
+      const [days, end] = FREE.get(req.query.code) || [];
+      if (days && Date.now() < Date.parse(end)) {
+        return go(`/app#/pro?pro=${encodeURIComponent(makeProCode(days, req.query.code.toLowerCase(), process.env.PRO_SECRET))}`);
       }
       const r = await fetch(`${BASE}/checkouts`, {
         method: 'POST',
