@@ -57,6 +57,8 @@ export function build(src, lang) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${RU.url}`)
     .replace('/og-share.png', '/og-share-ru.png')
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${RU.url}`)
+    // Every task guide has a Russian twin; only the practice test page is English.
+    .replace(/href="\/toefl-2026\/(?!practice-test)/g, 'href="/ru/toefl-2026/')
     .replaceAll('class="logo" href="/"', 'class="logo" href="/ru"');
 }
 
