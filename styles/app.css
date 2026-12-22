@@ -976,6 +976,10 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .pro-cta { background: #00e2c5; border-color: #00e2c5; color: #031f42; font-weight: 800; min-height: 52px; padding-inline: 1.5rem; font-size: 1.02rem; }
 .pro-cta:hover { background: #00c9af; border-color: #00c9af; }
 .pro-active { color: #00e2c5; font-weight: 700; }
+.pro-on > .btn { margin: .25rem 0 1.25rem; }
+.pro-on-code { border-top: 1px solid var(--line); padding-top: 1rem; }
+.pro-on-code code { overflow-wrap: anywhere; }
+.auto-note { text-align: right; margin: .75rem 0; }
 .pro-duel { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: stretch; margin-top: 2.25rem; }
 .pro-col { flex: 1 1 360px; min-width: 0; border-radius: 22px; padding: 1.75rem; display: flex; flex-direction: column; gap: 1.1rem; position: relative; }
 .pro-col header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }

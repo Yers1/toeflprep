@@ -67,6 +67,7 @@ const PRO_YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 export default async function proView(outlet, params, query) {
   // Return from the Dodo checkout: /api/pro sends the buyer here with ?pro=<code>.
   let note = '';
+  let on = query.on; // the code that has just turned Pro on: typed in the form below, or brought by the link
   if (query.promo === 'invalid') note = html`<p class="notice">This promo code was not found or has expired. Check the spelling, or buy without a code.</p>`;
   else if (query.pro === 'failed') note = html`<p class="notice">The payment did not go through, so Pro is not on. Your bank may have declined it, or it was cancelled. Try again or use another card.</p>`;
   else if (query.pro === 'unknown') note = html`<p class="notice">We could not find this payment ID. Copy it from your invoice exactly as it is written there, or write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
@@ -78,16 +79,35 @@ export default async function proView(outlet, params, query) {
     try {
       await redeemPro(query.pro);
       rememberCheckout();
-      note = html`<p class="notice good">${(await ready) ? 'Pro is on and saved to your Google account: sign in with it on your phone to use Pro there. Backup code:' : 'Pro is on in this browser. Keep this code, it turns Pro on anywhere:'} <code>${query.pro}</code></p>
-        ${currentUser() ? '' : IN_APP ? html`<p>Copy the code now. To use Pro outside this app, open 6climb.com/app#/pro in Safari or Chrome and type the code in the promo field.</p>` : html`<p><button class="btn btn-primary js-save-pro" type="button">Save Pro to my Google account</button></p>`}`;
+      on = query.pro;
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
       note = html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
     }
   }
-  await ready;
+  const saved = await ready;
   const user = currentUser();
   const q = aiQuota();
+  // Pro is new here: one next step instead of the price page. On a phone the old message sat under
+  // the bottom menu, and none of the 3 browsers with a code did a task after it (Dec 2026).
+  if (on) {
+    mount(outlet, html`
+      <section class="page narrow">
+        <div class="card pro-on" role="status">
+          <h1>Pro is on</h1>
+          <p>Every set and test is open until ${new Date(q.proUntil).toLocaleDateString()}.</p>
+          <p><strong>Start with one email.</strong> The AI rater scores it and explains your mistakes. 7 minutes.</p>
+          <a class="btn btn-primary" href="#/practice/writing_email">Write an email</a>
+          <div class="pro-on-code small">
+            <p>${saved ? 'Saved to your Google account: sign in with it on your phone to use Pro there. Backup code:' : IN_APP ? 'Copy this code. To use Pro outside this app, open 6climb.com/app#/pro in Safari or Chrome and type it in the promo field:' : 'Keep this code, it turns Pro on in any browser:'} <code>${on}</code></p>
+            ${user || IN_APP ? '' : html`<button class="btn btn-ghost btn-sm js-save-pro" type="button">Save Pro to my Google account</button>`}
+          </div>
+        </div>
+      </section>`);
+    window.scrollTo(0, 0);
+    $('.js-save-pro', outlet)?.addEventListener('click', () => signIn('#/pro').catch((err) => toast(err.message, 'error')));
+    return;
+  }
   const free = [
     [`First ${FREE_SETS} sets of each of the 12 task types`, true],
     [`Mock test ${FREE_TESTS} and ETS practice test ${FREE_OFFICIAL}`, true],
@@ -112,7 +132,7 @@ export default async function proView(outlet, params, query) {
           <p class="pro-kicker">6climb Pro</p>
           <h1>Climb all six.<br>Nothing locked.</h1>
           <p>Start free. Go Pro when your test date gets close: every set, every test, the whole course and AI checks with no weekly limit.</p>
-          ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p>`
+          ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
             : html`<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
               <span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
               <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews.</p>`}
@@ -159,8 +179,7 @@ export default async function proView(outlet, params, query) {
       btn.disabled = true;
       try {
         await redeemPro(code);
-        toast('Pro activated');
-        proView(outlet, params, {});
+        proView(outlet, params, { on: code });
       } catch (err) {
         btn.disabled = false;
         toast(err.message, 'error');

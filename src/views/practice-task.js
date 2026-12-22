@@ -3,7 +3,7 @@
 import { html, raw, mount, $, uid, toast, wordCount, confirmDialog } from '../core/ui.js';
 import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, attempts, updateAttempt, seenCount } from '../core/store.js';
-import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
+import { aiReady, evaluate, firstCheck, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { setLocked, lockScreen } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
@@ -11,6 +11,8 @@ import { bindInterviewReview } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { shareButton, afterTask } from './after-task.js';
+
+const AUTO_WORDS = 20; // a shorter text is a trial tap: it must not spend a free check
 
 // Inference drill: the bank's academic passages with only the inference and
 // "why does the author mention" questions (the student's weakest types).
@@ -80,6 +82,7 @@ export default function practiceTask(outlet, { task }, query) {
   const item = pickSet(task, query.set || (open.some((s) => s.id === draft?.id) && draft.id), open);
   const base = `#/practice/${task}?${focus ? 'focus=inference&' : ''}set=`;
   let controller = null;
+  let auto = false; // the AI check starts by itself: only after the learner was told so
 
   mount(outlet, html`
     <section class="page page-task">
@@ -208,7 +211,7 @@ export default function practiceTask(outlet, { task }, query) {
       btn.disabled = true;
       btn.textContent = 'Scoring…';
       try {
-        const ai = await evaluate({ task, item, response: text, metrics: { words: local.stats.words } });
+        const ai = await evaluate({ task, item, response: text, metrics: { words: local.stats.words } }, auto);
         result = { ...ai, notes: local.notes };
         updateAttempt(attempt.id, { score: { rubric: ai.overall }, detail: { response: text, words: local.stats.words, result: slim(result) } });
         top.replaceChildren();
@@ -224,11 +227,14 @@ export default function practiceTask(outlet, { task }, query) {
           </div>`);
           return;
         }
+        auto = false;
         toast(err.message, 'error');
         btn.disabled = false;
         btn.textContent = 'Get AI rater feedback';
       }
     });
+    auto = auto && wordCount(text) >= AUTO_WORDS;
+    if (auto) $('.js-ai', top)?.click();
   }
 
   // ----------------------------------------------------- speaking tasks --
@@ -284,6 +290,13 @@ export default function practiceTask(outlet, { task }, query) {
       if (text.trim()) localStorage.setItem(draftKey, JSON.stringify({ id: item.id, text })); else localStorage.removeItem(draftKey);
     } catch { /* storage full or blocked */ }
   });
+  if (RUBRICS[task] && $('.js-text', body) && firstCheck()) {
+    aiReady().then((ok) => {
+      if (!ok || !$('.js-text', body)) return; // no AI, or already submitted
+      auto = true;
+      $('.js-submit', body).parentElement.insertAdjacentHTML('beforebegin', `<p class="small muted auto-note">Write ${AUTO_WORDS}+ words and submit: the AI rater checks your text at once, free.</p>`);
+    });
+  }
   // $pageview is sent before the task loads, so these two tell "never saw it" from "saw it and left".
   track('task_shown', { task, ms: Math.round(performance.now()) });
   body.addEventListener('click', () => track('task_touched', { task }), { once: true });

@@ -1,6 +1,6 @@
 // Rubric-based AI feedback from /api/evaluate. The key stays on the server.
 
-import { settings, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
+import { settings, attempts, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
 import { track } from './track.js';
 import { normalizeResult } from '../shared/prompt.js';
 
@@ -51,8 +51,11 @@ export async function findPaidCheckout() {
   } catch { /* offline: the next visit asks again */ }
 }
 
-// payload: { task, item, response, metrics, local }
-export async function evaluate(payload) {
+// The first check of all runs by itself (4 of 6 people who wrote a text never pressed the button, Dec 2026).
+export const firstCheck = () => aiQuota().left > 0 && !JSON.stringify(attempts()).includes('"method":"ai"');
+
+// payload: { task, item, response, metrics, local }; auto: started by the app, not by the button
+export async function evaluate(payload, auto = false) {
   const q = aiQuota();
   if (!q.left) {
     const e = new Error(`You have used this week's ${FREE_AI_PER_WEEK} free AI checks. Pro removes the limit.`);
@@ -60,7 +63,7 @@ export async function evaluate(payload) {
     throw e;
   }
   // A failed check is counted too: until Dec 2026 only the successful ones were visible.
-  const fail = (reason, message) => { track('ai_check_failed', { task: payload.task, reason }); return new Error(message); };
+  const fail = (reason, message) => { track('ai_check_failed', { task: payload.task, reason, auto }); return new Error(message); };
   const r = await fetch('/api/evaluate', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -72,6 +75,6 @@ export async function evaluate(payload) {
   // Without a score the learner would see 0 out of 5 for a good text.
   if (j.score == null || !Number.isFinite(Number(j.score))) throw fail('no_score', 'The AI rater did not return a score. Try again: this check was not counted.');
   useAiCheck();
-  track('ai_check', { task: payload.task, plan: q.pro ? 'pro' : 'free' });
+  track('ai_check', { task: payload.task, plan: q.pro ? 'pro' : 'free', auto });
   return { ...normalizeResult(j, payload.task, payload), method: 'ai' };
 }
