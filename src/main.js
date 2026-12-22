@@ -74,7 +74,15 @@ async function render() {
   track('$pageview', { route: route.nav, ...params });
 
   try {
-    const mod = await route.view();
+    const mod = await route.view().catch((err) => {
+      // A tab opened before a release mixes its old modules with the new view: load the page again, once.
+      // The address stays, so a Pro code from the checkout is not lost.
+      let last = Date.now();
+      try { last = +sessionStorage.getItem('tp3:reload'); sessionStorage.setItem('tp3:reload', Date.now()); } catch { /* no storage: no reload, or it could loop */ }
+      if (Date.now() - last < 60000) throw err;
+      location.reload();
+      return new Promise(() => {});
+    });
     if (token !== navToken) return;
     // Fresh container per navigation so delegated listeners die with the view.
     const view = document.createElement('div');
@@ -100,6 +108,12 @@ async function render() {
 
 // First visit of the day: the full-screen streak, then new achievements. Never over a running test, the Pro page,
 // or a task and its result: there it hid the AI check button. It waits for the next page.
+// By address, not by what is drawn: on a slow phone the page may still be loading.
+function awardsAllowed() {
+  const { path } = parseHash();
+  const route = routes.find((r) => r.path.test(path));
+  return !!route && !route.focus && route.nav !== 'pro' && !/^\/(practice|report)\/./.test(path);
+}
 let dailyBusy = false;
 async function daily() {
   if (dailyBusy || document.hidden) return;
@@ -107,11 +121,12 @@ async function daily() {
   try {
     await Promise.race([ready, new Promise((r) => { setTimeout(r, 2500); })]); // days from the account first
     const due = checkIn();
-    const route = routes.find((r) => r.path.test(parseHash().path));
-    if (!route || route.focus || route.nav === 'pro' || $('.page-task, .report')) return;
-    if (due) await (await import('./views/streak.js')).default();
-    const list = (await import('./core/awards.js')).newAwards();
-    if (list.length) await (await import('./views/streak.js')).showAwards(list);
+    if (!awardsAllowed()) return;
+    const [show, awards] = await Promise.all([import('./views/streak.js'), import('./core/awards.js')]);
+    if (due && awardsAllowed()) await show.default(); // checked again: files load slowly, the learner may be in a task by now
+    if (!awardsAllowed()) return;
+    const list = awards.newAwards();
+    if (list.length) await show.showAwards(list);
   } catch (err) { console.warn('Streak:', err.message); } finally { dailyBusy = false; }
 }
 document.addEventListener('visibilitychange', daily); // a tab left open since yesterday

@@ -254,7 +254,8 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
     for (const [, dep] of readFileSync(file, 'utf8').matchAll(/^import [^;]*?'(\.[^']+)'/gm)) walk(posix.join(posix.dirname(file), dep));
   };
   walk('src/main.js'); walk('src/views/home.js');
-  const listed = [...readFileSync('app.html', 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
+  const listed = [...readFileSync('app.html', 'utf8').matchAll(/rel="modulepreload" href="(?:\/v\/\w+\/)?([^"]+)"/g)].map((m) => m[1]);
+  check((await import('./stamp.mjs')).stamped() === readFileSync('app.html', 'utf8'), 'app.html: app files changed, run: npm run stamp');
   check([...graph].sort().join() === [...listed].sort().join(), `app.html: modulepreload list must be:\n${[...graph].sort().join('\n')}`);
   check(![...graph].some((f) => f.startsWith('content/')), 'the dashboard must not load study content at start');
 }

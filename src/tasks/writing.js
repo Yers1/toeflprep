@@ -274,7 +274,7 @@ function freeTask({ kind, time, template, left, right, assess, minWords }) {
     assess,
     review(item, response, result) {
       return html`
-        <div class="split">
+        <div class="split split-review">
           <div class="split-left">${template(item)}
             <details class="model"><summary>Model response (score 5)</summary>
               <div class="prose">${String(item.model?.text || '').split('\n').map((p) => html`<p>${p}</p>`)}</div>

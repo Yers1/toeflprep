@@ -94,6 +94,7 @@ export default function practiceTask(outlet, { task }, query) {
           <a class="btn btn-ghost" href="#/feedback?task=${task}&set=${encodeURIComponent(item?.id || '')}">Report a mistake</a>
         </div>
       </header>
+      <div class="task-ai" aria-live="polite"></div>
       <div class="ets-frame">
         ${meta.kind === 'objective' && task !== 'writing_sentence' ? html`<div class="task-bar"><span class="eyebrow"><b>${SECTIONS[meta.section].name}</b> | ${meta.name}</span><span class="bar-tools"><span class="timer-pill js-timer js-clock" role="timer" aria-label="Time spent">00:00:00</span>${raw(hideTimeButton)}</span></div>` : ''}
         <div class="task-body"></div>
@@ -121,6 +122,7 @@ export default function practiceTask(outlet, { task }, query) {
   const body = $('.task-body', outlet);
   const actions = $('.task-actions', outlet);
   const feedback = $('.task-feedback', outlet);
+  const top = $('.task-ai', outlet); // the AI check of a writing task: above the review, visible right after sending
   const seed = uid();
   const engine = meta.engine;
   // Reading and Listening practice has no official per-set limit, so show time spent.
@@ -187,15 +189,16 @@ export default function practiceTask(outlet, { task }, query) {
     };
     draw();
     const ai = await aiReady();
-    mount(feedback, html`
+    mount(top, html`
       <div class="ai-bar">
+        <p><strong>${task === 'writing_email' ? 'Your email is saved.' : 'Your post is saved.'}</strong> ${ai ? 'Now see your mistakes.' : ''}</p>
         ${!ai
-          ? html`<p class="small">AI feedback is not available right now. The score above is an estimate made on your device.</p>`
+          ? html`<p class="small">AI feedback is not available right now. The score below is an estimate made on your device.</p>`
           : html`<button class="btn btn-primary js-ai" type="button">Get AI rater feedback</button><span class="muted small">Scores all criteria, lists corrections and writes a level-5 version.</span>`}
-      </div>
-      ${nextSetLink()}`);
+      </div>`);
+    mount(feedback, nextSetLink());
     wordOfMouth();
-    $('.js-ai', feedback)?.addEventListener('click', async (e) => {
+    $('.js-ai', top)?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
       btn.textContent = 'Scoring…';
@@ -203,8 +206,9 @@ export default function practiceTask(outlet, { task }, query) {
         const ai = await evaluate({ task, item, response: text, metrics: { words: local.stats.words } });
         result = { ...ai, notes: local.notes };
         updateAttempt(attempt.id, { score: { rubric: ai.overall }, detail: { response: text, words: local.stats.words, result: slim(result) } });
-        draw();
-        btn.textContent = 'AI feedback added';
+        top.replaceChildren();
+        mount(body, engine.review(item, text, result));
+        $('.rubric-result', body)?.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
         if (err.quota) {
           track('paywall_shown', { task });

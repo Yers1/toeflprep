@@ -24,5 +24,8 @@
       "permanent": false
     }
   ],
-  "rewrites": [{ "source": "/c6/:path*", "destination": "https://eu.i.posthog.com/:path*" }]
+  "rewrites": [
+    { "source": "/c6/:path*", "destination": "https://eu.i.posthog.com/:path*" },
+    { "source": "/v/:version/:path*", "destination": "/:path*" }
+  ]
 }
