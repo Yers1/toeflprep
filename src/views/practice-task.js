@@ -237,12 +237,12 @@ export default function practiceTask(outlet, { task }, query) {
     });
     mount(body, html`
       <div class="result-banner ${result.overall >= 4 ? 'good' : result.overall >= 3 ? 'mid' : 'low'}">
-        <strong>Interview average: <span class="js-avg">${result.overall}</span> / 5</strong>
+        <strong>Interview average: <span class="js-avg">${result.overall == null ? 'no score' : `${result.overall} / 5`}</span></strong>
         <span class="small">Recordings stay in this tab only.</span>
       </div>
       ${engine.review(item, response, result)}`);
     bindInterviewReview(body, item, response, result, (r) => {
-      $('.js-avg', body).textContent = r.overall;
+      $('.js-avg', body).textContent = r.overall == null ? 'no score' : `${r.overall} / 5`;
       updateAttempt(attempt.id, { score: { rubric: r.overall }, detail: interviewDetail(response, r) });
     });
     mount(feedback, nextSetLink());

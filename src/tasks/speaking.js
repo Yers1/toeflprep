@@ -2,7 +2,8 @@
 // (4 questions × 45 s). Both run hands-free once started, like the real test.
 
 import { html, mount, $, esc } from '../core/ui.js';
-import { speak, stopSpeaking, support, beep, Capture, getMic, micErrorMessage, wait } from '../core/audio.js';
+import { speak, stopSpeaking, support, beep, Capture, getMic, micErrorMessage, wait, unlockAudio, IOS } from '../core/audio.js';
+import { track } from '../core/track.js';
 import { Countdown } from '../core/timer.js';
 import { scoreRepeat, repeatWindow, scoreInterview } from '../analyzers/speaking.js';
 import { transcriptDiff, rubricResult, scoreChip } from './common.js';
@@ -15,13 +16,21 @@ export const heard = (r) => r.metrics?.words > 0;
 export const average = (items) => (items.some(heard)
   ? Math.round((items.reduce((a, r) => a + r.overall, 0) / items.length) * 10) / 10
   : null);
-const NOT_HEARD = html`<p class="notice" role="status">No speech was recognized in this answer, so it counts as 0. Check that the microphone is allowed for 6climb (Chrome or Edge recognize speech best). Or listen to your recording, type what you said above and press "Re-score with edited transcript".</p>`;
+const NOT_HEARD = html`<p class="notice" role="status">No speech was recognized in this answer, so it counts as 0. Run the microphone check again before your next interview: it shows at once whether this browser hears you. Chrome and Edge recognize speech best.</p>`;
+const CHECK_SECONDS = 6;
+
+// Which kind of browser this is, for analytics: PostHog gets no user agent from us.
+function browserKind() {
+  const u = navigator.userAgent;
+  const os = IOS ? 'ios' : /Android/.test(u) ? 'android' : 'desktop';
+  const name = /Edg/.test(u) ? 'edge' : /Firefox|FxiOS/.test(u) ? 'firefox' : /CriOS|Chrome/.test(u) ? 'chrome' : /Safari/.test(u) ? 'safari' : 'other';
+  return `${os}-${name}`;
+}
 
 function supportNotice() {
   const notes = [];
   if (!support.mic || !support.recorder) notes.push('This browser cannot record audio. Use a recent Chrome, Edge, Safari or Firefox.');
-  if (!support.asr) notes.push('Automatic transcription needs Chrome or Edge. Here you can still record, listen back and type what you said for scoring.');
-  if (!support.tts) notes.push('Speech playback is unavailable; prompts will be shown as text.');
+  if (!support.asr) notes.push('This browser cannot turn speech into text, so it can record you but not score you. Open 6climb in Chrome or Edge to get a score.');
   return notes.length ? html`<div class="notice">${notes.map((n) => html`<p>${n}</p>`)}</div>` : '';
 }
 
@@ -42,7 +51,7 @@ function ring(seconds) {
     </div>`;
 }
 
-async function runResponseWindow(stage, seconds, { signal, onLive, allowStop }) {
+async function runResponseWindow(stage, seconds, { signal, onLive, allowStop, kind = 'answer' }) {
   const cap = new Capture({
     onLevel: (v) => setLevel(stage, v),
     onTranscript: (t) => onLive?.(t),
@@ -65,7 +74,13 @@ async function runResponseWindow(stage, seconds, { signal, onLive, allowStop }) 
   });
   ringEl?.classList.remove('is-running');
   beep(520, 120);
-  return cap.stop();
+  const res = await cap.stop();
+  // Outcome only, never the words: shows where recognition fails and on which browsers.
+  track('speech_result', {
+    kind, browser: browserKind(), words: res.transcript.split(/\s+/).filter(Boolean).length,
+    seconds: Math.round(res.duration), speech_seconds: Math.round(res.timing.speech * 10) / 10, ...res.diag,
+  });
+  return res;
 }
 
 // ------------------------------------------------------ Listen and Repeat --
@@ -102,6 +117,7 @@ export const repeat = {
         </div>`);
       $('.js-begin', stage).addEventListener('click', async () => {
         const btn = $('.js-begin', stage);
+        unlockAudio(); // inside the tap, or iOS plays the sentences silently
         btn.disabled = true; // a second tap while the permission window is open would start the set twice
         try {
           await getMic();
@@ -122,12 +138,25 @@ export const repeat = {
       mount(stage, html`
         <div class="stage-card">
           <p class="stage-state">Listen…</p>
+          <button class="btn btn-primary js-replay" type="button" style="display:none">Play the sentence</button>
           ${ring(secs)}
           ${levelMeter()}
           <p class="live muted small" aria-live="polite"></p>
         </div>`);
-      if (support.tts) await speak(sentence, { role: i % 2 ? 'B' : 'A', rate: ctx.rate, signal: ctl.signal });
-      else { $('.stage-state', stage).textContent = `Read, then repeat from memory: “${sentence}”`; await wait(3500, ctl.signal); }
+      const say = () => speak(sentence, { role: i % 2 ? 'B' : 'A', rate: ctx.rate, signal: ctl.signal }).catch(() => false);
+      if (!(await say()) && !ctl.signal.aborted) {
+        // Silent browser: a tap unblocks the sound. Still silent after it: show the sentence.
+        track('speech_prompt_silent', { browser: browserKind(), sentence: i + 1 });
+        $('.stage-state', stage).textContent = 'The sentence did not play. Tap to hear it.';
+        const btn = $('.js-replay', stage);
+        btn.style.display = '';
+        const ok = await new Promise((resolve) => {
+          btn.addEventListener('click', () => { btn.disabled = true; unlockAudio(); say().then(resolve); }, { once: true });
+          ctl.signal.addEventListener('abort', () => resolve(true), { once: true });
+        });
+        btn.style.display = 'none';
+        if (!ok) { $('.stage-state', stage).textContent = `Read, then repeat from memory: “${sentence}”`; await wait(3500, ctl.signal); }
+      }
       if (ctl.signal.aborted) return;
       $('.stage-state', stage).textContent = 'Speak now';
       stage.querySelector('.stage-card').classList.add('is-recording');
@@ -251,17 +280,53 @@ export const interview = {
       mount(stage, html`
         <div class="stage-card">
           <p>Answer each question as you would in a real conversation. Start speaking after the beep.</p>
-          ${practice ? html`<label class="check"><input type="checkbox" class="js-show" checked> Show the question text (turn off for exam realism)</label>` : ''}
-          ${levelMeter()}
-          <button class="btn btn-primary js-begin" type="button">Start interview</button>
+          ${practice ? html`<label class="check"><input type="checkbox" class="js-show" ${showText ? 'checked' : ''}> Show the question text (turn off for exam realism)</label>` : ''}
+          <p><strong>First, a ${CHECK_SECONDS}-second microphone check.</strong> Tap the button and say: “I am ready for the interview.”</p>
+          <button class="btn btn-primary js-check" type="button">Check microphone</button>
           <p class="js-err error" role="alert"></p>
         </div>`);
       $('.js-show', stage)?.addEventListener('change', (e) => { showText = e.target.checked; });
-      $('.js-begin', stage).addEventListener('click', async () => {
-        const btn = $('.js-begin', stage);
-        btn.disabled = true;
-        try { await getMic(); run(0); } catch (err) { btn.disabled = false; $('.js-err', stage).textContent = micErrorMessage(err); }
-      });
+      $('.js-check', stage).addEventListener('click', micCheck);
+    }
+
+    // The learner says one phrase and sees that they were heard before question 1.
+    async function micCheck() {
+      unlockAudio(); // must run inside the tap, or iOS keeps the questions silent
+      mount(stage, html`
+        <div class="stage-card is-recording">
+          <p class="stage-state">Say: “I am ready for the interview.”</p>
+          ${ring(CHECK_SECONDS)}
+          ${levelMeter()}
+          <p class="live muted small" aria-live="polite"></p>
+          <button class="btn btn-ghost js-stop" type="button">Done</button>
+        </div>`);
+      let cap;
+      try {
+        cap = await runResponseWindow(stage, CHECK_SECONDS, {
+          signal: ctl.signal, allowStop: true, kind: 'mic_check',
+          onLive: (t) => { const el = $('.live', stage); if (el) el.textContent = t; },
+        });
+      } catch (err) {
+        intro();
+        $('.js-err', stage).textContent = micErrorMessage(err);
+        return;
+      }
+      if (ctl.signal.aborted) return;
+      const ok = !!cap.transcript;
+      const sound = ok || cap.timing.speech > 0.3;
+      mount(stage, html`
+        <div class="stage-card">
+          ${ok ? html`<p role="status"><strong>Microphone works.</strong> We heard: “${cap.transcript}”</p>`
+            : sound ? html`<p class="notice" role="status">We can hear your voice, but this browser did not turn it into text. Answers would be recorded but not scored. Check again; if it repeats, open 6climb in Chrome on a computer or an Android phone.</p>`
+              : html`<p class="error" role="alert">We could not hear you. Allow the microphone for 6climb, speak closer to the phone and check again.</p>`}
+          ${cap.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
+          <div class="row gap-s">
+            <button class="btn ${ok ? 'btn-ghost' : 'btn-primary'} js-check" type="button">Check again</button>
+            <button class="btn ${ok ? 'btn-primary' : 'btn-ghost'} js-begin" type="button">${ok ? 'Start interview' : 'Start anyway'}</button>
+          </div>
+        </div>`);
+      $('.js-check', stage).addEventListener('click', micCheck);
+      $('.js-begin', stage).addEventListener('click', () => { unlockAudio(); run(0); });
     }
 
     async function run(i) {
@@ -272,18 +337,32 @@ export const interview = {
       mount(stage, html`
         <div class="stage-card">
           <p class="stage-state">The interviewer is asking…</p>
-          <p class="question-text" ${showText || !support.tts ? '' : 'hidden'}>${q}</p>
+          <p class="question-text" ${showText ? '' : 'hidden'}>${q}</p>
+          <button class="btn btn-primary js-replay" type="button" style="display:none">Play the question</button>
           ${ring(INTERVIEW_SECONDS)}
           ${levelMeter()}
           <p class="live muted small" aria-live="polite"></p>
-          <button class="btn btn-ghost js-stop" type="button" hidden>I’m finished</button>
+          <button class="btn btn-ghost js-stop" type="button" style="display:none">I’m finished</button>
         </div>`);
-      if (support.tts) await speak(q, { role: 'B', signal: ctl.signal });
-      else await wait(2500, ctl.signal);
+      const ask = () => speak(q, { role: 'B', signal: ctl.signal }).catch(() => false);
+      if (!(await ask()) && !ctl.signal.aborted) {
+        // The browser stayed silent. Never start the answer clock on a question nobody heard:
+        // show the text and let a tap (which unblocks sound) play it.
+        track('speech_prompt_silent', { browser: browserKind(), question: i + 1 });
+        $('.question-text', stage).hidden = false;
+        $('.stage-state', stage).textContent = 'The question did not play. Tap to hear it.';
+        const btn = $('.js-replay', stage);
+        btn.style.display = '';
+        await new Promise((resolve) => {
+          btn.addEventListener('click', async () => { btn.disabled = true; unlockAudio(); await ask(); resolve(); }, { once: true });
+          ctl.signal.addEventListener('abort', resolve, { once: true });
+        });
+        btn.style.display = 'none';
+      }
       if (ctl.signal.aborted) return;
       $('.stage-state', stage).textContent = 'Answer now';
       stage.querySelector('.stage-card').classList.add('is-recording');
-      $('.js-stop', stage).hidden = false;
+      $('.js-stop', stage).style.display = '';
       try {
         captures[i] = await runResponseWindow(stage, INTERVIEW_SECONDS, {
           signal: ctl.signal,
@@ -338,9 +417,8 @@ export const interview = {
             <section class="iv-item" data-i="${i}">
               <p class="eyebrow">Question ${i + 1}</p>
               <p class="question-text">${q}</p>
-              ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
-              <label class="field"><span>Transcript ${cap?.asr ? '(automatic — fix recognition mistakes before AI scoring)' : '(type what you said)'}</span>
-                <textarea class="js-transcript" rows="3" data-i="${i}">${cap?.transcript || ''}</textarea></label>
+              ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : html`<p class="small muted">No recording is available for this answer.</p>`}
+              ${cap?.transcript ? html`<p class="small"><span class="muted">What we heard:</span> ${cap.transcript}</p>` : ''}
               ${m.words != null ? html`
                 <dl class="metrics">
                   <div><dt>Words</dt><dd>${m.words}</dd></div>
@@ -350,34 +428,28 @@ export const interview = {
                   <div><dt>Connectors</dt><dd>${m.connectors}</dd></div>
                 </dl>` : ''}
               <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : NOT_HEARD}</div>
-              <div class="row gap-s"><button class="btn btn-ghost js-rescore" type="button" data-i="${i}">Re-score with edited transcript</button>
-                <button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>
+              ${heard(r) ? html`<div class="row gap-s"><button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>` : ''}
             </section>`;
         })}
       </div>`;
   },
 };
 
-// Wires the interview review controls: transcript edits, re-scoring, AI.
+// Wires the interview review controls: AI feedback per answer.
 export function bindInterviewReview(root, item, response, result, onChange = () => {}) {
   const recompute = () => {
     result.overall = average(result.items);
     onChange(result);
   };
   root.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.js-rescore, .js-ai');
+    const btn = e.target.closest('.js-ai');
     if (!btn) return;
     const i = Number(btn.dataset.i);
     const section = root.querySelector(`.iv-item[data-i="${i}"]`);
-    const text = section.querySelector('.js-transcript').value.trim();
-    response[i] = { ...(response[i] || {}), transcript: text };
+    const text = response[i]?.transcript || '';
     const local = interview.assessOne(item.questions[i], response[i]);
-    if (btn.classList.contains('js-ai') && !heard(local)) {
-      return mount(section.querySelector('.js-result'), html`<p class="error" role="alert">Type what you said first: an empty answer is not sent to the AI rater.</p>${NOT_HEARD}`);
-    }
-    if (btn.classList.contains('js-rescore')) {
-      result.items[i] = local;
-    } else {
+    if (!heard(local)) return; // an empty answer is never sent to the AI rater
+    {
       btn.disabled = true;
       btn.textContent = 'Scoring…';
       try {

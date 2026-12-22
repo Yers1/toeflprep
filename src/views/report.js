@@ -8,7 +8,7 @@ import { CEFR, IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
 import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
-import { bindInterviewReview } from '../tasks/speaking.js';
+import { bindInterviewReview, heard, average } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
 import { testShareButton, shareTest } from './after-task.js';
 
@@ -198,13 +198,13 @@ export default async function report(outlet, { id }) {
           const res = detail.assess[ref];
           for (let i = 0; i < item.questions.length; i++) {
             const cur = res.items[i];
-            if (cur.method === 'ai') continue;
+            if (cur.method === 'ai' || !heard(cur)) continue; // an empty answer stays 0 and costs no AI check
             try {
               const r = await evaluate({ task, item: { topic: item.topic, question: item.questions[i] }, response: detail.responses[ref]?.[i]?.transcript || '', metrics: cur.metrics });
               res.items[i] = { ...r, metrics: cur.metrics, notes: cur.notes };
             } catch (err) { toast(err.message, 'error'); break; }
           }
-          res.overall = Math.round((res.items.reduce((a, x) => a + x.overall, 0) / res.items.length) * 10) / 10;
+          res.overall = average(res.items) ?? 0;
           res.method = 'ai';
           save();
         }

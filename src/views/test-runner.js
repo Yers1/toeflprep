@@ -3,7 +3,7 @@
 
 import { html, mount, $, confirmDialog } from '../core/ui.js';
 import { addAttempt } from '../core/store.js';
-import { getMic, micErrorMessage, support, stopSpeaking } from '../core/audio.js';
+import { getMic, micErrorMessage, support, stopSpeaking, unlockAudio } from '../core/audio.js';
 import { Countdown, timerPill } from '../core/timer.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
@@ -127,7 +127,7 @@ export default function testRunner(outlet, { id }, query) {
       countEl.textContent = '';
       foot.hidden = true;
       mount(stage, html`<div class="exam-card">${template}<div class="row end"><button class="btn btn-primary js-go" type="button">${button}</button></div>${after}</div>`);
-      $('.js-go', stage).addEventListener('click', () => resolve(), { once: true });
+      $('.js-go', stage).addEventListener('click', () => { unlockAudio(); resolve(); }, { once: true }); // the tap lets iOS start the next audio by itself
       setup?.(resolve);
       $('.js-go', stage).focus({ preventScroll: true });
     });
@@ -150,8 +150,7 @@ export default function testRunner(outlet, { id }, query) {
           ${sections.includes('speaking') ? html`<li>${full ? 'Speaking comes last and needs' : 'You need'} a microphone.</li>` : ''}
           ${sections.includes('reading') ? html`<li>Reading: you can go back inside a module, but not to Module 1 from Module 2.</li>` : ''}
           ${sections.some((s) => s !== 'reading') ? html`<li>${full ? 'Other sections: you' : 'You'} cannot go back, as on the real test.</li>` : ''}
-          ${sections.includes('listening') && !support.tts ? html`<li class="error">This browser cannot play synthesized audio; Listening will show transcripts instead.</li>` : ''}
-          ${sections.includes('speaking') && !support.asr ? html`<li class="warn">Automatic transcription needs Chrome or Edge. You can type what you said on the report page.</li>` : ''}
+          ${sections.includes('speaking') && !support.asr ? html`<li class="warn">This browser cannot turn speech into text, so Speaking gets no score here. Use Chrome or Edge.</li>` : ''}
         </ul>
       </div>`;
     await screen(html`
@@ -377,7 +376,7 @@ export default function testRunner(outlet, { id }, query) {
         detail.assess[ref] = task === 'speaking_repeat'
           ? { overall: a.overall, items: a.items.map((r) => ({ score: r.score })), method: 'local' }
           : task === 'speaking_interview'
-            ? { overall: a.overall, items: a.items.map((r) => ({ overall: r.overall, criteria: r.criteria, metrics: r.metrics, notes: r.notes, method: 'local' })), method: 'local' }
+            ? { overall: a.overall ?? 0, items: a.items.map((r) => ({ overall: r.overall, criteria: r.criteria, metrics: r.metrics, notes: r.notes, method: 'local' })), method: 'local' }
             : { overall: a.overall, criteria: a.criteria, notes: a.notes, method: 'local' };
       });
     }

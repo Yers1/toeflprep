@@ -15,6 +15,17 @@ export const support = {
   asr: !!SR,
 };
 
+// iPhone and iPad (every browser there is WebKit). They need special care:
+// sound only starts from a tap, and an open microphone makes playback quiet.
+export const IOS = hasWindow && (/iP(hone|ad|od)/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+// Safari only: tells iOS whether we are playing or recording, so a question
+// is not played through the quiet earpiece after the microphone was used.
+function audioSession(type) {
+  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ }
+}
+
 // ---------------------------------------------------------------- TTS ------
 
 const FEMALE = /(female|samantha|zira|aria|jenny|susan|karen|moira|tessa|victoria|allison|ava|serena|fiona|emma|michelle|joanna|salli|kimberly|libby|sonia|natasha|clara|google us english$)/i;
@@ -92,28 +103,44 @@ function clips() {
 }
 
 let currentClip = null;
+// One player for every clip: iOS lets an element play without a tap only
+// after that same element was started from a tap once (see unlockAudio).
+const clipEl = hasWindow && typeof Audio !== 'undefined' ? new Audio() : null;
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+
+// Call synchronously inside a tap handler, before the first prompt is spoken.
+export function unlockAudio() {
+  if (!hasWindow) return;
+  audioSession('playback');
+  try { if (clipEl && !currentClip) { clipEl.src = SILENCE; clipEl.play().catch(() => {}); } } catch { /* ignore */ }
+  try { ctx(); } catch { /* ignore */ }
+  try { if (support.tts && !speechSynthesis.speaking) speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch { /* ignore */ }
+}
 
 async function playClip(text, role, rate, signal) {
-  if (!hasWindow || typeof Audio === 'undefined' || settings().naturalVoice === false) return false;
+  if (!clipEl || settings().naturalVoice === false) return false;
   const set = await clips();
   // Same text in the other voice is still better than a robotic fallback.
   const key = [clipKey(role, text), clipKey(role === 'A' ? 'B' : 'A', text)].find((k) => set.has(k));
   if (!key || signal?.aborted) return !!key;
   return new Promise((resolve) => {
-    const a = new Audio(`audio/${key}.mp3`);
-    a.preservesPitch = true;
-    a.playbackRate = rate;
-    currentClip = a;
-    const done = (ok) => { if (currentClip === a) currentClip = null; resolve(ok); };
+    const a = clipEl;
+    const token = {};
+    currentClip = token;
+    const done = (ok) => { if (currentClip === token) currentClip = null; resolve(ok); };
     a.onended = () => done(true);
     a.onerror = () => done(false);
-    signal?.addEventListener('abort', () => { a.pause(); done(true); }, { once: true });
+    // The player is shared: an old abort must not pause a newer clip.
+    signal?.addEventListener('abort', () => { if (currentClip === token) a.pause(); done(true); }, { once: true });
+    a.src = `audio/${key}.mp3`;
+    a.preservesPitch = true;
+    a.playbackRate = rate;
     a.play().catch(() => done(false));
   });
 }
 
 export function stopSpeaking() {
-  if (currentClip) { currentClip.pause(); currentClip = null; }
+  if (currentClip) { clipEl.pause(); currentClip = null; }
   if (support.tts) speechSynthesis.cancel();
 }
 
@@ -128,39 +155,53 @@ function speakOne(text, voice, rate) {
     if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-US'; }
     u.rate = rate;
     let settled = false;
-    const finish = () => { if (!settled) { settled = true; clearTimeout(guard); resolve(); } };
+    let started = false;
+    const finish = () => { if (!settled) { settled = true; clearTimeout(guard); clearTimeout(startGuard); resolve(started); } };
+    u.onstart = () => { started = true; };
     u.onend = finish;
     u.onerror = finish;
     // Guard against engines that never fire onend.
     const guard = setTimeout(finish, 1500 + text.length * 110 / rate);
+    // Blocked speech (iOS without a tap) never starts: give up fast instead of
+    // waiting in silence as if someone were talking.
+    const startGuard = setTimeout(() => {
+      if (started) return;
+      if (speechSynthesis.speaking) { started = true; return; } // talking, but this engine sent no start event
+      speechSynthesis.cancel(); finish();
+    }, 3000);
     speechSynthesis.speak(u);
   });
 }
 
 // role: 'A' (usually female) or 'B' (usually male)
+// Resolves true when the text was really played, false when the browser stayed silent.
 export async function speak(text, { role = 'A', rate, signal } = {}) {
   const r = rate || settings().rate || 0.95;
-  if (await playClip(text, role, r, signal)) return;
-  if (!support.tts) throw new Error('Text-to-speech is not available in this browser.');
+  releaseMic(); // iOS: an open microphone makes the prompt quiet
+  if (await playClip(text, role, r, signal)) return true;
+  if (!support.tts) return false;
   const voices = await pickVoices();
   speechSynthesis.cancel();
   for (const part of splitForTts(text)) {
-    if (signal?.aborted) return;
-    await speakOne(part, voices[role], r);
+    if (signal?.aborted) return true;
+    if (!(await speakOne(part, voices[role], r))) return false;
   }
+  return true;
 }
 
 // lines: [{ speaker, text }], roles: { speakerName: 'A' | 'B' }
+// Resolves false as soon as one line stays silent.
 export async function speakScript(lines, roles = {}, { onLine = () => {}, signal } = {}) {
   let i = 0;
   for (const line of lines) {
-    if (signal?.aborted) return;
+    if (signal?.aborted) return true;
     onLine(i, line);
-    await speak(line.text, { role: roles[line.speaker] || 'A', signal });
+    if (!(await speak(line.text, { role: roles[line.speaker] || 'A', signal }))) return false;
     await wait(280, signal);
     i += 1;
   }
   onLine(-1, null);
+  return true;
 }
 
 export function wait(ms, signal) {
@@ -200,12 +241,21 @@ let streamPromise = null;
 
 export function getMic() {
   if (!support.mic) return Promise.reject(new Error('Microphone access is not available in this browser.'));
+  audioSession('play-and-record'); // before the request: in 'playback' mode iOS gives no microphone
   if (!streamPromise) {
     streamPromise = navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     }).catch((err) => { streamPromise = null; throw err; });
   }
   return streamPromise;
+}
+
+// iOS keeps playback quiet while a microphone is open, so give it back after each answer.
+function releaseMic() {
+  if (!IOS || !streamPromise) return;
+  streamPromise.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
+  streamPromise = null;
+  audioSession('playback');
 }
 
 export function micErrorMessage(err) {
@@ -232,6 +282,7 @@ export class Capture {
   }
 
   async start() {
+    audioSession('play-and-record');
     const stream = await getMic();
     const c = ctx();
     this.source = c.createMediaStreamSource(stream);
@@ -282,7 +333,12 @@ export class Capture {
       this.interim = interim.trim();
       this.onTranscript(this.transcript());
     };
-    rec.onerror = (e) => { if (e.error === 'not-allowed') this.asrBlocked = true; };
+    rec.onstart = () => { this.asrStarted = true; };
+    rec.onerror = (e) => {
+      // 'no-speech' and 'aborted' are normal pauses; anything else is worth reporting.
+      if (e.error !== 'no-speech' && e.error !== 'aborted') { this.asrError = e.error; this.asrErrors = (this.asrErrors || 0) + 1; }
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || this.asrErrors > 5) this.asrBlocked = true;
+    };
     rec.onend = () => {
       // Chrome stops recognition after silence; restart while still recording.
       if (this.active && !this.asrBlocked) {
@@ -294,7 +350,7 @@ export class Capture {
       }
     };
     this.rec = rec;
-    try { rec.start(); } catch { /* ignore */ }
+    try { rec.start(); } catch (err) { this.asrError = this.asrError || err.name || 'start-failed'; }
   }
 
   transcript() {
@@ -310,7 +366,10 @@ export class Capture {
 
     const recorded = new Promise((resolve) => {
       if (!this.recorder || this.recorder.state === 'inactive') return resolve(null);
-      this.recorder.onstop = () => resolve(new Blob(this.chunks, { type: this.recorder.mimeType || 'audio/webm' }));
+      // Safari shows "Error" on a player whose blob has no type or the wrong one.
+      const type = (this.recorder.mimeType || this.chunks[0]?.type || (IOS ? 'audio/mp4' : 'audio/webm')).split(';')[0];
+      this.recorder.onstop = () => resolve(new Blob(this.chunks, { type }));
+      setTimeout(() => resolve(null), 3000); // a recorder that never stops must not hang the task
       this.recorder.stop();
     });
     const asrDone = new Promise((resolve) => {
@@ -320,7 +379,9 @@ export class Capture {
       setTimeout(resolve, 4000); // slow connections deliver the last words late
     });
 
-    const [blob] = await Promise.all([recorded, asrDone]);
+    const [raw] = await Promise.all([recorded, asrDone]);
+    const blob = raw && raw.size > 500 ? raw : null; // an empty file would only show a broken player
+    releaseMic();
     const conf = this.confidences.length
       ? this.confidences.reduce((a, b) => a + b, 0) / this.confidences.length
       : null;
@@ -330,6 +391,8 @@ export class Capture {
       duration,
       transcript: this.transcript(),
       asr: this.useAsr && !this.asrBlocked,
+      // For analytics only (no words): why recognition did or did not work.
+      diag: { asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
       confidence: conf,
       timing: analyzeFrames(this.frames),
     };

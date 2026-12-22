@@ -2,7 +2,7 @@
 // with a distinct voice per speaker.
 
 import { html, mount, $ } from '../core/ui.js';
-import { speak, speakScript, stopSpeaking, support, wait } from '../core/audio.js';
+import { speak, speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
 import { mcqTemplate, collectMcq, gradeMcq, mcqReview, lockInputs } from './common.js';
 
 const KIND_LABEL = {
@@ -57,29 +57,36 @@ export function talkTask(kind) {
         if (tBtn) tBtn.hidden = false;
       };
 
+      // Never ask about audio nobody heard: first offer a tap (it unblocks sound), then the transcript.
+      let missed = 0;
+      function silent() {
+        player.dataset.state = 'ready';
+        playBtn.disabled = false;
+        playBtn.textContent = 'Play audio';
+        if (!missed++) { status.textContent = 'The audio did not play. Check the sound on your device and tap Play audio.'; return; }
+        status.textContent = 'This browser does not play the audio, so the transcript is shown instead. Try Safari or Chrome.';
+        $('.transcript', root).hidden = false;
+        reveal();
+      }
+
       async function play() {
-        if (!support.tts) {
-          status.textContent = 'Speech playback is not available in this browser, so the transcript is shown instead.';
-          $('.transcript', root).hidden = false;
-          reveal();
-          return;
-        }
         plays++;
         playBtn.disabled = true;
         player.dataset.state = 'playing';
         status.textContent = 'Playing…';
-        await speakScript(item.lines, item.roles || {}, {
+        const ok = await speakScript(item.lines, item.roles || {}, {
           signal: ctl.signal,
           onLine: (i, line) => { if (line) status.textContent = `${line.speaker} is speaking…`; },
         });
         if (ctl.signal.aborted) return;
+        if (!ok) return silent();
         player.dataset.state = 'done';
         status.textContent = ctx.mode === 'test' ? 'Audio finished. Answer the questions.' : 'Audio finished.';
         if (ctx.mode === 'practice') { playBtn.disabled = false; playBtn.textContent = 'Replay'; }
         reveal();
       }
 
-      playBtn.addEventListener('click', play);
+      playBtn.addEventListener('click', () => { unlockAudio(); play(); });
       $('.js-transcript', root)?.addEventListener('click', (e) => {
         const t = $('.transcript', root);
         t.hidden = !t.hidden;
@@ -140,22 +147,26 @@ export const response = {
         choices.hidden = false;
         if (prompts.length === 1 || idx === prompts.length - 1) ctx.setCanAdvance?.(true);
       };
+      let missed = 0;
       const play = async () => {
-        if (!support.tts) {
-          statusEl.textContent = `“${p.prompt}”`;
-          reveal();
-          return;
-        }
         btn.disabled = true;
         player.dataset.state = 'playing';
-        await speak(p.prompt, { role: p.speaker || 'A', signal: ctl.signal });
+        const ok = await speak(p.prompt, { role: p.speaker || 'A', signal: ctl.signal });
         if (ctl.signal.aborted) return;
+        if (!ok) {
+          player.dataset.state = 'ready';
+          btn.disabled = false;
+          btn.textContent = 'Play';
+          if (!missed++) { statusEl.textContent = 'The audio did not play. Check the sound on your device and tap Play.'; return; }
+          statusEl.textContent = `This browser does not play the audio. The line was: “${p.prompt}”`;
+          return reveal();
+        }
         player.dataset.state = 'done';
         if (ctx.mode === 'practice') { btn.disabled = false; btn.textContent = 'Replay'; }
         else btn.textContent = 'Played';
         reveal();
       };
-      btn.addEventListener('click', play);
+      btn.addEventListener('click', () => { unlockAudio(); play(); });
       choices.addEventListener('change', () => {
         answers[idx] = collectMcq(root, questions, `${name}-${idx}`)[0];
         if (next) next.disabled = answers[idx] == null;
