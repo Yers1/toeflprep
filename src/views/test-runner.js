@@ -11,7 +11,7 @@ import { testLocked, lockScreen } from '../core/access.js';
 import { track } from '../core/track.js';
 import {
   SECTION_ORDER, moduleTime, readingBlockTime, ROUTE_THRESHOLD, moduleBlocks, productiveBlocks,
-  questionCount, gradeObjective, scoreTest,
+  questionCount, gradeObjective, scoreTest, testSummaryBand,
 } from '../core/testmodel.js';
 import { sessionAudio } from './session-audio.js';
 
@@ -342,8 +342,16 @@ export default function testRunner(outlet, { id }, query) {
     if (sectionDone(detail, section)) return;
     await screen(html`<p class="eyebrow">Section</p><h2>${SECTIONS[section].name}</h2><p>${DIRECTIONS[section]}</p>`, { button: 'Continue' });
     if (section === 'speaking' && !aborted) {
-      try { await getMic(); } catch (err) {
-        await screen(html`<h2>Microphone unavailable</h2><p class="error">${micErrorMessage(err)}</p><p>You can continue; Speaking responses will be empty.</p>`);
+      for (let ok = false; !ok && !aborted;) {
+        try { await getMic(); ok = true; } catch (err) {
+          const how = await screen(html`<h2>Microphone unavailable</h2><p class="error">${micErrorMessage(err)}</p>
+            <p>${full ? 'Allow the microphone and try again. Or finish now: your report will cover Reading, Listening and Writing, and you can take Speaking later as a separate section.' : 'Speaking cannot be scored without a microphone. Allow it and try again.'}</p>`, {
+            button: 'Try again',
+            after: full ? html`<p><button class="link-btn js-skip" type="button">Finish without Speaking</button></p>` : '',
+            setup: (go) => $('.js-skip', stage)?.addEventListener('click', () => go('skip')),
+          });
+          if (how === 'skip') { detail.sections = detail.sections.filter((s) => s !== section); return; }
+        }
       }
     }
     for (const block of productiveBlocks(test, section)) {
@@ -357,7 +365,7 @@ export default function testRunner(outlet, { id }, query) {
   // ---------------------------------------------------------- scoring ---
   function assessAll() {
     for (const section of ['writing', 'speaking']) {
-      if (!sections.includes(section)) continue;
+      if (!detail.sections.includes(section)) continue;
       productiveBlocks(test, section).forEach(({ task, item, ref }) => {
         if (task === 'writing_sentence') return;
         const response = detail.responses[ref];
@@ -390,13 +398,14 @@ export default function testRunner(outlet, { id }, query) {
     assessAll();
     if (!resumed) detail.finishedAt = Date.now(); // the report shows minutes only for one sitting
     const result = scoreTest(test, detail);
+    const partial = detail.sections.length < sections.length; // Speaking skipped: no microphone
     const attempt = addAttempt({
       kind: 'test',
       task: null,
-      section: full ? 'all' : sections[0],
+      section: partial ? 'partial' : full ? 'all' : sections[0],
       setId: test.id,
-      title: full ? test.title : `${test.title} — ${SECTIONS[sections[0]].name}`,
-      score: { band: result.overall ?? result.bands[sections[0]], sections: result.bands },
+      title: partial ? `${test.title} (without Speaking)` : full ? test.title : `${test.title} — ${SECTIONS[sections[0]].name}`,
+      score: { band: testSummaryBand(result), sections: result.bands },
       detail,
     });
     sessionAudio.set(attempt.id, audio);

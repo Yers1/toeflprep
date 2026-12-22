@@ -7,7 +7,7 @@ import { isPro } from '../core/access.js';
 import { CEFR, IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
-import { scoreTest, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
+import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
 import { testShareButton, shareTest } from './after-task.js';
@@ -49,14 +49,15 @@ export default async function report(outlet, { id }) {
 
   function save() {
     const r = scoreTest(test, detail);
-    updateAttempt(id, { detail, score: { band: r.overall ?? r.bands[detail.sections[0]], sections: r.bands } });
+    updateAttempt(id, { detail, score: { band: testSummaryBand(r), sections: r.bands } });
     return r;
   }
 
   function draw() {
     const result = scoreTest(test, detail);
     const full = detail.sections.length === 4;
-    const headline = full ? result.overall : result.bands[detail.sections[0]];
+    const names = detail.sections.map((s) => SECTIONS[s].name).join(', '); // one section, or three when Speaking was skipped
+    const headline = testSummaryBand(result);
     const weakest = Object.entries(result.bands).sort((a, b) => a[1] - b[1])[0]?.[0];
     const minutes = detail.finishedAt ? Math.round((detail.finishedAt - detail.startedAt) / 60000) : null;
 
@@ -65,7 +66,7 @@ export default async function report(outlet, { id }) {
         <nav class="crumbs"><a href="#/tests">Tests</a> <span>/</span> Report</nav>
         <header class="report-hero">
           <div class="hero-band">
-            <p class="eyebrow">${full ? 'Overall practice estimate' : `${SECTIONS[detail.sections[0]].name} estimate`}</p>
+            <p class="eyebrow">${full ? 'Overall practice estimate' : `${names} estimate`}</p>
             <p class="hero-num">${fmtBand(headline)}</p>
             <p class="hero-cefr">CEFR ${CEFR[headline] || '—'}${full ? html` · ≈ ${total120(headline)} on the 0–120 scale · IELTS ≈ ${IELTS_FOR_TOTAL[headline] || '—'}` : ''}</p>
           </div>
@@ -101,7 +102,7 @@ export default async function report(outlet, { id }) {
       else drawProductive(el, sec);
     });
     $('.js-ai-all', outlet)?.addEventListener('click', scoreAllWithAi);
-    $('.js-share-test', outlet)?.addEventListener('click', () => shareTest(fmtBand(headline), full ? '' : SECTIONS[detail.sections[0]].name));
+    $('.js-share-test', outlet)?.addEventListener('click', () => shareTest(fmtBand(headline), full ? '' : names));
   }
 
   function hasUnscored() {

@@ -23,6 +23,7 @@ function blank() {
 }
 
 let cache = null;
+let stored = null; // what this tab last read or wrote; anything else means another tab saved
 
 function safeGet(storage, key) {
   try { return storage.getItem(key); } catch { return null; }
@@ -36,7 +37,7 @@ function safeRemove(storage, key) {
 
 export function load() {
   if (cache) return cache;
-  const rawValue = safeGet(localStorage, KEY);
+  const rawValue = stored = safeGet(localStorage, KEY);
   let data = blank();
   if (rawValue) {
     try {
@@ -55,9 +56,16 @@ export function load() {
 }
 
 function save() {
-  if (!safeSet(localStorage, KEY, JSON.stringify(cache))) {
-    console.warn('Could not save progress (storage full or blocked).');
-  }
+  const json = JSON.stringify(cache);
+  if (safeSet(localStorage, KEY, json)) stored = json;
+  else console.warn('Could not save progress (storage full or blocked).');
+}
+// Two open tabs: read again what the other one saved, or the next save here wipes it (paid Pro too).
+const reread = () => { if (cache && safeGet(localStorage, KEY) !== stored) cache = null; };
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', reread);
+  window.addEventListener('pageshow', reread);
+  document.addEventListener('visibilitychange', reread); // a frozen phone tab gets no storage events
 }
 function persist() {
   save();
@@ -109,6 +117,7 @@ export function useAiCheck() {
 }
 
 export function setPro(code, until) {
+  if (until <= (load().ai?.proUntil || 0)) return; // FREE14 or an old code never shortens paid Pro
   Object.assign((load().ai ||= {}), { code, proUntil: until });
   persist();
 }
@@ -217,7 +226,8 @@ function fill(dst, src) {
 }
 
 export function resetAll() {
-  cache = blank();
+  const { ai } = load(); // progress goes, paid Pro stays
+  cache = { ...blank(), ...(ai && { ai }) };
   persist();
 }
 

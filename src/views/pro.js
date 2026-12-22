@@ -4,7 +4,7 @@
 // the Dodo checkout.
 import { html, raw, mount, $, toast } from '../core/ui.js';
 import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
-import { redeemPro } from '../core/ai.js';
+import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn } from '../core/account.js';
 import { track } from '../core/track.js';
 import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
@@ -39,6 +39,7 @@ const FAQ = [
   ['Which cards work?', 'Visa and Mastercard from most banks, plus Apple Pay and Google Pay. Cards issued in Russia are not accepted by our payment provider.'],
   ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate against the ETS criteria, made to show your repeating mistakes. Only ETS gives official scores.'],
   ['Can I use Pro on my phone too?', 'Yes. After you pay, press “Save Pro to my Google account”, then sign in with the same account on any device; your progress comes along. No Google account? Type your Pro code on the other device.'],
+  ['I paid, but Pro is not on', 'Open 6climb in the browser you paid from: it finds your payment by itself. In another browser, type the payment ID (it starts with pay_) from your invoice in the promo field. Still no Pro? Write to hello@6climb.com.'],
   ['I already have a code', 'Type it in the promo field: a Pro code turns Pro on at once, a discount code is applied at checkout.'],
 ];
 
@@ -67,6 +68,8 @@ export default async function proView(outlet, params, query) {
   // Return from the Dodo checkout: /api/pro sends the buyer here with ?pro=<code>.
   let note = '';
   if (query.promo === 'invalid') note = html`<p class="notice">This promo code was not found or has expired. Check the spelling, or buy without a code.</p>`;
+  else if (query.pro === 'failed') note = html`<p class="notice">The payment did not go through, so Pro is not on. Your bank may have declined it, or it was cancelled. Try again or use another card.</p>`;
+  else if (query.pro === 'unknown') note = html`<p class="notice">We could not find this payment ID. Copy it from your invoice exactly as it is written there, or write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
   else if (query.pro === 'pending') {
     const pid = /^pay_\w{4,60}$/.test(query.pid || '') ? query.pid : '';
     note = html`<p class="notice">Payment is not confirmed yet. ${pid ? html`Wait a minute, then <a href="/api/pro?payment_id=${pid}">check again</a>.` : 'Reload this page in a minute.'} If nothing changes, write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>${pid ? html` and mention <code>${pid}</code>` : ''}.</p>`;
@@ -74,6 +77,7 @@ export default async function proView(outlet, params, query) {
   else if (query.pro) {
     try {
       await redeemPro(query.pro);
+      rememberCheckout();
       note = html`<p class="notice good">${(await ready) ? 'Pro is on and saved to your Google account: sign in with it on your phone to use Pro there. Backup code:' : 'Pro is on in this browser. Keep this code, it turns Pro on anywhere:'} <code>${query.pro}</code></p>
         ${currentUser() ? '' : html`<p><button class="btn btn-primary js-save-pro" type="button">Save Pro to my Google account</button></p>`}`;
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
@@ -163,13 +167,25 @@ export default async function proView(outlet, params, query) {
       }
       return;
     }
+    if (/^pay_\w{4,60}$/i.test(code)) { location.href = `/api/pro?payment_id=pay_${code.slice(4)}`; return; }
     code = code.toUpperCase();
     if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return toast('This promo code is not valid.', 'error');
     btn.disabled = true;
     track('buy_clicked', { signed_in: !!currentUser(), promo: !!code });
     // No sign-in before paying: 4 of 4 buyers left at that step (Dec 2026). Pro
     // comes back as a code on this device and can be saved to an account after.
-    track('checkout_opened', { signed_in: !!currentUser() });
-    location.href = `/api/pro?buy=1${code ? `&code=${code}` : ''}`;
+    try {
+      const { url, session } = await (await fetch(`/api/pro?buy=1&json=1${code ? `&code=${code}` : ''}`)).json();
+      if (url.startsWith('https:')) { // a real checkout, not FREE14 or a wrong promo code
+        rememberCheckout(session);
+        track('checkout_opened', { signed_in: !!currentUser() });
+      }
+      window.addEventListener('pageshow', () => { btn.disabled = false; }, { once: true }); // Back from the checkout
+      if (url.startsWith('/')) btn.disabled = false;
+      location.href = url;
+    } catch {
+      btn.disabled = false;
+      toast('Could not open the checkout. Please try again in a minute.', 'error');
+    }
   });
 }

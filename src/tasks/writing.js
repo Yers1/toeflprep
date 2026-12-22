@@ -262,7 +262,8 @@ function freeTask({ kind, time, template, left, right, assess, minWords }) {
         ta.readOnly = true;
         finish();
       });
-      setTimeout(() => ta.focus(), 50);
+      // Two columns only: on a phone the focus scrolled past the assignment, straight to an empty box.
+      if (matchMedia('(min-width: 901px)').matches) setTimeout(() => ta.focus({ preventScroll: true }), 50);
       return {
         collect: () => ta.value,
         destroy: () => timer.stop(),

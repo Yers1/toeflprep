@@ -1,6 +1,7 @@
 // App entry: hash router, shell navigation, theme.
 
 import { settings, aiQuota } from './core/store.js';
+import { findPaidCheckout } from './core/ai.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$, toast } from './core/ui.js';
 import { track } from './core/track.js';
@@ -179,4 +180,6 @@ applyTheme();
 checkIn(); // today counts before anything is drawn
 streakChip();
 render();
+findPaidCheckout();
+window.addEventListener('pageshow', (e) => { if (e.persisted) findPaidCheckout(); }); // Back from the checkout
 import('./views/help.js').then((h) => h.checkReplies()).then((dot) => dot && $('[data-nav="help"]')?.classList.add('has-dot'));

@@ -32,6 +32,22 @@ export async function redeemPro(code) {
   return j.until;
 }
 
+// The checkout this browser opened last, kept until its Pro code arrives: a buyer who
+// closed the tab before Dodo sent them back still gets Pro on the next visit.
+const CHECKOUT = 'tp3:checkout';
+export function rememberCheckout(id) {
+  try { if (id) localStorage.setItem(CHECKOUT, `${id} ${Date.now()}`); else localStorage.removeItem(CHECKOUT); } catch { /* storage blocked */ }
+}
+export async function findPaidCheckout() {
+  try {
+    const [id, at] = (localStorage.getItem(CHECKOUT) || '').split(' ');
+    if (!id || /[?&]pro=/.test(location.hash)) return;
+    if (Date.now() - at > 7 * 864e5) return rememberCheckout();
+    const { url } = await (await fetch(`/api/pro?session=${encodeURIComponent(id)}&json=1`)).json();
+    if (/[?&]pro=TP-/.test(url || '')) location.hash = url.slice(url.indexOf('#'));
+  } catch { /* offline: the next visit asks again */ }
+}
+
 // payload: { task, item, response, metrics, local }
 export async function evaluate(payload) {
   const q = aiQuota();

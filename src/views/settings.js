@@ -5,6 +5,7 @@ import { explainLang } from '../core/ai.js';
 import { loadVoices, speak, support } from '../core/audio.js';
 import { ready, currentUser, signOut, deleteCloud } from '../core/account.js';
 import { googleButton, goGoogle } from './sign-in.js';
+import { isPro } from '../core/access.js';
 
 const choice = (name, label, options, value) => html`<div class="seg" role="radiogroup" aria-label="${label}">
   ${options.map(([v, text]) => html`<label><input type="radio" name="${name}" value="${v}" ${v === value ? 'checked' : ''}><span>${text}</span></label>`)}</div>`;
@@ -85,7 +86,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
   $('.js-google', outlet)?.addEventListener('click', (e) => goGoogle(e.currentTarget, '#/settings'));
   $('.js-signout', outlet)?.addEventListener('click', async () => { await signOut(); toast('Signed out. Progress stays on this device too.'); });
   $('.js-reset', outlet).addEventListener('click', async () => {
-    if (await confirmDialog(`Delete all attempts, tests, plan and settings on this device${user ? ' and in your account' : ''}? This cannot be undone.`, { okLabel: 'Delete everything', danger: true })) {
+    if (await confirmDialog(`Delete all attempts, tests, plan and settings on this device${user ? ' and in your account' : ''}? This cannot be undone.${isPro() ? ' Your Pro stays.' : ''}`, { okLabel: 'Delete everything', danger: true })) {
       if (user) await deleteCloud();
       resetAll();
       toast('All progress deleted');
