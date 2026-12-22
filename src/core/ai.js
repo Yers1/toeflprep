@@ -49,5 +49,5 @@ export async function evaluate(payload) {
   if (!r.ok) throw new Error(j.error || `Server error ${r.status}`);
   useAiCheck();
   track('ai_check', { task: payload.task, plan: q.pro ? 'pro' : 'free' });
-  return { ...normalizeResult(j, payload.task), method: 'ai' };
+  return { ...normalizeResult(j, payload.task, payload), method: 'ai' };
 }

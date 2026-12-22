@@ -96,7 +96,8 @@ async function render() {
   daily();
 }
 
-// First visit of the day: the full-screen streak, then new achievements. Never over a running test or the Pro page.
+// First visit of the day: the full-screen streak, then new achievements. Never over a running test, the Pro page,
+// or a task and its result: there it hid the AI check button. It waits for the next page.
 let dailyBusy = false;
 async function daily() {
   if (dailyBusy || document.hidden) return;
@@ -105,7 +106,7 @@ async function daily() {
     await Promise.race([ready, new Promise((r) => { setTimeout(r, 2500); })]); // days from the account first
     const due = checkIn();
     const route = routes.find((r) => r.path.test(parseHash().path));
-    if (!route || route.focus || route.nav === 'pro') return;
+    if (!route || route.focus || route.nav === 'pro' || $('.page-task, .report')) return;
     if (due) await (await import('./views/streak.js')).default();
     const list = (await import('./core/awards.js')).newAwards();
     if (list.length) await (await import('./views/streak.js')).showAwards(list);
@@ -113,7 +114,7 @@ async function daily() {
 }
 document.addEventListener('visibilitychange', daily); // a tab left open since yesterday
 let dailySoon;
-window.addEventListener('tp:data', () => { clearTimeout(dailySoon); dailySoon = setTimeout(daily, 1200); }); // a task is done: its score first, then the award
+window.addEventListener('tp:data', () => { clearTimeout(dailySoon); dailySoon = setTimeout(daily, 1200); }); // for data that changes outside a task
 
 function streakChip() {
   $('.js-streak').innerHTML = `${flameSvg()}<span>${streak().current}</span><span class="sr-only"> in a row. My profile</span>`;

@@ -225,6 +225,22 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   check(st.types.some((g) => g.type === 'other'), 'errors: unknown types fall back to other');
 }
 
+// ---- AI feedback must not quote words the learner never wrote --------------
+{
+  const { normalizeResult } = await import('../src/shared/prompt.js');
+  const response = 'Hi Kevin,\nThe restaurant very expensive, and I don’t like it. What you think about it?';
+  const raw = {
+    score: 3, level_summary: "Basic. 'Yesterday was very expensive' is vague.",
+    criteria: [{ id: 'language', score: 3, comment: "Simple words like 'very expensive'. Odd: 'That you think about it'." }, { id: 'accuracy', score: 2, comment: "It's weak: you don't use 'was' in 'The restaurant very expensive'." }],
+    corrections: [{ original: 'the restaurant very expensive.', corrected: 'The restaurant was very expensive' }, { original: "I don't like it", corrected: 'I did not like it' }, { original: 'waiter was be rude', corrected: 'the waiter was rude' }],
+  };
+  const r = normalizeResult(raw, 'writing_email', { response, item: {} });
+  check(r.corrections.length === 2, 'ai: a correction of words the learner never wrote must go');
+  check(r.summary === 'Basic.', `ai: summary keeps only honest sentences, got "${r.summary}"`);
+  check(r.comments.language === "Simple words like 'very expensive'." && r.comments.accuracy === raw.criteria[1].comment, `ai: real quotes stay, invented ones go: ${JSON.stringify(r.comments)}`);
+  check(normalizeResult(raw, 'writing_email').corrections.length === 3, 'ai: without the response nothing is filtered');
+}
+
 // ---- what the app loads at start --------------------------------------------
 {
   const { ALL_TESTS, ALL_MODULES } = await import('../src/core/access.js');

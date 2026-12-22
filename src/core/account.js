@@ -1,5 +1,5 @@
-// Optional Google account (Supabase Auth). Free practice needs none; buying Pro
-// asks for it so Pro and progress follow the learner to every device.
+// Optional Google account (Supabase Auth). Neither practice nor buying Pro needs it;
+// signed in, Pro and progress follow the learner to every device.
 // Signed in, the whole progress blob (store.js) lives in one row per user;
 // row-level security lets each user read and write only their own row.
 // The library loads only for people who have signed in (or are signing in).

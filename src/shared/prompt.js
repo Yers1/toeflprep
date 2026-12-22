@@ -67,7 +67,7 @@ Hard rules:
 - Count every grammar, article, preposition and word-choice error. Calques from another language ("increased twice", "spend accurately", "invest into") are word-choice errors, not style.
 ${SCORING_RULES[task] || ''}
 ${isSpeaking ? 'You receive an automatic transcript, not audio. Recognition errors can appear as odd words: do not penalize a word that is obviously misrecognized. Judge fluency from the measured timing data. Judge intelligibility cautiously from the recognizer confidence and transcript coherence, never above 4 from a transcript alone, and say that it is an estimate.' : ''}
-Write feedback for the learner in clear, simple English. Be specific: quote their words.${lang === 'ru' ? '\nThe learner is a Russian/Kazakh speaker: write every corrections[].why and fixes[].how in simple Russian (the rule and why it matters); keep everything else in English.' : ''}
+Write feedback for the learner in clear, simple English. Be specific: quote their words. Text in quotation marks must be copied from the response letter by letter: never quote a sentence the learner did not write.${lang === 'ru' ? '\nThe learner is a Russian/Kazakh speaker: write every corrections[].why and fixes[].how in simple Russian (the rule and why it matters); keep everything else in English.' : ''}
 Reply with one JSON object only, no markdown.`;
 
   // The schema line is what the model follows most closely, so the language goes there too.
@@ -101,7 +101,18 @@ const clampNum = (v, lo, hi) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null;
 };
 
-export function normalizeResult(j, task) {
+// Letters and digits only, so quotes, commas and capitals never decide a match.
+const plain = (s) => ` ${String(s).toLowerCase().replace(/[’‘'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+// 'a phrase' or "a phrase"; an apostrophe inside a word does not open or close one.
+const QUOTED = /(?<![\p{L}\p{N}])['"‘“«]([^"“”«»\n]+?)['"’”»](?![\p{L}\p{N}])/gu;
+
+// The model sometimes "quotes" words the learner never wrote. With the response
+// at hand, drop such corrections and every comment sentence built on such a quote.
+export function normalizeResult(j, task, { response, item } = {}) {
+  const wrote = response == null ? null : plain(response);
+  const known = wrote && wrote + plain(JSON.stringify([item, j.corrections, j.fixes, j.improved, j.next_level]));
+  const honest = (text) => (!known ? String(text) : (String(text).match(/.+?(?:[.!?;]['"’”»]?(?=\s|$)|$)/gs) || [])
+    .filter((s) => [...s.matchAll(QUOTED)].every((m) => !m[1].trim().includes(' ') || known.includes(plain(m[1])))).join('').trim().replace(/;$/, '.'));
   const ids = RUBRICS[task]?.criteria.map((c) => c.id) || [];
   const criteria = {};
   const comments = {};
@@ -109,17 +120,17 @@ export function normalizeResult(j, task) {
     if (!c || !ids.includes(c.id)) return;
     const s = clampNum(c.score, 0, 5);
     if (s != null) criteria[c.id] = Math.round(s * 2) / 2;
-    if (c.comment) comments[c.id] = String(c.comment);
+    if (c.comment) comments[c.id] = honest(c.comment);
   });
   const arr = (x) => (Array.isArray(x) ? x : []);
   return {
     overall: Math.round(clampNum(j.score, 0, 5) ?? 0),
-    summary: String(j.level_summary || ''),
+    summary: honest(j.level_summary || ''),
     criteria,
     comments,
-    strengths: arr(j.strengths).map(String).slice(0, 4),
+    strengths: arr(j.strengths).map(honest).filter(Boolean).slice(0, 4),
     fixes: arr(j.fixes).filter((f) => f && f.issue).map((f) => ({ issue: String(f.issue), how: String(f.how || '') })).slice(0, 4),
-    corrections: arr(j.corrections).filter((c) => c && c.original).map((c) => ({ original: String(c.original), corrected: String(c.corrected || ''), type: ERROR_TYPES.includes(c.type) ? c.type : 'other', why: String(c.why || '') })).slice(0, 10),
+    corrections: arr(j.corrections).filter((c) => c && c.original && (!wrote || wrote.includes(plain(c.original)))).map((c) => ({ original: String(c.original), corrected: String(c.corrected || ''), type: ERROR_TYPES.includes(c.type) ? c.type : 'other', why: String(c.why || '') })).slice(0, 10),
     improved: String(j.improved || ''),
     nextLevel: String(j.next_level || ''),
   };

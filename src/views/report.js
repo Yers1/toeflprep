@@ -2,7 +2,8 @@
 
 import { html, mount, $, $$, fmtDateTime, toast } from '../core/ui.js';
 import { getAttempt, updateAttempt } from '../core/store.js';
-import { aiReady, evaluate } from '../core/ai.js';
+import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
+import { isPro } from '../core/access.js';
 import { CEFR, IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
@@ -85,6 +86,7 @@ export default async function report(outlet, { id }) {
             <p>Your lowest section is <strong>${SECTIONS[weakest].name}</strong>. Start with:</p>
             <div class="row gap-s wrap">${PRACTICE_FOR[weakest].map((t) => html`<a class="btn btn-ghost" href="#/practice/${t}">${TASKS[t].name}</a>`)}</div>
           </aside>` : ''}
+        ${isPro() ? '' : html`<p class="notice">More full tests and unlimited AI checks are in <a href="#/pro">6climb Pro</a>: ${PRO_OFFER.price}, one payment, nothing renews.</p>`}
 
         ${detail.sections.map((sec) => html`
           <details class="report-section" ${sec === 'writing' || sec === 'speaking' ? 'open' : ''}>
