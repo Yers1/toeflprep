@@ -158,7 +158,7 @@ html { scroll-padding-top: calc(var(--bar-h) + 8px); }
 .nav-open .nav-more > div { margin-top: 8px; }
 .bar .pro-top { grid-area: 1 / 5; height: 48px; border-radius: 24px; padding-inline: 1.3rem; background: var(--cta); border-color: var(--cta); color: var(--cta-ink); font-weight: 800; }
 .bar .pro-top:hover { background: var(--cta-hover); border-color: var(--cta-hover); }
-.bar .pro-top[hidden] { display: none; }
+[hidden] { display: none !important; } /* .btn and .row set display and would show hidden parts */
 .me-top { grid-area: 1 / 4; height: 48px; min-width: 48px; margin-inline: -.6rem; padding: 0 .8rem; border: 0; border-radius: 24px; background: none; color: var(--ink); font: 700 .95rem/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .2s; }
 .me-top:hover { background: var(--surface-2); }
 .me-top:empty { visibility: hidden; } /* a returning account is still loading */

@@ -87,7 +87,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
   $('.js-signout', outlet)?.addEventListener('click', async () => { await signOut(); toast('Signed out. Progress stays on this device too.'); });
   $('.js-reset', outlet).addEventListener('click', async () => {
     if (await confirmDialog(`Delete all attempts, tests, plan and settings on this device${user ? ' and in your account' : ''}? This cannot be undone.${isPro() ? ' Your Pro stays.' : ''}`, { okLabel: 'Delete everything', danger: true })) {
-      if (user) await deleteCloud();
+      try { if (user) await deleteCloud(); } catch (err) { return toast(err.message, 'error'); }
       resetAll();
       toast('All progress deleted');
       location.hash = '#/';

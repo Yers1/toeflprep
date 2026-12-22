@@ -19,20 +19,40 @@ const CONTRACTIONS = {
   "shouldn't": 'should not', "let's": 'let us',
 };
 
-const NUMBERS = { zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12', fifteen: '15', twenty: '20', thirty: '30', forty: '40', fifty: '50', hundred: '100' };
+// Recognizers write "90 days", "24" and "1st" where the learner says "ninety", "twenty-four" and "first".
+const NUMBERS = { hundred: '100' };
+'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').forEach((w, i) => { NUMBERS[w] = String(i); });
+'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').forEach((w, i) => { NUMBERS[w] = String((i + 2) * 10); });
+'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split(' ').forEach((w, i) => { NUMBERS[w] = `${i + 1}${['st', 'nd', 'rd'][i] || 'th'}`; });
+
+// "20 4" -> "24", "20 1st" -> "21st", "3 100" -> "300", "19 60" -> "1960".
+function joinNumbers(list) {
+  const out = [];
+  for (const w of list) {
+    const prev = out[out.length - 1];
+    if (/^[2-9]0$/.test(prev) && /^[1-9](st|nd|rd|th)?$/.test(w)) out[out.length - 1] = prev[0] + w;
+    else if (/^[1-9]\d?0$/.test(prev) && +prev > 19 && /^[1-9]\d?$/.test(w) && w.length < prev.length && +prev % 10 ** w.length === 0) out[out.length - 1] = String(+prev + +w);
+    else if (/^[1-9]\d{0,2}$/.test(prev) && w === 'thousand') out[out.length - 1] = `${prev}000`;
+    else if (/^[1-9]$/.test(prev) && w === '100') out[out.length - 1] = `${prev}00`;
+    else if (/^(1[5-9]|20)$/.test(prev) && /^[1-9]\d$/.test(w)) out[out.length - 1] = prev + w;
+    else out.push(w);
+  }
+  return out;
+}
 
 const FILLERS = /\b(uh+|um+|er+m?|ah+|hmm+|you know|i mean|like,)\b/gi;
 const CONNECTORS = /\b(because|so|but|however|for example|for instance|also|and then|that's why|which means|actually|on the other hand|first|second|finally|in my opinion|i think|the main reason|as a result|although|while|if|when)\b/gi;
 
 export function normalize(text) {
   let t = String(text).toLowerCase().replace(/[’]/g, "'").replace(/\bcannot\b/g, 'can not');
+  t = t.replace(/(\d),(?=\d{3})/g, '$1').replace(/\$(\d+)/g, '$1 dollars').replace(/%/g, ' percent');
   t = t.replace(/\b[a-z]+'[a-z]+\b/g, (m) => CONTRACTIONS[m] || m.replace(/'s$/, ' s'));
-  return t
+  return joinNumbers(t
     .replace(/[^a-z0-9\s']/g, ' ')
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => NUMBERS[w] || w.replace(/'/g, ''))
-    .filter((w) => !/^(uh+|um+|er+m?|ah+|hmm+)$/.test(w));
+    .filter((w) => !/^(uh+|um+|er+m?|ah+|hmm+)$/.test(w)));
 }
 
 // Levenshtein alignment on words. Returns operations in order.

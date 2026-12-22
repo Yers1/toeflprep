@@ -13,14 +13,16 @@ const DEEPSEEK = process.env.DEEPSEEK_API_KEY;
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY;
 const MODEL = process.env.TOEFL_AI_MODEL || (DEEPSEEK ? 'deepseek-v4-pro' : 'claude-sonnet-5');
 const LIMIT_PER_HOUR = Number(process.env.TOEFL_AI_HOURLY_LIMIT || 200);
+// Without a Pro code. One learner has 3 checks a week, but a class shares one address.
+const FREE_PER_HOUR = 40;
 const hits = new Map(); // ponytail: per-instance only; the prepaid balance is the real cap
 
-function limited(ip) {
+function limited(ip, max) {
   const now = Date.now();
   const list = (hits.get(ip) || []).filter((t) => now - t < 3600_000);
   list.push(now);
   hits.set(ip, list);
-  return list.length > LIMIT_PER_HOUR;
+  return list.length > max;
 }
 
 // Pro code: TP-<YYYYMMDD expiry>-<id>-<signature>. No database: the signature
@@ -107,12 +109,11 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!enabled) return res.status(503).json({ error: 'Server-side AI feedback is not configured.' });
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (limited(ip)) return res.status(429).json({ error: 'Hourly limit reached. Try again later.' });
-
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { body = {}; }
-  const { task, item, response, metrics, lang } = body;
+  const { task, item, response, metrics, lang, code } = body;
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (limited(ip, checkProCode(code, process.env.PRO_SECRET) ? LIMIT_PER_HOUR : FREE_PER_HOUR)) return res.status(429).json({ error: 'Hourly limit reached. Try again later.' });
   if (!RUBRICS[task]) return res.status(400).json({ error: 'Unknown task.' });
   if (!item || typeof response !== 'string') return res.status(400).json({ error: 'Missing item or response.' });
   if (response.length > 8000) return res.status(413).json({ error: 'Response is too long.' });

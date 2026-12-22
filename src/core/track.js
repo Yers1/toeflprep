@@ -32,6 +32,16 @@ function source() {
   } catch { return {}; }
 }
 
+// Open any page with ?internal=1 once and this browser stops counting (?internal=0 counts it again):
+// the owner's own visits and link checks must not look like learners.
+const OWN = 'tp3:own';
+try {
+  const v = new URLSearchParams(location.search).get('internal');
+  if (v === '1') localStorage.setItem(OWN, '1');
+  else if (v === '0') localStorage.removeItem(OWN);
+} catch { /* storage blocked, or Node */ }
+const own = () => { try { return localStorage.getItem(OWN) === '1'; } catch { return false; } };
+
 const off = () => !KEY || location.hostname === 'localhost' || location.protocol === 'file:';
 const payload = (event, props) => JSON.stringify({
   api_key: KEY,
@@ -41,7 +51,7 @@ const payload = (event, props) => JSON.stringify({
 });
 
 export function track(event, props = {}) {
-  if (off()) return;
+  if (off() || own()) return;
   const body = payload(event, props);
   try {
     if (!navigator.sendBeacon?.(URL_, body)) fetch(URL_, { method: 'POST', body, keepalive: true });

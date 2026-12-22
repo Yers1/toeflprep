@@ -8,6 +8,7 @@ export const googleButton = () => html`<button class="btn btn-google js-google" 
 
 export async function goGoogle(btn, after) {
   btn.disabled = true;
+  window.addEventListener('pageshow', () => { btn.disabled = false; }, { once: true }); // Back from Google
   try {
     if (!(await signInWorks())) throw new Error('Sign-in is not available right now. Your progress is still saved in this browser.');
     await signIn(after);

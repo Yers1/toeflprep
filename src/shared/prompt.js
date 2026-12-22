@@ -104,7 +104,7 @@ const clampNum = (v, lo, hi) => {
 // Letters and digits only, so quotes, commas and capitals never decide a match.
 const plain = (s) => ` ${String(s).toLowerCase().replace(/[’‘'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 // 'a phrase' or "a phrase"; an apostrophe inside a word does not open or close one.
-const QUOTED = /(?<![\p{L}\p{N}])['"‘“«]([^"“”«»\n]+?)['"’”»](?![\p{L}\p{N}])/gu;
+const QUOTED = /(?:^|[^\p{L}\p{N}])['"‘“«]([^"“”«»\n]+?)['"’”»](?![\p{L}\p{N}])/gu;
 
 // The model sometimes "quotes" words the learner never wrote. With the response
 // at hand, drop such corrections and every comment sentence built on such a quote.

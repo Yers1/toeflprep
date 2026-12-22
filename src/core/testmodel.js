@@ -109,7 +109,10 @@ export function scoreTest(test, detail) {
       (a?.items || []).forEach((r) => scores.push(r.score ?? r.overall ?? 0));
     });
     const avg = scores.length ? scores.reduce((x, y) => x + y, 0) / scores.length : 0;
-    out.sections.speaking = { items: scores.length, avg: Math.round(avg * 100) / 100, band: rubricToBand(avg) };
+    // Not one word recognized in the whole section means the browser cannot turn speech into text
+    // (or the microphone was silent). That is "no score", not a band 1 that pulls the total down.
+    const heard = refsOf('speaking').some((r) => (detail.responses[r] || []).some((c) => c?.transcript?.trim()));
+    out.sections.speaking = heard ? { items: scores.length, avg: Math.round(avg * 100) / 100, band: rubricToBand(avg) } : { items: 0, avg: null, band: null };
   }
 
   const bands = Object.fromEntries(Object.entries(out.sections).map(([k, v]) => [k, v.band]));

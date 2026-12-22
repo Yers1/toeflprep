@@ -5,7 +5,7 @@
 import { html, raw, mount, $, toast } from '../core/ui.js';
 import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
-import { ready, currentUser, signIn } from '../core/account.js';
+import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
 import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
@@ -79,7 +79,7 @@ export default async function proView(outlet, params, query) {
       await redeemPro(query.pro);
       rememberCheckout();
       note = html`<p class="notice good">${(await ready) ? 'Pro is on and saved to your Google account: sign in with it on your phone to use Pro there. Backup code:' : 'Pro is on in this browser. Keep this code, it turns Pro on anywhere:'} <code>${query.pro}</code></p>
-        ${currentUser() ? '' : html`<p><button class="btn btn-primary js-save-pro" type="button">Save Pro to my Google account</button></p>`}`;
+        ${currentUser() ? '' : IN_APP ? html`<p>Copy the code now. To use Pro outside this app, open 6climb.com/app#/pro in Safari or Chrome and type the code in the promo field.</p>` : html`<p><button class="btn btn-primary js-save-pro" type="button">Save Pro to my Google account</button></p>`}`;
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
       note = html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;

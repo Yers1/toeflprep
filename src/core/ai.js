@@ -1,6 +1,6 @@
 // Rubric-based AI feedback from /api/evaluate. The key stays on the server.
 
-import { settings, aiQuota, useAiCheck, setPro, FREE_AI_PER_WEEK } from './store.js';
+import { settings, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
 import { track } from './track.js';
 import { normalizeResult } from '../shared/prompt.js';
 
@@ -28,6 +28,9 @@ export async function redeemPro(code) {
   const j = await r.json().catch(() => ({}));
   track('pro_code_entered', { ok: !!j.pro });
   if (!j.pro) throw new Error('This code is not valid or has expired.');
+  // The id inside the code tells where it came from: a Dodo payment id is cut to 20 characters.
+  const id = code.trim().split('-')[2] || '';
+  if (code.trim() !== proCode()) track('pro_activated', { source: id === 'free14' ? 'free14' : id.length === 20 ? 'paid' : 'manual' });
   setPro(code.trim(), j.until);
   return j.until;
 }
@@ -59,7 +62,7 @@ export async function evaluate(payload) {
   const r = await fetch('/api/evaluate', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...payload, lang: explainLang() }),
+    body: JSON.stringify({ ...payload, lang: explainLang(), ...(q.pro && { code: proCode() }) }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `Server error ${r.status}`);

@@ -116,6 +116,8 @@ export function useAiCheck() {
   persist();
 }
 
+export const proCode = () => load().ai?.code || '';
+
 export function setPro(code, until) {
   if (until <= (load().ai?.proUntil || 0)) return; // FREE14 or an old code never shortens paid Pro
   Object.assign((load().ai ||= {}), { code, proUntil: until });
@@ -142,6 +144,7 @@ export function getAttempt(id) {
 export function deleteAttempt(id) {
   const d = load();
   d.attempts = d.attempts.filter((a) => a.id !== id);
+  forget(id);
   persist();
 }
 
@@ -184,6 +187,7 @@ export function addExternalTest(entry) {
 
 export function deleteExternalTest(id) {
   const d = load();
+  forget(id);
   d.external = d.external.filter((x) => x.id !== id);
   persist();
 }
@@ -205,15 +209,32 @@ export function mergeData(parsed, { silent = false } = {}) {
   if (!parsed || !Array.isArray(parsed.attempts)) throw new Error('This file is not a TOEFL Prep export.');
   const d = load();
   const fresh = (list, add) => { const ids = new Set(list.map((x) => x.id)); return (add || []).filter((x) => x?.id && !ids.has(x.id)); };
-  const incoming = fresh(d.attempts, parsed.attempts);
+  const gone = (d.gone ||= {});
+  for (const [id, at] of Object.entries(parsed.gone || {})) gone[id] = Math.max(at, gone[id] || 0);
+  const kept = (list) => (list || []).filter((x) => !gone[x.id]);
+  d.attempts = kept(d.attempts);
+  d.external = kept(d.external);
+  const incoming = fresh(d.attempts, kept(parsed.attempts));
   d.attempts = [...incoming, ...d.attempts].sort((a, b) => b.ts - a.ts).slice(0, 800);
-  d.external = [...fresh(d.external, parsed.external), ...d.external];
+  d.external = [...fresh(d.external, kept(parsed.external)), ...d.external];
   d.custom.push(...fresh(d.custom, parsed.custom));
   if (!d.plan && parsed.plan) d.plan = parsed.plan;
+  // The same card, lesson or course error on both devices: the later state wins, not this device's.
+  const later = (mine, theirs, stamp) => { for (const [id, v] of Object.entries(theirs || {})) if (mine[id] && stamp(v) > stamp(mine[id])) mine[id] = v; };
+  const byTime = (x) => x.at || (x.due || 0) / 1e6; // entries from before `at` lose to stamped ones
+  later(d.cards, parsed.cards, byTime);
+  later(d.course.wrong ||= {}, parsed.course?.wrong, byTime);
+  later(d.course.lessons ||= {}, parsed.course?.lessons, (l) => (l.done ? 1000 : 0) + (l.best || 0));
   for (const k of ['cards', 'drill', 'course', 'official', 'seen', 'days', 'awards']) if (parsed[k]) d[k] = fill(d[k] || {}, parsed[k]);
+  for (const [id, w] of Object.entries(d.course.wrong)) if ((gone[`wrong:${id}`] || 0) >= (w.at || 1)) delete d.course.wrong[id];
   if ((parsed.ai?.proUntil || 0) > (d.ai?.proUntil || 0)) Object.assign((d.ai ||= {}), { code: parsed.ai.code, proUntil: parsed.ai.proUntil });
   if (silent) save(); else persist();
   return incoming.length;
+}
+
+// What was deleted here must not come back from the account copy: id -> when.
+function forget(id) {
+  (load().gone ||= {})[id] = Date.now();
 }
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -252,7 +273,7 @@ export function gradeCard(id, grade) {
     grade === 'hard' ? Math.max(0, cur) :
     grade === 'easy' ? Math.min(BOX_DAYS.length - 1, cur + 2) :
     Math.min(BOX_DAYS.length - 1, cur + 1); // good
-  d.cards[id] = { box, due: Date.now() + BOX_DAYS[box] * 86_400_000 };
+  d.cards[id] = { box, due: Date.now() + BOX_DAYS[box] * 86_400_000, at: Date.now() };
   persist();
   return d.cards[id];
 }
@@ -288,12 +309,12 @@ export function drillTouch(ids) {
   persist();
 }
 
-export function drillAddResult(dateIso, { correct, total }) {
+export function drillAddResult(dateIso, { correct, total, sentences = 1 }) {
   const d = load();
   const day = d.drill.log[dateIso] || { correct: 0, total: 0, sentences: 0 };
   day.correct += correct;
   day.total += total;
-  day.sentences += 1;
+  day.sentences += sentences;
   d.drill.log[dateIso] = day;
   persist();
   return day;
@@ -318,10 +339,10 @@ export function courseSaveLesson(id, best, passMark) {
 export function courseMark(exId, ok, day) {
   const w = load().course.wrong;
   const cur = w[exId];
-  if (!ok) w[exId] = { streak: 0, day };
+  if (!ok) w[exId] = { streak: 0, day, at: Date.now() };
   else if (cur && cur.day !== day) {
-    if (cur.streak + 1 >= 2) delete w[exId];
-    else w[exId] = { streak: cur.streak + 1, day };
+    if (cur.streak + 1 >= 2) { delete w[exId]; forget(`wrong:${exId}`); }
+    else w[exId] = { streak: cur.streak + 1, day, at: Date.now() };
   } else return;
   persist();
 }
@@ -329,6 +350,7 @@ export function courseMark(exId, ok, day) {
 // The learner's own rewrite was right but worded differently from the key.
 export function courseUnmark(exId) {
   delete load().course.wrong[exId];
+  forget(`wrong:${exId}`);
   persist();
 }
 

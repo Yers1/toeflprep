@@ -33,7 +33,7 @@ export default function official(outlet, { id }) {
 export function parseKey(text, sentences) {
   const t = String(text || '')
     .replace(/TOEFL\s*iBT\S*|Teacher Resources|Practice Test\s*\d+|Question Number|Answer Key|Answer|(Reading|Listening|Writing) Section|Module\s*\d|[–—•�]/gi, ' ');
-  if (sentences) return t.split(/(?<=[.?!])\s+/).map((s) => s.trim()).filter((s) => s.split(/\s+/).length > 2);
+  if (sentences) return t.replace(/([.?!])\s+/g, '$1\u0001').split('\u0001').map((s) => s.trim()).filter((s) => s.split(/\s+/).length > 2);
   return t.split(/\s+/).filter((x) => /[a-z]/i.test(x));
 }
 

@@ -80,7 +80,7 @@ export function generatePlan(input) {
     const phase = i < Math.min(7, Math.ceil(total * 0.2)) ? 'Foundation' : daysLeft <= 7 ? 'Final week' : 'Build';
     const items = [];
 
-    if (input.restDay != null && weekday === input.restDay && daysLeft > 1 && !(diagnostic && i === 0) && i !== finalMockDay) {
+    if (input.restDay != null && weekday === input.restDay && daysLeft > 1 && !(diagnostic && (i === 0 || (i === 1 && perDay < 90))) && i !== finalMockDay) {
       days.push({ date, phase, rest: true, items: [] });
       continue;
     }

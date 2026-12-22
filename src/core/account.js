@@ -32,6 +32,9 @@ async function client() {
 
 export const currentUser = () => user;
 
+// Google refuses to sign people in inside the browsers of Instagram, TikTok, Facebook and other apps.
+export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|; wv\)/i.test(navigator.userAgent);
+
 // Called once at start-up. Resolves to the signed-in user or null.
 export const ready = (async () => {
   const back = new URLSearchParams(location.search);
@@ -63,6 +66,7 @@ export const ready = (async () => {
 export const signInWorks = () => fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false);
 
 export async function signIn(after = location.hash || '#/') {
+  if (IN_APP) throw new Error('Google does not allow sign-in inside this app. Open 6climb.com in Safari or Chrome and sign in there.');
   try { sessionStorage.setItem(AFTER, after); } catch { /* ignore */ }
   flag(true);
   if (location.hostname === '6climb.com') {
@@ -91,7 +95,7 @@ export async function signOut() {
 export async function deleteCloud() {
   clearTimeout(timer);
   const { error } = await sb.from('progress').delete().eq('user_id', user.id);
-  if (error) console.warn('Delete:', error.message);
+  if (error) throw new Error('Could not delete the copy in your account, so nothing was deleted. Check the connection and try again.');
   await signOut();
 }
 

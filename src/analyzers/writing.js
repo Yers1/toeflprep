@@ -26,7 +26,9 @@ export function sentences(text) {
   return String(text)
     .replace(/\n+/g, ' ')
     .replace(ABBR, '$1')
-    .split(/(?<=[.!?])\s+(?=[A-Z"“(])|(?<=[.!?])(?<!\b(?:am|pm|eg|ie|etc)\.)\s+(?=[a-z])/)
+    // No lookbehind: iOS before 16.4 cannot load a file that has one.
+    .replace(/(\S*[.!?])\s+(?=([A-Z"“(])|[a-z])/g, (m, w, capital) => (capital || !/\b(?:am|pm|eg|ie|etc)\.$/.test(w) ? `${w}\u0001` : m))
+    .split('\u0001')
     .map((s) => s.trim())
     .filter((s) => /[a-z]/i.test(s));
 }

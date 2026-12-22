@@ -25,7 +25,7 @@ function bandCard(section, s) {
     ? `${s.correct}/${s.total} correct · ${s.route === 'hard' ? 'upper' : 'lower'} module 2`
     : section === 'writing'
       ? `Sentences ${s.sentence?.correct ?? 0}/${s.sentence?.total ?? 10} · Email ${s.email ?? '—'}/5 · Discussion ${s.discussion ?? '—'}/5`
-      : `Average ${s.avg ?? '—'}/5 over ${s.items} responses`;
+      : s.band == null ? 'No speech was recognized, so this section has no score. Use Chrome or Edge and check the microphone.' : `Average ${s.avg}/5 over ${s.items} responses`;
   return html`
     <div class="band-card sec-${section}">
       <p class="band-sec">${SECTIONS[section].name}</p>
@@ -55,10 +55,10 @@ export default async function report(outlet, { id }) {
 
   function draw() {
     const result = scoreTest(test, detail);
-    const full = detail.sections.length === 4;
-    const names = detail.sections.map((s) => SECTIONS[s].name).join(', '); // one section, or three when Speaking was skipped
+    const full = result.overall != null;
+    const names = (detail.sections.filter((s) => result.bands[s] != null).map((s) => SECTIONS[s].name).join(', ')) || SECTIONS[detail.sections[0]].name; // one section, or three when Speaking has no score
     const headline = testSummaryBand(result);
-    const weakest = Object.entries(result.bands).sort((a, b) => a[1] - b[1])[0]?.[0];
+    const weakest = Object.entries(result.bands).filter(([, b]) => b != null).sort((a, b) => a[1] - b[1])[0]?.[0];
     const minutes = detail.finishedAt ? Math.round((detail.finishedAt - detail.startedAt) / 60000) : null;
 
     mount(outlet, html`

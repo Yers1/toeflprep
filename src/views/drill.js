@@ -134,7 +134,7 @@ function showSession(outlet, sceneId) {
       correct += r.ops.filter((o) => o.op === 'ok').length;
       total += r.ops.filter((o) => o.op !== 'ins').length;
     });
-    drillAddResult(todayIso(), { correct, total });
+    drillAddResult(todayIso(), { correct, total, sentences: item.sentences.length });
     drillTouch(item.ids);
     mount(outlet, html`
       <section class="page narrow">

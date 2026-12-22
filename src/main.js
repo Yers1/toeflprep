@@ -85,6 +85,7 @@ async function render() {
     cleanup = done;
   } catch (err) {
     console.error(err);
+    crash(err);
     mount(outlet, html`<section class="page"><h1>Something went wrong</h1><p class="error">${err.message}</p><p><a href="#/">Back to the dashboard</a></p></section>`);
   }
   if (!query.keepScroll) window.scrollTo({ top: 0 });
@@ -166,6 +167,16 @@ function applyTheme() {
 }
 
 window.addEventListener('hashchange', render);
+// "Practice again" links to the page already open: the address does not change, so draw it again here.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href^="#/"]');
+  if (a && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && a.getAttribute('href') === location.hash) { e.preventDefault(); render(); }
+});
+// Crashes learners meet, so they are seen before someone writes about them. At most 5 per page.
+let crashes = 0;
+const crash = (err) => { if (err && crashes++ < 5) track('app_error', { message: String(err.message || err).slice(0, 200), at: String(err.stack || '').split('\n')[1]?.trim().slice(0, 160) || '' }); };
+window.addEventListener('error', (e) => crash(e.error));
+window.addEventListener('unhandledrejection', (e) => crash(e.reason));
 window.addEventListener('tp:data', () => { applyTheme(); proButton(); streakChip(); });
 
 function openNav(open) {

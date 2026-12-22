@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "python -m http.server 8000",
-    "test": "node tools/validate.mjs && node tools/check-pro.mjs",
+    "test": "node tools/validate.mjs && node tools/check-pro.mjs && node tools/check-sync.mjs",
     "landing": "node tools/build-landing.mjs",
     "seo": "node tools/build-seo.mjs",
     "indexnow": "node tools/indexnow.mjs",

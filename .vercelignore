@@ -9,5 +9,6 @@ error-log.md
 .playwright-mcp
 assets/social
 docs/memos
-tools/*.json
-tools/landing.src.html
+tools
+design
+DESIGN.md

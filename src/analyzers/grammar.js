@@ -48,7 +48,7 @@ const RULES = [
   [/\bin (the )?internet\b/gi, 'on the internet'],
   // Agreement and comparison
   [/\bpeople (is|was|has)\b/gi, '“people” is plural: people are / were / have.'],
-  [/(?<!\b(let|lets|make|makes|made|help|helps|helped|have|has|had) )\b(everyone|everybody|somebody|someone|nobody|each student|every student) (have|are|were)\b/gi, 'everyone / each student takes a singular verb.'],
+  [/(?:\b(let|lets|make|makes|made|help|helps|helped|have|has|had) )?\b(everyone|everybody|somebody|someone|nobody|each student|every student) (have|are|were)\b/gi, 'everyone / each student takes a singular verb.'],
   [/\b(more|most) (better|worse|easier|faster|bigger|smaller|cheaper|harder|best|easiest|worst)\b/gi, 'Double comparative: “better”, not “more better”.'],
   [new RegExp(`\\bvery (${EXTREME})\\b`, 'gi'), 'Strong adjectives do not take “very”.'],
   // Calques and fixed phrases
@@ -83,7 +83,7 @@ export function grammarIssues(text) {
   const t = String(text || '');
   const issues = [];
   for (const [re, hint] of RULES) {
-    for (const m of t.matchAll(re)) issues.push({ type: 'grammar', sample: m[0].replace(/^[.!?]?\s+/, '').trim(), hint });
+    for (const m of t.matchAll(re)) if (!/^(let|make|made|help|ha)\w* every|^(let|make|made|help|ha)\w* (some|nobody|each)/i.test(m[0])) issues.push({ type: 'grammar', sample: m[0].replace(/^[.!?]?\s+/, '').trim(), hint });
   }
   for (const f of fragments(t)) issues.push({ type: 'grammar', sample: f.slice(0, 50), hint: 'Sentence fragment: a “because / which / although” clause needs a main clause.' });
   if (/\bsecondly\b/i.test(t) && !/\b(first|firstly|first of all)\b/i.test(t)) issues.push({ type: 'grammar', sample: 'Secondly', hint: '“Secondly” without a “First”: use “Another reason is that…”.' });

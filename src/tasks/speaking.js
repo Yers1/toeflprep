@@ -101,10 +101,13 @@ export const repeat = {
           <p class="js-err error" role="alert"></p>
         </div>`);
       $('.js-begin', stage).addEventListener('click', async () => {
+        const btn = $('.js-begin', stage);
+        btn.disabled = true; // a second tap while the permission window is open would start the set twice
         try {
           await getMic();
           run(0);
         } catch (err) {
+          btn.disabled = false;
           $('.js-err', stage).textContent = micErrorMessage(err);
         }
       });
@@ -255,7 +258,9 @@ export const interview = {
         </div>`);
       $('.js-show', stage)?.addEventListener('change', (e) => { showText = e.target.checked; });
       $('.js-begin', stage).addEventListener('click', async () => {
-        try { await getMic(); run(0); } catch (err) { $('.js-err', stage).textContent = micErrorMessage(err); }
+        const btn = $('.js-begin', stage);
+        btn.disabled = true;
+        try { await getMic(); run(0); } catch (err) { btn.disabled = false; $('.js-err', stage).textContent = micErrorMessage(err); }
       });
     }
 
