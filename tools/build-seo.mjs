@@ -275,14 +275,15 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 32px;display:grid;gap:12px;f
 
 const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><g fill="#6ea8f5"><rect x="6" y="38" width="10" height="20" rx="3" opacity=".3"/><rect x="20" y="28" width="10" height="30" rx="3" opacity=".6"/><rect x="34" y="18" width="10" height="40" rx="3"/></g><rect x="48" y="6" width="10" height="52" rx="3" fill="#00e2c5"/></svg>';
 
+const TEST = { en: '/toefl-2026/practice-test', ru: '/ru/toefl-2026/practice-test' };
 const SCALE = { en: '/toefl-2026/score-scale', ru: '/ru/toefl-2026/score-scale' };
 const taskLinks = (lang) => ['reading', 'listening', 'writing', 'speaking'].map((s) => `<div><b>${s[0].toUpperCase()}${s.slice(1)}</b>${TASKS.filter((t) => t.section === s).map((t) => `<a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026/${t.slug}">${t.name}</a>`).join('')}</div>`).join('\n');
 
 const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb.toefl/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
 const UI = {
-  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', format: 'Test format', scale: 'Score scale', ask: 'Question, mistake or idea?', form: 'Feedback form', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
-  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', format: 'Формат теста', scale: 'Калькулятор баллов', ask: 'Вопрос, ошибка или идея?', form: 'Форма на сайте', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
+  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', format: 'Test format', scale: 'Score scale', test: 'Free practice test', ask: 'Question, mistake or idea?', form: 'Feedback form', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
+  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', format: 'Формат теста', scale: 'Калькулятор баллов', test: 'Пробный тест', ask: 'Вопрос, ошибка или идея?', form: 'Форма на сайте', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
 };
 
 // alt: { en, ru } paths of the same guide in both languages.
@@ -334,7 +335,7 @@ ${faqHtml}
 <footer>
 <div class="contact"><p>${ui.ask} <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
 <div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
-<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${SCALE[lang]}">${ui.scale}</a>${ui.other}</div>
+<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a><a href="${SCALE[lang]}">${ui.scale}</a>${ui.other}</div>
 ${taskLinks(lang)}</div>
 <p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
 </footer>
@@ -474,6 +475,7 @@ calc();
   const body = `<h1>Новый TOEFL iBT 2026: формат, задания, время и баллы</h1>
 <p class="lead">С 21 января 2026 года TOEFL iBT (по-русски его часто пишут «тоефл») сдают по-новому. Баллы теперь от 1 до 6, в Speaking не осталось ни одного старого задания, а Reading и Listening подстраиваются под твой уровень.</p>
 <p>Если готовишься по старому учебнику, сразу пропусти в нём все четыре задания Speaking и Integrated Writing, где надо было пересказывать текст и лекцию. На экзамене их больше нет.</p>
+<p>Хочешь сразу увидеть формат на деле? Пройди <a href="/ru/toefl-2026/practice-test">бесплатный пробный тест</a>.</p>
 <h2>Что поменялось</h2>
 <div class="wide"><table><thead><tr><th></th><th>До 2026 года</th><th>С 21 января 2026</th></tr></thead><tbody>
 <tr><th>Баллы</th><td>0–120, за секцию 0–30</td><td>1–6 с шагом 0,5, и за секцию, и общий</td></tr>
@@ -849,7 +851,7 @@ ${r.example(p)}
 
 // Free full practice test: the page for "TOEFL 2026 practice test free". Facts from the app (content/tests, src/views/tests.js) and the landing pricing.
 {
-  const PT = '/toefl-2026/practice-test';
+  const PT = TEST.en;
   const faq = [
     ['Is there a free TOEFL iBT 2026 practice test?', 'Yes. 6climb has a full practice test in the 2026 format that is free and needs no signup: Reading and Listening with adaptive second modules, then Writing and Speaking, with a report on the 1–6 scale. ETS also publishes its own free practice tests.'],
     ['How long is the practice test?', 'About 90 minutes on 6climb. The real TOEFL iBT takes about 2 hours with directions, according to ETS.'],
@@ -871,8 +873,40 @@ ${r.example(p)}
 <h2>How it works</h2>
 <ol><li>Reading and Listening come in two modules. Your module 1 result decides whether module 2 is harder or easier, as on the real test.</li><li>Writing answers are typed; Speaking answers are recorded in your browser.</li><li>At the end you get a report: a band from 1 to 6 for each section and the overall band, the average of the four rounded to the nearest half band. See the <a href="/toefl-2026/score-scale">score scale</a> for CEFR levels and the old 0–120 equivalents.</li><li>Every mistake goes to your list of repeating errors, with the rule behind it.</li></ol>
 <p>Short on time? Take one section at a time from the <a href="/app#/tests">tests page</a>, or practise a single task type from the <a href="/toefl-2026">format guide</a>.</p>`;
-  writeFileSync('toefl-2026/practice-test.html', page({ path: PT, slug: 'practice-test', title: 'Free TOEFL iBT 2026 Practice Test: Full, Adaptive, Scored 1–6 | 6climb', desc: 'Take a full TOEFL iBT 2026 practice test free, no signup: all 12 task types, adaptive Reading and Listening, Writing and Speaking feedback, and a score report on the 1–6 scale.', crumbs: [['6climb', '/'], HUB, ['Free practice test', PT]], body, faq, published: '2026-12-21', updated: '2026-12-21', sources: [ETS.content, ETS.scores, ETS.spec] }));
+  writeFileSync('toefl-2026/practice-test.html', page({ path: PT, slug: 'practice-test', title: 'Free TOEFL iBT 2026 Practice Test: Full, Adaptive, Scored 1–6 | 6climb', desc: 'Take a full TOEFL iBT 2026 practice test free, no signup: all 12 task types, adaptive Reading and Listening, Writing and Speaking feedback, and a score report on the 1–6 scale.', crumbs: [['6climb', '/'], HUB, ['Free practice test', PT]], body, faq, published: '2026-12-21', updated: '2026-12-22', alt: TEST, sources: [ETS.content, ETS.scores, ETS.spec] }));
   out.unshift(PT);
+}
+
+// The same test in Russian: the facts of the English page, plus what to do with the result.
+{
+  const g = (slug, name) => `<a href="/ru/toefl-2026/${slug}">${name}</a>`;
+  const faq = [
+    ['Где пройти пробный TOEFL 2026 бесплатно?', 'На 6climb есть полный пробный тест в формате 2026 года: бесплатно и без регистрации. Свои бесплатные пробные тесты публикует и ETS, их тоже обязательно реши.'],
+    ['Сколько длится пробный тест?', 'На 6climb около 90 минут. На настоящий экзамен вместе с инструкциями ETS советует закладывать около двух часов.'],
+    ['Можно пройти только одну секцию?', 'Да. Reading, Listening, Writing и Speaking можно пройти по отдельности на <a href="/app#/tests">странице тестов</a>.'],
+    ['Пробный тест адаптивный, как настоящий?', 'Да. В Reading и Listening по два модуля, и от первого зависит, будет второй легче или сложнее.'],
+    ['Насколько точный балл?', 'Это тренировочная оценка по той же шкале 1–6. Writing и Speaking оцениваются по критериям ETS, а в спорных случаях балл округляется вниз. Официальный балл ставит только ETS.'],
+    ['Нужен ли микрофон?', 'Только для Speaking: ответы записываются в браузере. Остальные три секции можно пройти без микрофона.'],
+  ];
+  const body = `<h1>Пробный TOEFL iBT 2026: бесплатный тест онлайн</h1>
+<p class="lead">Полный пробный тест в новом формате, который действует с 21 января 2026 года: четыре секции, все 12 типов заданий, адаптивные Reading и Listening и балл по шкале 1–6. Бесплатно, без регистрации, прямо в браузере.</p>
+<p class="small"><a href="${TEST.en}" hreflang="en" lang="en">This page in English</a></p>
+<div class="cta"><p><b>Пройди полный тест сейчас, бесплатно.</b> Около 90 минут, остановиться можно после любой секции. Задания на английском, как на экзамене.</p><a class="btn" href="/app#/test/pt1">Начать тест</a></div>
+<h2>Что внутри</h2>
+<div class="wide"><table><thead><tr><th>Секция</th><th>На экзамене</th><th>Задания</th></tr></thead><tbody>
+<tr><td><b>Reading</b></td><td>${SEC_RU.reading}</td><td>${g('complete-the-words', 'Complete the Words')}, ${g('read-in-daily-life', 'Read in Daily Life')}, ${g('read-an-academic-passage', 'Read an Academic Passage')}</td></tr>
+<tr><td><b>Listening</b></td><td>${SEC_RU.listening}</td><td>${g('listen-and-choose-a-response', 'Choose a Response')}, ${g('listen-to-a-conversation', 'Conversation')}, ${g('listen-to-an-announcement', 'Announcement')}, ${g('listen-to-an-academic-talk', 'Academic Talk')}</td></tr>
+<tr><td><b>Writing</b></td><td>${SEC_RU.writing}</td><td>${g('build-a-sentence', 'Build a Sentence')}, ${g('write-an-email', 'Write an Email')}, ${g('academic-discussion', 'Academic Discussion')}</td></tr>
+<tr><td><b>Speaking</b></td><td>${SEC_RU.speaking}</td><td>${g('listen-and-repeat', 'Listen and Repeat')}, ${g('take-an-interview', 'Take an Interview')}</td></tr>
+</tbody></table></div>
+<h2>Как пройти тест, чтобы балл был честным</h2>
+<ol><li>Выдели полтора часа без телефона и переписки. Если времени нет, пройди одну секцию.</li><li>Надень наушники. Для Speaking нужны микрофон и тихая комната.</li><li>Не открывай переводчик и не ставь паузу в Listening: на экзамене такого не будет.</li><li>В Speaking отвечай сразу. Времени на подготовку в новом формате нет.</li></ol>
+<h2>Что делать с результатом</h2>
+<p>В конце будет балл от 1 до 6 за каждую секцию и общий: среднее четырёх, округлённое до половины балла. Перевести его в старые 0–120 можно в <a href="${SCALE.ru}">калькуляторе баллов</a>.</p>
+<ul><li><b>Начни с самой слабой секции.</b> Общий балл это среднее, поэтому рост в любой секции весит одинаково, а в слабой ошибок больше.</li><li><b>Посмотри на тип задания, а не только на секцию.</b> Письмо и дискуссия входят в одну секцию Writing, но ошибки в них разные.</li><li><b>Разбери каждую ошибку.</b> Они попадут в список, и ты увидишь, какие повторяются.</li><li><b>Не проходи тот же тест на следующий день.</b> Ты вспомнишь ответы, и балл ничего не покажет. Сначала потренируй отдельные задания.</li></ul>
+<p>Не знаешь, что это за задания? Сначала прочитай <a href="${FORMAT.ru}">гид по новому формату</a>.</p>`;
+  writeFileSync('ru/toefl-2026/practice-test.html', page({ path: TEST.ru, slug: 'ru-practice-test', lang: 'ru', published: '2026-12-22', updated: '2026-12-22', alt: TEST, title: 'Пробный тест TOEFL 2026 бесплатно онлайн, без регистрации | 6climb', desc: 'Пройди полный пробный TOEFL iBT 2026 бесплатно и без регистрации: все 12 типов заданий, адаптивные Reading и Listening, балл по шкале 1–6. Около 90 минут.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru], ['Пробный тест', TEST.ru]], body, faq, sources: [ETS.content, ETS.scores, ETS.spec] }));
+  ruOut.unshift(TEST.ru);
 }
 
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
@@ -889,6 +923,7 @@ Key facts (checked against ETS on ${UPDATED}):
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
+- [Free TOEFL iBT 2026 practice test in Russian](${SITE}${TEST.ru}): the same test for Russian speakers, with advice on using the result.
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
 - [TOEFL iBT 2026 format in Russian](${SITE}${FORMAT.ru}): the same facts for Russian speakers, with advice on where to start.
 - [TOEFL 2026 score calculators in Russian](${SITE}${SCALE.ru}): old 0–120 to new 1–6, overall band from sections, ETS's IELTS comparison.
@@ -938,7 +973,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') ? '2026-12-21' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);

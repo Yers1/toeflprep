@@ -2,7 +2,7 @@
 
 import { html, raw, mount, $, uid, toast, wordCount } from '../core/ui.js';
 import { etsClock, hideTimeButton } from '../core/timer.js';
-import { addAttempt, updateAttempt, seenCount } from '../core/store.js';
+import { addAttempt, attempts, updateAttempt, seenCount } from '../core/store.js';
 import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { setLocked, lockScreen } from '../core/access.js';
@@ -132,6 +132,10 @@ export default function practiceTask(outlet, { task }, query) {
   };
 
   const wordOfMouth = () => afterTask(feedback, { task, hash: base + encodeURIComponent(item.id), index: sets.indexOf(item) });
+  // The very first task: the next step sits right under the score, not below the whole review.
+  const firstStep = () => (attempts({ kind: 'task' }).length > 1 ? '' : html`<div class="card first-step">
+    <p><strong>Next: write one email.</strong> AI explains your mistakes. Free, 7 minutes.</p>
+    <a class="btn btn-primary" href="#/practice/writing_email?set=em-ets-2-lunch">Write the email</a></div>`);
   function nextSetLink() {
     const next = open.length > 1 ? pickSet(task, null, open.filter((s) => s.id !== item.id)) : item;
     return html`<div class="row gap-s wrap">
@@ -160,6 +164,7 @@ export default function practiceTask(outlet, { task }, query) {
         <span>${Math.round((g.correct / g.total) * 100)}%</span>
         ${timed ? html`<span>Time ${spent()} · ${Math.round((Date.now() - started) / 1000 / g.total)} s per question</span>` : ''}
       </div>
+      ${firstStep()}
       ${engine.review(item, response, g)}`);
     mount(feedback, nextSetLink());
     wordOfMouth();
