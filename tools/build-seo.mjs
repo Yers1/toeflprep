@@ -5,6 +5,7 @@
 // Facts come from docs/RESEARCH.md (ETS sources listed there).
 
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { OFFICIAL_TESTS } from '../src/data/official.js';
 import etsWriting from '../content/bank/ets_writing.js';
 
 const SITE = 'https://6climb.com';
@@ -12,7 +13,7 @@ const PUBLISHED = '2026-12-06';
 // Change by hand, only after the guides' text changes and the facts are checked against ETS again.
 const UPDATED = '2026-12-06';
 const NEW_PATTERN = '2026-12-22'; // the format hub and Write an Email
-const CHECKER = '2026-12-23'; // the email checker
+const CHECKER = '2026-12-23'; // the email checker, the ETS answer sheet and two retitled guides
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
 const RU_TASKS = '2026-12-21'; // the 12 Russian task guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -231,7 +232,8 @@ ${rubric([['5', 'Relevant, very clear contribution; well-developed explanations 
   },
   // ── Speaking ────────────────────────────────────────────────────────
   {
-    slug: 'listen-and-repeat', id: 'speaking_repeat', section: 'speaking', name: 'Listen and Repeat',
+    slug: 'listen-and-repeat', id: 'speaking_repeat', section: 'speaking', name: 'Listen and Repeat', updated: CHECKER,
+    title: 'TOEFL 2026 Listen and Repeat Practice: Free Audio, Scoring & Tips | 6climb',
     desc: 'TOEFL 2026 Listen and Repeat: hear 7 sentences and repeat each one exactly, no preparation time. How it is scored 0–5, examples and tips to remember long sentences.',
     intro: 'Listen and Repeat is the first Speaking task. You are in one setting, for example a campus library, and hear seven sentences, one at a time, that get gradually longer. After each one you repeat it as exactly as you can. There is no preparation time.',
     format: [['Items', '7 sentences, one setting'], ['Preparation', 'None'], ['Answer time', 'About 8–12 seconds, longer for longer sentences'], ['Scoring', '0–5 per sentence']],
@@ -248,7 +250,8 @@ ${rubric([['5', 'Exact repetition, fully intelligible'], ['4', 'Meaning kept wit
     ],
   },
   {
-    slug: 'take-an-interview', id: 'speaking_interview', section: 'speaking', name: 'Take an Interview',
+    slug: 'take-an-interview', id: 'speaking_interview', section: 'speaking', name: 'Take an Interview', updated: CHECKER,
+    title: 'TOEFL 2026 Take an Interview: Practice Questions, Sample Answer & Tips | 6climb',
     desc: 'TOEFL 2026 Take an Interview: 4 questions on one topic, 45 seconds each, no preparation. The four scoring criteria, a sample answer structure and tips.',
     intro: 'In Take an Interview an interviewer asks you four questions on one topic. The questions move from personal (“How do you usually study?”) to more abstract (“Should schools ban phones?”). You answer each one for 45 seconds with no preparation time.',
     format: [['Items', '4 questions on one topic'], ['Preparation', 'None'], ['Answer time', '45 seconds each'], ['Scoring', '0–5 per answer']],
@@ -911,8 +914,9 @@ ${r.example(p)}
 </tbody></table>
 <h2>How it works</h2>
 <ol><li>Reading and Listening come in two modules. Your module 1 result decides whether module 2 is harder or easier, as on the real test.</li><li>Writing answers are typed; Speaking answers are recorded in your browser.</li><li>At the end you get a report: a band from 1 to 6 for each section and the overall band, the average of the four rounded to the nearest half band. See the <a href="/toefl-2026/score-scale">score scale</a> for CEFR levels and the old 0–120 equivalents.</li><li>Every mistake goes to your list of repeating errors, with the rule behind it.</li></ol>
+<p>Did you take the free ETS practice test on paper? <a href="/toefl-2026/ets-practice-test-score">Check your answers and see an estimated band</a>.</p>
 <p>Short on time? Take one section at a time from the <a href="/app#/tests">tests page</a>, or practise a single task type from the <a href="/toefl-2026">format guide</a>.</p>`;
-  writeFileSync('toefl-2026/practice-test.html', page({ path: PT, slug: 'practice-test', title: 'Free TOEFL iBT 2026 Practice Test: Full, Adaptive, Scored 1–6 | 6climb', desc: 'Take a full TOEFL iBT 2026 practice test free, no signup: all 12 task types, adaptive Reading and Listening, Writing and Speaking feedback, and a score report on the 1–6 scale.', crumbs: [['6climb', '/'], HUB, ['Free practice test', PT]], body, faq, published: '2026-12-21', updated: '2026-12-22', alt: TEST, sources: [ETS.content, ETS.scores, ETS.spec] }));
+  writeFileSync('toefl-2026/practice-test.html', page({ path: PT, slug: 'practice-test', title: 'Free TOEFL iBT 2026 Practice Test: Full, Adaptive, Scored 1–6 | 6climb', desc: 'Take a full TOEFL iBT 2026 practice test free, no signup: all 12 task types, adaptive Reading and Listening, Writing and Speaking feedback, and a score report on the 1–6 scale.', crumbs: [['6climb', '/'], HUB, ['Free practice test', PT]], body, faq, published: '2026-12-21', updated: CHECKER, alt: TEST, sources: [ETS.content, ETS.scores, ETS.spec] }));
   out.unshift(PT);
 }
 
@@ -982,6 +986,34 @@ document.getElementById('go').addEventListener('click', () => {
   ruOut.unshift(TEST.ru);
 }
 
+// Answer sheet for the official ETS paper test. The PDFs and keys belong to ETS: links only, nothing copied.
+// Facts read in the PDF of Practice Test 1 on 2026-12-23: cover note, keys after each section, no table that turns correct answers into a band.
+{
+  const EP = '/toefl-2026/ets-practice-test-score';
+  const [first] = OFFICIAL_TESTS;
+  const open = '/app?from=ets-practice-test-score#/official/ets-s1';
+  const faq = [
+    ['Does ETS convert practice test answers to a band?', 'We found no conversion table in the PDF of Practice Test 1: it gives the correct answers only. The band you see here is our estimate, not an ETS score: we turn your share of correct answers into a 0–30 score ourselves, then use the ETS table that matches 0–30 to the 1–6 scale.'],
+    ['Is the paper test the same as the real one?', 'Not exactly. ETS says it matches the test given since January 21, 2026, but some directions and questions were adapted for paper. The real Reading and Listening sections are also adaptive: your first module decides how hard the second one is. On paper everyone gets the same questions.'],
+    ['Where are the answer keys?', 'In the same PDF. In Practice Test 1 the Reading keys come right after the Reading section, the Listening keys after Listening, and the Build a Sentence key after the Writing tasks.'],
+    ['Is it free?', 'The answer sheet for ETS Practice Test 1 is free and needs no signup. Answer sheets for the other six ETS tests are part of Pro (US$2.99 for 30 days, one payment, no subscription). The PDFs are free on ets.org for everyone.'],
+    ['What happens to my answers?', 'Your answers and the key you paste are saved with your practice progress, so you can close the page and come back. See <a href="/privacy">Privacy</a>.'],
+  ];
+  const body = `<h1>Score your official ETS practice test</h1>
+<p class="lead">ETS gives away TOEFL iBT practice tests as PDFs with answer keys, but you check them by hand. Type your answers here, paste the key from the PDF, and see which questions you missed, plus an estimated Reading and Listening band.</p>
+<p><a class="btn" href="${open}">Open the answer sheet for ETS Practice Test 1</a></p>
+<p class="small">Free, no signup. The band is our estimate, not an ETS score. 6climb is independent and not affiliated with ETS.</p>
+<h2>How to take the test</h2>
+<ol><li>Download <a href="${first.pdf}">ETS Practice Test 1 (PDF)</a> and its <a href="${first.audio}">audio files (zip)</a> from ets.org. Don’t look at the keys yet.</li><li>Open the <a href="${open}">answer sheet</a> and start the Reading timer. In Complete the Words, type only the missing letters.</li><li>Play each Listening recording once, without pauses, and answer right away.</li><li>For Build a Sentence, type the whole sentence.</li><li>Find the answer key for each module in the PDF, copy the table and paste it under “Check with the key”. The band appears after you check both modules of a section.</li></ol>
+<h2>What the sheet can’t score</h2>
+<p>The key covers Reading, Listening and Build a Sentence. Your email, discussion post and Speaking answers have no key, because people answer them in their own words. To get feedback on those skills, practise <a href="/toefl-2026/write-an-email">Write an Email</a>, <a href="/toefl-2026/academic-discussion">Academic Discussion</a>, <a href="/toefl-2026/listen-and-repeat">Listen and Repeat</a> and <a href="/toefl-2026/take-an-interview">Take an Interview</a>.</p>
+<h2>All seven ETS tests in the 2026 format</h2>
+<ul>${OFFICIAL_TESTS.map((t, i) => `<li>${t.name}: <a href="${t.pdf}">PDF</a> · <a href="${t.audio}">audio</a>${i ? '' : ' · <b>free answer sheet</b>'}</li>`).join('')}</ul>
+<p>Want a test that scores itself? Take our <a href="/toefl-2026/practice-test">free adaptive practice test</a>, or see what each band means on the <a href="/toefl-2026/score-scale">score scale</a>.</p>`;
+  writeFileSync('toefl-2026/ets-practice-test-score.html', page({ path: EP, slug: 'ets-practice-test-score', title: 'Score Your ETS TOEFL 2026 Practice Test Online | 6climb', desc: 'Took a free official ETS TOEFL iBT 2026 practice test? Type your answers, paste the ETS key and see what you missed, plus an estimated Reading and Listening band. No signup.', crumbs: [['6climb', '/'], HUB, ['Score an ETS practice test', EP]], body, faq, published: CHECKER, updated: CHECKER, sources: [first.pdf, ETS.content, ETS.scores] }));
+  out.splice(1, 0, EP);
+}
+
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
 const guideLine = (t) => `- [TOEFL 2026 ${t.name}](${SITE}/toefl-2026/${t.slug}): ${t.desc.replace(/^TOEFL 2026 [^:]+: /, '')}`;
 writeFileSync('llms.txt', `# 6climb
@@ -998,6 +1030,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
 - [Free TOEFL iBT 2026 practice test in Russian](${SITE}${TEST.ru}): the same test for Russian speakers, with advice on using the result.
 - [TOEFL 2026 email checker](${SITE}/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
+- [Score an official ETS TOEFL 2026 practice test](${SITE}/toefl-2026/ets-practice-test-score): an answer sheet for the free ETS PDF; paste the ETS key to see missed questions and an estimated Reading and Listening band.
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
 - [TOEFL iBT 2026 format in Russian](${SITE}${FORMAT.ru}): the same facts for Russian speakers, with advice on where to start.
 - [TOEFL 2026 score calculators in Russian](${SITE}${SCALE.ru}): old 0–120 to new 1–6, overall band from sections, ETS's IELTS comparison.
@@ -1047,7 +1080,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/email-checker') ? CHECKER : u.endsWith('/practice-test') || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${/^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);

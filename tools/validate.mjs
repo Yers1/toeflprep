@@ -256,6 +256,16 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   check(how("Use 'the whole team' instead of 'all team'.") !== undefined &&how("'very good' is repeated: write 'very good' once.") !== undefined, 'ai: real advice stays');
 }
 
+// ---- the answer key of an ETS paper test, as different PDF viewers copy it ----
+{
+  const { parseKey } = await import('../src/views/official.js');
+  const same = (raw, want, sentences) => check(parseKey(raw, sentences).join('|') === want, `ETS key: got ${parseKey(raw, sentences).join('|')}`);
+  same('Question            Reading Section, Module 1\nNumber                      Answer Key\n\n 1  Answer\n 2\n 3  at\n 4  ing\n 5  C\n    D\n\nTOEFL iBT® Practice Test 1    12', 'at|ing|C|D');
+  same('Listening Section, Module 1\nAnswer Key\nQuestion  Answer\n Number\n1  A\n2  C\n3  B', 'A|C|B');
+  same('Question\nNumber\nAnswer\n1 A\n2 C', 'A|C');
+  same('Question   Answer\nNumber\n   Where is the bus stop?\n1  She asked a question about the number of rooms.\n2', 'Where is the bus stop?|1  She asked a question about the number of rooms.', true);
+}
+
 // ---- a finished task opened again from History -------------------------------
 {
   const { savedAttempt } = await import('../src/views/attempt.js');

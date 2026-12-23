@@ -4,6 +4,7 @@
 import { html, mount, $, $$, on, pct, toast } from '../core/ui.js';
 import { Countdown, timerPill } from '../core/timer.js';
 import { officialState, officialSave } from '../core/store.js';
+import { track } from '../core/track.js';
 import { OFFICIAL_TESTS, OFFICIAL_MODULES } from '../data/official.js';
 import { officialLocked, lockScreen } from '../core/access.js';
 import { objectiveSectionBand, fmtBand, CEFR } from '../core/scoring.js';
@@ -32,7 +33,8 @@ export default function official(outlet, { id }) {
 // keep the answers in order. Build a Sentence answers are whole sentences.
 export function parseKey(text, sentences) {
   const t = String(text || '')
-    .replace(/TOEFL\s*iBT\S*|Teacher Resources|Practice Test\s*\d+|Question Number|Answer Key|Answer|(Reading|Listening|Writing) Section|Module\s*\d|[–—•�]/gi, ' ');
+    .replace(/TOEFL\s*iBT\S*|Teacher Resources|Practice Test\s*\d+|Question Number|Answer Key|Answer|(Reading|Listening|Writing) Section|Module\s*\d|[–—•�]/gi, ' ')
+    .replace(/Question[\s,]+Number/gi, ' '); // the table heading, which a PDF viewer copies in pieces
   if (sentences) return t.replace(/([.?!])\s+/g, '$1\u0001').split('\u0001').map((s) => s.trim()).filter((s) => s.split(/\s+/).length > 2);
   return t.split(/\s+/).filter((x) => /[a-z]/i.test(x));
 }
@@ -163,7 +165,7 @@ function sheet(outlet, test) {
     const s = sectionScore(saved(), sec);
     mount(box, s?.band
       ? html`<div class="card off-pred"><p class="eyebrow">${sec} estimate</p><p class="off-pred-num">${fmtBand(s.band)} <span>/ 6 · ${CEFR[s.band]}</span></p>
-          <p class="small muted">${s.ok} of ${s.n} correct. This is an estimate from the ETS conversion table (0–30 → 1–6), not an official score: the paper version has no adaptive second module.</p></div>`
+          <p class="small muted">${s.ok} of ${s.n} correct. This is our estimate, not an ETS score. We turn your share of correct answers into a 0–30 score ourselves, then use the ETS table that matches 0–30 to the 1–6 scale. The real test is adaptive, so your result there may differ.</p></div>`
       : html`<p class="small muted">Your ${sec} estimate appears after you check both modules.</p>`);
   }
 
@@ -180,6 +182,8 @@ function sheet(outlet, test) {
     const key = $('.js-key', e.target.closest('[data-mod]')).value;
     if (!parseKey(key, mod.sentences).length) { toast('No answers found. Paste the Answer Key table from the PDF.', 'error'); return; }
     officialSave(test.id, mod.id, { key });
+    const r = result(mod, saved()[mod.id]);
+    track('official_check', { test: test.id, module: mod.id, answered: (saved()[mod.id].answers || []).filter(Boolean).length, correct: r.ok, total: r.n });
     paint(mod);
     predict(mod.section);
   });
