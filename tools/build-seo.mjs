@@ -896,6 +896,7 @@ ${r.example(p)}
   ];
   const body = `<h1>Free TOEFL iBT 2026 practice test</h1>
 <p class="lead">A full practice test in the new TOEFL iBT format, given since January 21, 2026: all four sections, all 12 task types, adaptive Reading and Listening, and a score report on the 1–6 scale. Free, no signup, in your browser.</p>
+<p><a class="btn" href="/app?from=practice-test#/practice/writing_sentence">Try one task now: 10 sentences, about 6 minutes</a></p>
 <div class="cta"><p><b>Take the full practice test now, free.</b> About 90 minutes. You can stop after any section.</p><a class="btn" href="/app#/test/pt1">Start the free test</a></div>
 <h2>What is in the test</h2>
 <table><thead><tr><th>Section</th><th>On test day (ETS)</th><th>Tasks</th></tr></thead><tbody>
@@ -925,6 +926,7 @@ ${r.example(p)}
   const body = `<h1>Пробный TOEFL iBT 2026: бесплатный тест онлайн</h1>
 <p class="lead">Полный пробный тест в новом формате, который действует с 21 января 2026 года: четыре секции, все 12 типов заданий, адаптивные Reading и Listening и балл по шкале 1–6. Бесплатно, без регистрации, прямо в браузере.</p>
 <p class="small"><a href="${TEST.en}" hreflang="en" lang="en">This page in English</a></p>
+<p><a class="btn" href="/app?from=ru-practice-test#/practice/writing_sentence">Попробуй одно задание: 10 предложений, около 6 минут</a></p>
 <div class="cta"><p><b>Пройди полный тест сейчас, бесплатно.</b> Около 90 минут, остановиться можно после любой секции. Задания на английском, как на экзамене.</p><a class="btn" href="/app#/test/pt1">Начать тест</a></div>
 <h2>Что внутри</h2>
 <div class="wide"><table><thead><tr><th>Секция</th><th>На экзамене</th><th>Задания</th></tr></thead><tbody>

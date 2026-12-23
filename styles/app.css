@@ -382,7 +382,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .timer-pill[data-state="critical"], .timer-pill[data-state="over"] { background: var(--low-soft); color: var(--low); }
 .practice-clock { position: fixed; right: 16px; bottom: calc(16px + var(--dock-h)); z-index: 30; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .result-banner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: var(--radius); margin-bottom: 1.25rem; font-size: 1.05rem; }
-.first-step { margin-bottom: 1.25rem; }
+.first-step, .sets-done { margin-bottom: 1.25rem; }
 .result-banner.good { background: var(--good-soft); color: var(--good); }
 .result-banner.mid { background: var(--mid-soft); color: var(--mid); }
 .result-banner.low { background: var(--low-soft); color: var(--low); }

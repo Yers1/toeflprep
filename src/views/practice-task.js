@@ -5,7 +5,7 @@ import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, attempts, updateAttempt, seenCount } from '../core/store.js';
 import { aiReady, evaluate, firstCheck, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
-import { setLocked, lockScreen } from '../core/access.js';
+import { isPro, setLocked, lockScreen } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
 import { BANK } from '../../content/index.js';
@@ -145,10 +145,25 @@ export default function practiceTask(outlet, { task }, query) {
   const firstStep = () => (attempts({ kind: 'task' }).length > 1 ? '' : html`<div class="card first-step">
     <p><strong>Next: write one email.</strong> AI explains your mistakes. Free, 7 minutes.</p>
     <a class="btn btn-primary" href="#/practice/writing_email?set=em-ets-2-lunch">Write the email</a></div>`);
-  function nextSetLink() {
+  // Both free sets are done: say so and name Pro. Before, "Next set" silently gave the same sets again.
+  const freeDone = () => !isPro() && open.length < sets.length && open.every((s) => seenCount(task, s.id));
+  function showNext() {
+    const done = freeDone();
+    mount(feedback, html`${done ? html`<div class="card sets-done">
+      <p><strong>You have done every free ${meta.name} set.</strong> Pro opens ${sets.length - open.length} more, all sets of the other tasks and unlimited AI checks: ${PRO_OFFER.price}, one payment.</p>
+      <a class="btn btn-primary" href="#/pro">See Pro</a></div>` : ''}${nextSetLink(done)}`);
+    const card = $('.sets-done', feedback);
+    // Counted when it is on screen. The wait skips the scroll back to the top, which passes over the card.
+    if (card && 'IntersectionObserver' in window) setTimeout(() => new IntersectionObserver((seen, io) => {
+      if (!seen.some((x) => x.isIntersecting)) return;
+      track('paywall_shown', { task, where: 'free_sets_done' });
+      io.disconnect();
+    }).observe(card), 1500);
+  }
+  function nextSetLink(done) {
     const next = open.length > 1 ? pickSet(task, null, open.filter((s) => s.id !== item.id)) : item;
     return html`<div class="row gap-s wrap">
-      <a class="btn btn-primary" href="${base}${encodeURIComponent(next.id)}">Next set</a>
+      <a class="btn ${done ? 'btn-ghost' : 'btn-primary'}" href="${base}${encodeURIComponent(next.id)}">${done ? 'Repeat another free set' : 'Next set'}</a>
       <a class="btn btn-ghost" href="${base}${encodeURIComponent(item.id)}&r=${Date.now()}">Try this set again</a>
       <a class="btn btn-ghost" href="#/practice">All tasks</a>
       ${shareButton(task)}
@@ -175,7 +190,7 @@ export default function practiceTask(outlet, { task }, query) {
       </div>
       ${firstStep()}
       ${engine.review(item, response, g)}`);
-    mount(feedback, nextSetLink());
+    showNext();
     wordOfMouth();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -204,7 +219,7 @@ export default function practiceTask(outlet, { task }, query) {
           ? html`<p class="small">AI feedback is not available right now. The score below is an estimate made on your device.</p>`
           : html`<button class="btn btn-primary js-ai" type="button">Get AI rater feedback</button><span class="muted small">Scores all criteria, lists corrections and writes a level-5 version.</span>`}
       </div>`);
-    mount(feedback, nextSetLink());
+    showNext();
     wordOfMouth();
     $('.js-ai', top)?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
@@ -245,7 +260,7 @@ export default function practiceTask(outlet, { task }, query) {
       score: { rubric: result.overall }, detail: { transcripts: response.map((r) => r?.transcript || ''), scores: result.items.map((r) => r.score) },
     });
     mount(body, engine.review(item, response, result));
-    mount(feedback, nextSetLink());
+    showNext();
     wordOfMouth();
   }
 
@@ -265,7 +280,7 @@ export default function practiceTask(outlet, { task }, query) {
       $('.js-avg', body).textContent = r.overall == null ? 'no score' : `${r.overall} / 5`;
       updateAttempt(attempt.id, { score: { rubric: r.overall }, detail: interviewDetail(response, r) });
     });
-    mount(feedback, nextSetLink());
+    showNext();
     wordOfMouth();
   }
 

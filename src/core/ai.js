@@ -22,17 +22,25 @@ export function explainLang() {
 // Pro offer shown when the free checks run out; checkout is /api/pro?buy=1.
 export const PRO_OFFER = { price: '$2.99 for 30 days' };
 
-// Checks a Pro code on the server and saves it in this browser.
+// Checks a Pro code on the server and saves it in this browser. Returns the code that is on now.
 export async function redeemPro(code) {
+  // The group code works once per browser: its link makes a new 7-day code at every click.
+  // The last code stays saved after Pro ends, so it tells.
+  if (/^TP-\d+-group7-/.test(code.trim()) && /-group7-/.test(proCode())) {
+    if (aiQuota().pro) return proCode();
+    throw Object.assign(new Error('You have already used this code.'), { used: true });
+  }
   const r = await fetch(`/api/evaluate?code=${encodeURIComponent(code.trim())}`);
   const j = await r.json().catch(() => ({}));
-  track('pro_code_entered', { ok: !!j.pro });
-  if (!j.pro) throw new Error('This code is not valid or has expired.');
   // The id inside the code tells where it came from: a Dodo payment id is cut to 20 characters.
   const id = code.trim().split('-')[2] || '';
-  if (code.trim() !== proCode()) track('pro_activated', { source: id === 'free14' ? 'free14' : id.length === 20 ? 'paid' : 'manual' });
+  // Only the public codes are named in events: an id made by hand may be a learner's name.
+  const free = /^(free14|tg5|group7)$/.test(id) ? { code: id } : {};
+  track('pro_code_entered', { ok: !!j.pro, ...free });
+  if (!j.pro) throw new Error('This code is not valid or has expired.');
+  if (code.trim() !== proCode()) track('pro_activated', { source: id === 'free14' ? 'free14' : id.length === 20 ? 'paid' : 'manual', ...free });
   setPro(code.trim(), j.until);
-  return j.until;
+  return code.trim();
 }
 
 // The checkout this browser opened last, kept until its Pro code arrives: a buyer who

@@ -7,7 +7,7 @@ import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
-import { FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
+import { proEnded, FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 
 const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" aria-label="A path climbing six ledges, from band 1 to a flag on band 6">
@@ -77,12 +77,12 @@ export default async function proView(outlet, params, query) {
   }
   else if (query.pro) {
     try {
-      await redeemPro(query.pro);
+      on = await redeemPro(query.pro);
       rememberCheckout();
-      on = query.pro;
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
-      note = html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
+      if (err.used) history.replaceState(null, '', '#/pro');
+      note = err.used ? html`<p class="notice">${err.message} Pro is $2.99 for 30 days, one payment.</p>` : html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
     }
   }
   const saved = await ready;
@@ -127,19 +127,19 @@ export default async function proView(outlet, params, query) {
 
   mount(outlet, html`
     <section class="pro-page">
+      ${note}
       <div class="pro-hero">
         <div class="pro-hero-text">
           <p class="pro-kicker">6climb Pro</p>
           <h1>Climb all six.<br>Nothing locked.</h1>
           <p>Start free. Go Pro when your test date gets close: every set, every test, the whole course and AI checks with no weekly limit.</p>
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
-            : html`<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
+            : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
               <span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
               <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews.</p>`}
         </div>
         ${raw(MOUNTAIN)}
       </div>
-      ${note}
       <div class="pro-duel">
         <article class="pro-col pro-free">
           <header><h2>Free</h2><span class="pro-price">$0</span></header>
@@ -178,8 +178,7 @@ export default async function proView(outlet, params, query) {
       code = `TP-${code.slice(3)}`;
       btn.disabled = true;
       try {
-        await redeemPro(code);
-        proView(outlet, params, { on: code });
+        proView(outlet, params, { on: await redeemPro(code) });
       } catch (err) {
         btn.disabled = false;
         toast(err.message, 'error');

@@ -48,8 +48,13 @@ const realNow = Date.now;
 Date.now = () => Date.parse('2026-12-25T23:59:00+05:00');
 assert.match((await call({ buy: '1', code: 'FREE14' })).url, /pro=TP-\d{8}-free14-/);
 assert.match((await call({ buy: '1', code: 'TG5' })).url, /pro=TP-\d{8}-tg5-/);
+assert.match((await call({ buy: '1', code: 'GROUP7' })).url, /pro=TP-\d{8}-group7-/);
 Date.now = () => Date.parse('2026-12-26T00:01:00+05:00');
 assert.equal((await call({ buy: '1', code: 'TG5' })).url, 'https://checkout.example/1', 'an ended free code gives no Pro');
+Date.now = () => Date.parse('2027-01-15T23:59:00+05:00');
+assert.match((await call({ buy: '1', code: 'GROUP7' })).url, /pro=TP-\d{8}-group7-/, 'works until the last minute');
+Date.now = () => Date.parse('2027-01-16T00:01:00+05:00');
+assert.equal((await call({ buy: '1', code: 'GROUP7' })).url, 'https://checkout.example/1');
 Date.now = realNow;
 
 const store = await import('../src/core/store.js');
