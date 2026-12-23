@@ -6,7 +6,7 @@
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.6climb.com" }], "destination": "https://6climb.com/:path*", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "toeflprep-omega.vercel.app" }], "destination": "https://6climb.com/:path*", "permanent": true },
-    { "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=bio", "permanent": false },
+    { "source": "/tt", "destination": "/app?utm_source=tiktok&utm_medium=bio#/practice/writing_sentence", "permanent": false },
     {
       "source": "/",
       "has": [

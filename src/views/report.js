@@ -11,6 +11,7 @@ import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } 
 import { bindInterviewReview, heard, average } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
 import { testShareButton, shareTest } from './after-task.js';
+import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
 
 const PRACTICE_FOR = {
   reading: ['reading_ctw', 'reading_academic'],
@@ -38,6 +39,7 @@ function bandCard(section, s) {
 
 export default async function report(outlet, { id }) {
   const attempt = getAttempt(id);
+  if (attempt?.kind === 'task') return attemptView(outlet, attempt);
   const test = attempt && TESTS.find((t) => t.id === attempt.detail?.testId);
   if (!attempt || !test) {
     mount(outlet, html`<section class="page"><h1>Report not found</h1><p><a href="#/tests">Practice tests</a></p></section>`);

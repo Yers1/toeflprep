@@ -224,6 +224,8 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   const art = st.types.find((g) => g.type === 'article');
   check(st.responses === 2 && art.total === 3 && art.rateNow === 1 && art.ratePrev === 2, 'errors: per-100-word rates this week vs last week');
   check(st.types.some((g) => g.type === 'other'), 'errors: unknown types fall back to other');
+  const saved = (original, corrected) => ({ ts: t, detail: { words: 50, result: { method: 'ai', corrections: [{ original, corrected, type: 'spelling' }] } } });
+  check(errorStats([saved('the  cafe ', 'the cafe'), saved('i went', 'I went')], t).types[0].total === 1, 'errors: a saved correction that changes nothing is not counted');
 }
 
 // ---- AI feedback must not quote words the learner never wrote --------------
@@ -240,6 +242,45 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   check(r.summary === 'Basic.', `ai: summary keeps only honest sentences, got "${r.summary}"`);
   check(r.comments.language === "Simple words like 'very expensive'." && r.comments.accuracy === raw.criteria[1].comment, `ai: real quotes stay, invented ones go: ${JSON.stringify(r.comments)}`);
   check(normalizeResult(raw, 'writing_email').corrections.length === 3, 'ai: without the response nothing is filtered');
+
+  const pair = (original, corrected) => ({ original, corrected });
+  const kept = normalizeResult({ corrections: [pair('very  slow ', 'very slow'), pair('the cafe', 'the café'), pair('i went', 'I went'), pair('Hi Kevin I', 'Hi Kevin, I'), pair('really', '')] }, 'writing_email').corrections;
+  check(kept.map((c) => c.original).join('|') === 'i went|Hi Kevin I|really', `ai: only corrections that change nothing go, got ${JSON.stringify(kept)}`);
+  const how = (text) => normalizeResult({ fixes: [{ issue: 'Accuracy', how: text }] }, 'writing_email').fixes[0]?.how;
+  check(how("Use 'The service was very slow' instead of 'the service was very slow' (already okay).") === undefined, 'ai: advice to replace a phrase with itself must go');
+  check(how("Use 'The soup was cold.' instead of 'the soup was cold'. Add a closing line.") === 'Add a closing line.', 'ai: the rest of such advice stays');
+  check(how("Use 'the whole team' instead of 'all team'.") !== undefined && how("'very good' is repeated: write 'very good' once.") !== undefined, 'ai: real advice stays');
+}
+
+// ---- a finished task opened again from History -------------------------------
+{
+  const { savedAttempt } = await import('../src/views/attempt.js');
+  const { BANK } = await import('../content/index.js');
+  const saved = (task, item, score, detail) => savedAttempt({ id: 'a', ts: 1, kind: 'task', task, setId: item.id, title: 't', score, detail });
+  const mcq = BANK.reading_daily[0];
+  const right = mcq.questions.map((q) => q.answer);
+  const obj = saved('reading_daily', mcq, { correct: right.length, total: right.length }, { response: right });
+  check(obj.item === mcq && obj.index === 0 && obj.result.correct === right.length && !obj.changed, 'attempt: saved answers are graded against the same set');
+  check(saved('reading_daily', mcq, { correct: 0, total: right.length }, { response: right }).changed, 'attempt: says when the set was corrected after the attempt');
+  check(saved('reading_daily', mcq, { correct: 1, total: 2 }, undefined).response === null, 'attempt: an old attempt without answers');
+  const drill = saved('reading_academic', { id: `inf-${BANK.reading_academic.find((s) => s.questions.some((q) => q.type === 'inference')).id}` }, {}, { response: [0] });
+  check(drill.item && drill.again.includes('focus=inference'), 'attempt: a set of the inference drill is found');
+  const ai = { method: 'ai', overall: 3, corrections: [{ original: 'a team', corrected: 'the team' }, { original: 'cafe', corrected: 'café' }] };
+  const mail = saved('writing_email', BANK.writing_email[0], { rubric: 3 }, { response: 'Hi', result: ai });
+  check(mail.response === 'Hi' && mail.result.method === 'ai' && mail.result.corrections.length === 1, 'attempt: the saved AI check of an email, without empty corrections');
+  const rep = BANK.speaking_repeat[0];
+  const said = rep.sentences.map((s, i) => (i ? s : ''));
+  const r1 = saved('speaking_repeat', rep, { rubric: 4.5 }, { transcripts: said, scores: said.map((s) => (s ? 4 : null)) });
+  check(r1.result.overall === 4.5 && r1.result.items[0].score === null && r1.result.items[1].score === 4, 'attempt: Listen and Repeat keeps its saved scores');
+  check(saved('speaking_repeat', rep, { rubric: 5 }, { transcripts: rep.sentences }).result.items.every((x) => x.score === 5), 'attempt: Listen and Repeat from before the scores were saved');
+  check(saved('speaking_repeat', rep, { rubric: null }, { transcripts: ['', ''] }).response === null, 'attempt: Speaking in which nothing was heard');
+  const iv = BANK.speaking_interview[0];
+  const r2 = saved('speaking_interview', iv, { rubric: 3 }, { transcripts: ['I like tea'], items: [{ overall: 3, criteria: {} }] });
+  check(r2.result.overall === 3 && r2.result.items.length === iv.questions.length && r2.result.items[0].metrics.words === 3, 'attempt: an old interview without metrics');
+  check(r2.result.items[0].metrics.wpm === undefined && !r2.result.items[0].notes.length, 'attempt: no pace or advice made up from a missing recording');
+  const gone = saved('writing_email', { id: 'removed-set' }, { rubric: 3 }, { response: 'Hi', result: ai });
+  check(!gone.item && !gone.again && gone.response === 'Hi' && gone.result.overall === 3, 'attempt: a removed set still shows the text and the check');
+  check(savedAttempt(undefined) === null && savedAttempt({ kind: 'task', task: 'old_task' }) === null && savedAttempt({ kind: 'test' }) === null, 'attempt: nothing to open');
 }
 
 // ---- what the app loads at start --------------------------------------------

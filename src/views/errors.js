@@ -3,6 +3,7 @@
 
 import { html, mount, fmtDate } from '../core/ui.js';
 import { attempts } from '../core/store.js';
+import { changes } from '../shared/prompt.js';
 
 export const ERROR_LABELS = {
   article: 'Articles (a / an / the)',
@@ -29,6 +30,7 @@ export function errorStats(list, now = Date.now()) {
   const byType = {};
   for (const a of scored) {
     for (const c of a.detail.result.corrections || []) {
+      if (!changes(c)) continue; // checks saved before the filter in normalizeResult
       const t = ERROR_LABELS[c.type] ? c.type : 'other';
       const g = (byType[t] ||= { type: t, total: 0, now: 0, prev: 0, examples: [] });
       g.total += 1;

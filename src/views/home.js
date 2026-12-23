@@ -228,7 +228,7 @@ export default async function home(outlet) {
             const scoreText = a.score?.total ? `${a.score.correct}/${a.score.total}` : a.score?.rubric != null ? `${a.score.rubric}/5` : '';
             return html`<tr>
               <td class="muted small">${fmtDateTime(a.ts)}</td>
-              <td>${a.kind === 'test' ? html`<a href="#/report/${a.id}">${a.title}</a>` : html`<a href="#/practice/${a.task}?set=${encodeURIComponent(a.setId || '')}">${TASKS[a.task]?.name || a.task}</a>`}</td>
+              <td>${a.kind === 'test' ? html`<a href="#/report/${a.id}">${a.title}</a>` : html`<a href="#/report/${a.id}">${TASKS[a.task]?.name || a.task}</a>`}</td>
               <td class="muted small">${a.kind === 'task' ? a.title : ''}</td>
               <td>${scoreText}</td>
               <td><strong>${b != null ? fmtBand(b) : ''}</strong></td>

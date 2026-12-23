@@ -17,7 +17,7 @@ const AUTO_WORDS = 20; // a shorter text is a trial tap: it must not spend a fre
 // Inference drill: the bank's academic passages with only the inference and
 // "why does the author mention" questions (the student's weakest types).
 const FOCUS_TYPES = ['inference', 'purpose'];
-function focusSets() {
+export function focusSets() {
   return BANK.reading_academic
     .map((s) => ({ ...s, id: `inf-${s.id}`, text: s.text.replace(/\s?\[[A-D]\]/g, ''), questions: s.questions.filter((q) => FOCUS_TYPES.includes(q.type)) }))
     .filter((s) => s.questions.length);
@@ -359,7 +359,7 @@ function slim(result) {
 function interviewDetail(response, result) {
   return {
     transcripts: response.map((r) => r?.transcript || ''),
-    items: result.items.map((r) => ({ overall: r.overall, criteria: r.criteria, metrics: r.metrics, method: r.method || 'local' })),
+    items: result.items.map((r) => ({ ...slim(r), metrics: r.metrics, method: r.method || 'local' })), // with the comments: History shows them again
   };
 }
 

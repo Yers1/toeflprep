@@ -65,6 +65,10 @@ Most intermediate learners score 3; award 5 only when every descriptor of level 
 Hard rules:
 - The overall score is at most one level above the weakest criterion. When torn between two levels, choose the lower one.
 - Count every grammar, article, preposition and word-choice error. Calques from another language ("increased twice", "spend accurately", "invest into") are word-choice errors, not style.
+- Read every noun phrase and check its article or determiner ("all class" must be "the whole class").
+- An error is a form that is wrong in standard English. An acceptable variant (cafe or café, color or colour) or a correct but simple phrase is not an error: do not list it, do not mention it, do not lower the score for it. If you find that the original is acceptable, leave the item out.
+- A run-on or comma splice is two main clauses with no conjunction and no full stop or semicolon between them. "We left early because it rained and the bus was full" is correct; so is a series: "It was late, the room was dark, and we were tired."
+- Name an error only together with the learner's words that contain it.
 ${SCORING_RULES[task] || ''}
 ${isSpeaking ? 'You receive an automatic transcript, not audio. Recognition errors can appear as odd words: do not penalize a word that is obviously misrecognized. Judge fluency from the measured timing data. Judge intelligibility cautiously from the recognizer confidence and transcript coherence, never above 4 from a transcript alone, and say that it is an estimate.' : ''}
 Write feedback for the learner in clear, simple English. Be specific: quote their words. Text in quotation marks must be copied from the response letter by letter: never quote a sentence the learner did not write.${lang === 'ru' ? '\nThe learner is a Russian/Kazakh speaker: write every corrections[].why and fixes[].how in simple Russian (the rule and why it matters); keep everything else in English.' : ''}
@@ -106,6 +110,18 @@ const plain = (s) => ` ${String(s).toLowerCase().replace(/[’‘'`]/g, '').repl
 // 'a phrase' or "a phrase"; an apostrophe inside a word does not open or close one.
 const QUOTED = /(?:^|[^\p{L}\p{N}])['"‘“«]([^"“”«»\n]+?)['"’”»](?![\p{L}\p{N}])/gu;
 
+// False for a "correction" that changes nothing but spaces or an accent (cafe → café).
+// Capitals and commas count: "i" → "I" is a real error.
+export const changes = (c) => {
+  const [a, b] = [c.original, c.corrected].map((s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim());
+  return a !== b;
+};
+// Drops advice sentences such as: use 'The service was slow' instead of 'the service was slow'.
+const usefulAdvice = (text) => String(text || '').split(/(?<=[.!?;)])\s+/).filter((s) => {
+  const quotes = [...s.matchAll(QUOTED)].map((m) => plain(m[1]));
+  return !(quotes.length > 1 && new Set(quotes).size === 1 && /instead of|rather than|→|->|\b(?:replace|change)\b|вместо|замен/i.test(s));
+}).join(' ');
+
 // The model sometimes "quotes" words the learner never wrote. With the response
 // at hand, drop such corrections and every comment sentence built on such a quote.
 export function normalizeResult(j, task, { response, item } = {}) {
@@ -129,8 +145,8 @@ export function normalizeResult(j, task, { response, item } = {}) {
     criteria,
     comments,
     strengths: arr(j.strengths).map(honest).filter(Boolean).slice(0, 4),
-    fixes: arr(j.fixes).filter((f) => f && f.issue).map((f) => ({ issue: String(f.issue), how: String(f.how || '') })).slice(0, 4),
-    corrections: arr(j.corrections).filter((c) => c && c.original && (!wrote || wrote.includes(plain(c.original)))).map((c) => ({ original: String(c.original), corrected: String(c.corrected || ''), type: ERROR_TYPES.includes(c.type) ? c.type : 'other', why: String(c.why || '') })).slice(0, 10),
+    fixes: arr(j.fixes).filter((f) => f && f.issue).map((f) => ({ issue: String(f.issue), how: usefulAdvice(f.how), empty: !f.how })).filter((f) => f.how || f.empty).map(({ issue, how }) => ({ issue, how })).slice(0, 4),
+    corrections: arr(j.corrections).filter((c) => c && c.original && changes(c) && (!wrote || wrote.includes(plain(c.original)))).map((c) => ({ original: String(c.original), corrected: String(c.corrected || ''), type: ERROR_TYPES.includes(c.type) ? c.type : 'other', why: String(c.why || '') })).slice(0, 10),
     improved: String(j.improved || ''),
     nextLevel: String(j.next_level || ''),
   };

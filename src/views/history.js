@@ -25,7 +25,7 @@ export default function history(outlet) {
     const testPoints = attempts({ kind: 'test' }).filter((a) => a.score?.band != null).reverse().map((a) => ({ band: a.score.band, label: a.title }));
     mount(outlet, html`
       <section class="page">
-        <header class="page-head"><h1>History</h1></header>
+        <header class="page-head"><h1>History</h1>${list.length ? html`<p class="muted">Open a task to see your answers and mistakes.</p>` : ''}</header>
         ${testPoints.length >= 2 ? html`<section class="card"><h2>Test band trend</h2>${trendSvg(testPoints)}</section>` : ''}
         <div class="tabs" role="tablist">
           ${[['all', 'All'], ['tests', 'Tests'], ...Object.entries(SECTIONS).map(([k, v]) => [k, v.name])].map(([k, l]) => html`<button class="tab js-filter" type="button" data-f="${k}" aria-selected="${k === filter}">${l}</button>`)}
@@ -38,8 +38,8 @@ export default function history(outlet) {
               const score = a.score?.total ? `${a.score.correct}/${a.score.total}` : a.score?.rubric != null ? `${a.score.rubric}/5` : '';
               return html`<tr>
                 <td class="small">${fmtDateTime(a.ts)}</td>
-                <td>${a.kind === 'test' ? html`<a href="#/report/${a.id}">${a.title}</a>` : TASKS[a.task]?.name || a.task}</td>
-                <td class="small muted">${a.kind === 'task' ? html`<a href="#/practice/${a.task}?set=${encodeURIComponent(a.setId || '')}">${a.title}</a>` : ''}</td>
+                <td>${a.kind === 'test' ? html`<a href="#/report/${a.id}">${a.title}</a>` : html`<a href="#/report/${a.id}">${TASKS[a.task]?.name || a.task}</a>`}</td>
+                <td class="small muted">${a.kind === 'task' ? a.title : ''}</td>
                 <td>${score}${a.detail?.result?.method === 'ai' || a.detail?.items?.some?.((x) => x.method === 'ai') ? html` <span class="tag tag-quiet">AI</span>` : ''}</td>
                 <td><strong>${b != null ? fmtBand(b) : ''}</strong></td>
                 <td><button class="link-btn js-del" type="button" data-id="${a.id}" aria-label="Delete attempt">Delete</button></td>

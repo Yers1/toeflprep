@@ -253,7 +253,7 @@ export const repeat = {
     return { overall: scored.length ? Math.round(avg * 10) / 10 : null, items, method: 'local' };
   },
 
-  review(item, response, result) {
+  review(item, response, result, { saved = false } = {}) {
     const res = result || repeat.assess(item, response);
     return html`
       <div class="repeat-review">
@@ -267,6 +267,7 @@ export const repeat = {
               <p class="target">${s}</p>
               ${r.score == null ? '' : html`${transcriptDiff(r.ops)}
               <p class="small muted">${r.reason}</p>`}
+              ${saved && cap?.transcript ? html`<p class="small muted">Heard: “${cap.transcript}”</p>` : ''}
               ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
             </li>`;
           })}
@@ -431,7 +432,8 @@ export const interview = {
     return { overall: average(items), items, method: 'local' };
   },
 
-  review(item, response, result) {
+  // saved: opened again from History. Recordings are gone and nothing there may ask the AI again.
+  review(item, response, result, { saved = false } = {}) {
     const res = result || interview.assess(item, response);
     const n = res.items.filter(heard).length;
     return html`
@@ -445,7 +447,7 @@ export const interview = {
             <section class="iv-item" data-i="${i}">
               <p class="eyebrow">Question ${i + 1}</p>
               <p class="question-text">${q}</p>
-              ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : html`<p class="small muted">No recording is available for this answer.</p>`}
+              ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : saved ? '' : html`<p class="small muted">No recording is available for this answer.</p>`}
               ${cap?.transcript ? html`<p class="small"><span class="muted">What we heard:</span> ${cap.transcript}</p>` : ''}
               ${m.words != null ? html`
                 <dl class="metrics">
@@ -456,7 +458,7 @@ export const interview = {
                   <div><dt>Connectors</dt><dd>${m.connectors}</dd></div>
                 </dl>` : ''}
               <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : NOT_HEARD}</div>
-              ${heard(r) ? html`<div class="row gap-s"><button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>` : ''}
+              ${heard(r) && !saved ? html`<div class="row gap-s"><button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>` : ''}
             </section>`;
         })}
       </div>`;
