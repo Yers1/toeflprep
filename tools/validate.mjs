@@ -11,6 +11,7 @@ import { makeCTest } from '../src/tasks/reading.js';
 import { isCorrect } from '../src/tasks/writing.js';
 import { moduleBlocks, productiveBlocks } from '../src/core/testmodel.js';
 import { runCalibration } from './calibration.mjs';
+import { objectiveSectionBand } from '../src/core/scoring.js';
 import { HARD } from '../content/bank/hard_repeat.js';
 import { COURSE } from '../content/course/index.js';
 import { words, analyzeText, scoreEmail, scoreDiscussion } from '../src/analyzers/writing.js';
@@ -268,6 +269,14 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
     check(!/<span lang="(ru|en)"/.test(html), `landing: ${file} must hold one language only`);
   }
   check(!/[а-яё]/i.test(pages['index.html']), 'landing: no Russian text on /');
+}
+
+// ---- own Reading band: discounted up to 79%, full scale at the top ---------
+{
+  const own = (n) => objectiveSectionBand('reading', n, 43, 'hard');
+  check([22, 30, 34, 36, 39, 41, 43].map(own).join() === '3.5,4,4,4.5,5,5.5,6', 'scoring: own Reading bands changed');
+  for (let n = 1; n <= 43; n++) check(own(n) >= own(n - 1), `scoring: Reading band drops at ${n}/43`);
+  check(objectiveSectionBand('reading', 43, 43, 'easy') === 4, 'scoring: easier Reading route is capped at 4.0');
 }
 
 // ---- scoring calibration --------------------------------------------------

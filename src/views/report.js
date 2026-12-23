@@ -73,7 +73,7 @@ export default async function report(outlet, { id }) {
           <div>
             <h1>${attempt.title}</h1>
             <p class="muted">${fmtDateTime(attempt.ts)}${minutes ? ` · ${minutes} min` : ''}</p>
-            <p class="small">Reading and Listening are estimated from the share of correct answers and the module-2 route. Writing and Speaking come from rubric scores. Only ETS issues official scores.</p>
+            <p class="small">Reading and Listening are estimated from the share of correct answers and the module-2 route. ETS does not publish how correct answers turn into a band, so read ours as approximate. Writing and Speaking come from rubric scores. Only ETS issues official scores.</p>
             ${ai && hasUnscored() ? html`<button class="btn btn-primary js-ai-all" type="button">Score Writing & Speaking with AI</button>` : ''}
             ${headline != null ? testShareButton() : ''}
           </div>
@@ -213,5 +213,6 @@ export default async function report(outlet, { id }) {
     updateHero();
   }
 
+  save(); // an old report picks up the current formula, so History and the dashboard agree with it
   draw();
 }
