@@ -71,4 +71,7 @@ box['tp3:data'] = JSON.stringify(other); // what a second tab does
 window.dispatchEvent(new Event('storage'));
 store.updateSettings({ rate: 1 });
 assert.ok(JSON.parse(box['tp3:data']).ai.proUntil > Date.now() + 59 * day, 'a save here keeps what another tab saved');
+const { redeemPro } = await import('../src/core/ai.js');
+globalThis.fetch = async () => ({ ok: true, json: async () => ({ pro: true, until: Date.now() + 7 * day }) });
+assert.equal(await redeemPro('TP-20270101-group7-abcdefghijkl'), 'TP-paid', 'the page shows the longer, paid code');
 console.log('Pro checks OK');

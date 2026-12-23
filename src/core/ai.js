@@ -38,6 +38,8 @@ export async function redeemPro(code) {
   const free = /^(free14|tg5|group7)$/.test(id) ? { code: id } : {};
   track('pro_code_entered', { ok: !!j.pro, ...free });
   if (!j.pro) throw new Error('This code is not valid or has expired.');
+  // A shorter code adds nothing: keep the longer one, on the page too, and count no activation.
+  if (aiQuota().proUntil >= j.until) return proCode() || code.trim();
   if (code.trim() !== proCode()) track('pro_activated', { source: id === 'free14' ? 'free14' : id.length === 20 ? 'paid' : 'manual', ...free });
   setPro(code.trim(), j.until);
   return code.trim();

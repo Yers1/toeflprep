@@ -102,7 +102,7 @@ export default function testRunner(outlet, { id }, query) {
     if (!started || await confirmDialog('Exit the test? The parts you finished are saved for 7 days. The part you are on now will start again.', { okLabel: 'Exit test', danger: true })) {
       if (started) track('test_exited', { test: test.id, at: where.textContent });
       teardown();
-      location.hash = '#/tests';
+      location.hash = '#/tests?left=1';
     }
   });
 

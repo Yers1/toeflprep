@@ -5,12 +5,14 @@
 // Facts come from docs/RESEARCH.md (ETS sources listed there).
 
 import { writeFileSync, mkdirSync } from 'node:fs';
+import etsWriting from '../content/bank/ets_writing.js';
 
 const SITE = 'https://6climb.com';
 const PUBLISHED = '2026-12-06';
 // Change by hand, only after the guides' text changes and the facts are checked against ETS again.
 const UPDATED = '2026-12-06';
 const NEW_PATTERN = '2026-12-22'; // the format hub and Write an Email
+const CHECKER = '2026-12-23'; // the email checker
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
 const RU_TASKS = '2026-12-21'; // the 12 Russian task guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -199,7 +201,8 @@ ${rubric([['5', 'Fully successful: clear, effective, consistent control of langu
 <p class="passage"><b>Situation:</b> Your classmate Leo invited you to a study group, but you work at that time. Write to Leo. Thank him, explain the problem, and suggest another time.</p>
 <p class="passage model">Hi Leo,<br><br>Thanks for inviting me to the economics study group! I’d love to join before the midterm, because I still find the chapter on inflation confusing.<br><br>The only problem is the time. I work at the campus café on Wednesdays until 7, so I’d miss most of the meeting.<br><br>How about Thursday at 5 instead? There are still a few free study rooms in the library that day. If Thursday doesn’t work for everyone, I could also do Sunday afternoon. I can bring my notes from the last two lectures, too.<br><br>Let me know what the group thinks!<br><br>See you in class,<br>Nina</p>
 <p class="why"><b>Why it works:</b> contractions and <i>How about…?</i> sound natural with a friend. The email offers two times, so Leo can choose without writing back twice.</p>
-<p><a class="btn" href="${EMAIL_NOW}">Write your own email now: 7 minutes, no signup</a></p>`,
+<p><a class="btn" href="${EMAIL_NOW}">Write your own email now: 7 minutes, no signup</a></p>
+<p>Already have a text? Paste it into the <a href="/toefl-2026/email-checker">email checker</a>.</p>`,
     tips: [
       'Cover all three points, each in its own short paragraph. A missing or one-word point is the fastest way to lose a full band.',
       'Develop each point with one concrete detail: a date, a reason, an example. “I can help” is weaker than “I can make posters”.',
@@ -444,6 +447,7 @@ const HUB_FAQ = [
 <h2>Preparing in India</h2>
 <p>The registration fee on the <a href="${ETS.india}">ETS India site</a> is ₹15,729 (checked December 22, 2026). Many programs still list the old score, such as 90 or 100. ETS matches 90 to 4.5 and 100 to 5 on the new scale, but your university decides which number it looks at, so ask before you book. The <a href="/toefl-2026/score-scale">score scale page</a> has the full table and a calculator.</p>
 <p><a class="btn" href="${EMAIL_NOW}">Try one task now: write an email in 7 minutes</a></p>
+<p>Want feedback on your writing? Use the free <a href="/toefl-2026/email-checker">TOEFL email checker</a>.</p>
 <h2>Sections at a glance</h2>
 <table><thead><tr><th>Section</th><th>Tasks</th><th>Items</th><th>Time</th></tr></thead><tbody>
 <tr><td>Reading</td><td>Complete the Words, Read in Daily Life, Read an Academic Passage</td><td>~50</td><td>~30 min</td></tr>
@@ -912,6 +916,39 @@ ${r.example(p)}
   out.unshift(PT);
 }
 
+// "Check my TOEFL email": the field hands the text to the app (tp3:check in practice-task.js), which opens the report and starts its usual AI check.
+{
+  const EC = '/toefl-2026/email-checker';
+  const item = etsWriting.writing_email.find((x) => x.id === 'em-ets-2-lunch');
+  const faq = [
+    ['Is the email checker free?', 'Yes. You get 3 AI checks a week without an account. Pro (US$2.99 for 30 days, one payment, no subscription) removes the limit.'],
+    ['Can I check an email I wrote for another prompt?', 'Not here. The AI rater compares your text with the three points of the task on this page, so an answer to another prompt would look off-topic. To check another email, pick its task in the <a href="/app#/practice/writing_email">Write an Email practice</a>.'],
+    ['Is this my official TOEFL score?', 'No. It is a practice estimate based on the ETS scoring guide. Only ETS issues official scores.'],
+    ['What happens to my text?', 'The text stays in your browser until you press <b>Check my email</b>. Then it is sent to our server and to the AI provider that scores it. See <a href="/privacy">Privacy</a>.'],
+  ];
+  const body = `<h1>Check your TOEFL 2026 email</h1>
+<p class="lead">Answer the task below: write or paste your email. The AI rater explains your mistakes.</p>
+<div class="passage" id="task"><p>${item.scenario}</p><p>Write an email to ${item.to}. In your email, do the following:</p><ul>${item.goals.map((g) => `<li>${g.text}</li>`).join('')}</ul></div>
+<style>#task p,#task ul{margin:.4rem 0}#task{padding:.6rem 1rem}.field{display:block;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--muted);border-radius:12px;padding:.8rem 1rem;margin:.4rem 0 1rem;resize:vertical}label[for]{font-weight:700;color:var(--ink)}</style>
+<label for="email">Your email to ${item.to}</label>
+<textarea class="field" id="email" rows="9" spellcheck="false" placeholder="Hi ${item.to},"></textarea>
+<p><a class="btn" id="go" href="/app?from=email-checker#/practice/writing_email?set=${item.id}">Check my email</a></p>
+<p class="small">Free, no signup. The button sends your text to the AI rater and opens the report.</p>
+<h2>What you get back</h2>
+<ul><li>A score from 0 to 5 for each criterion of the ETS scoring guide, as a practice estimate.</li><li>A list of corrections with the reason for each one.</li><li>A stronger version of your email to compare with yours.</li></ul>
+<h2>Before you submit</h2>
+<ul><li>Answer all three points. Give each one a concrete detail: a date, a reason or an example.</li><li>Match the tone to the reader. ${item.to} is a coworker, so a friendly email fits better than a formal one.</li><li>Use your own words instead of copying the task.</li><li>Keep a minute to reread verbs, articles and word endings.</li></ul>
+<p>For full samples and a template, see <a href="/toefl-2026/write-an-email">TOEFL 2026 Write an Email</a>.</p>
+<script>
+document.getElementById('go').addEventListener('click', () => {
+  const text = document.getElementById('email').value;
+  try { if (text.trim()) localStorage.setItem('tp3:check', JSON.stringify({ id: '${item.id}', text })); } catch { /* storage blocked: the task opens empty */ }
+});
+</script>`;
+  writeFileSync('toefl-2026/email-checker.html', page({ path: EC, slug: 'email-checker', title: 'TOEFL 2026 Email Checker: Free AI Feedback on Your Writing | 6climb', desc: 'Paste or write your answer to a TOEFL 2026 Write an Email task and get free AI feedback by the ETS criteria: corrections with reasons and a stronger version. No signup.', crumbs: [['6climb', '/'], HUB, ['Email checker', EC]], body, faq, published: CHECKER, updated: CHECKER, sources: [ETS.content, ETS.writing] }));
+  out.splice(1, 0, EC);
+}
+
 // The same test in Russian: the facts of the English page, plus what to do with the result.
 {
   const g = (slug, name) => `<a href="/ru/toefl-2026/${slug}">${name}</a>`;
@@ -960,6 +997,7 @@ Key facts (checked against ETS on ${UPDATED}):
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
 - [Free TOEFL iBT 2026 practice test in Russian](${SITE}${TEST.ru}): the same test for Russian speakers, with advice on using the result.
+- [TOEFL 2026 email checker](${SITE}/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
 - [TOEFL iBT 2026 format in Russian](${SITE}${FORMAT.ru}): the same facts for Russian speakers, with advice on where to start.
 - [TOEFL 2026 score calculators in Russian](${SITE}${SCALE.ru}): old 0–120 to new 1–6, overall band from sections, ETS's IELTS comparison.
@@ -1009,7 +1047,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/practice-test') || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u.endsWith('/email-checker') ? CHECKER : u.endsWith('/practice-test') || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);

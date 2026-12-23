@@ -294,9 +294,9 @@ export class Capture {
     if (ASR_ALONE && this.useAsr) {
       if (!micAllowed) await getMic(); // asks for permission; a refusal is reported like everywhere else
       if (streamPromise) { releaseMic(); await wait(200); }
-      this.startedAt = performance.now();
       this.active = true;
-      this.startAsr();
+      await this.startAsr();
+      this.startedAt = performance.now();
       return this;
     }
     const stream = await getMic();
@@ -325,11 +325,19 @@ export class Capture {
     }
 
     this.active = true;
-    if (this.useAsr) this.startAsr();
+    if (this.useAsr) {
+      await this.startAsr();
+      this.frames.length = 0; // the answer is timed from the beep, not from the wait before it
+      this.startedAt = performance.now();
+    }
     return this;
   }
 
+  // Resolves when the browser is really listening: words said before that are lost, so the beep waits for it.
   startAsr() {
+    let ready;
+    const listening = new Promise((resolve) => { ready = resolve; });
+    setTimeout(ready, 1500); // a browser that never reports the start must not hang the task
     const rec = new SR();
     rec.lang = 'en-US';
     rec.continuous = true;
@@ -354,6 +362,7 @@ export class Capture {
         }
         this.finals.length = from;
         this.finals.push(...list);
+        this.seen = this.transcript() || this.seen;
         this.onTranscript(this.transcript());
         return;
       }
@@ -367,9 +376,10 @@ export class Capture {
         }
       }
       this.interim = interim.trim();
+      this.seen = this.transcript() || this.seen;
       this.onTranscript(this.transcript());
     };
-    rec.onstart = () => { this.asrStarted = true; };
+    rec.onstart = () => { this.asrStarted = true; ready(); };
     rec.onerror = (e) => {
       // 'no-speech' and 'aborted' are normal pauses; anything else is worth reporting.
       if (e.error !== 'no-speech' && e.error !== 'aborted') { this.asrError = e.error; this.asrErrors = (this.asrErrors || 0) + 1; }
@@ -382,12 +392,15 @@ export class Capture {
         if (this.interim) { this.finals.push(this.interim); this.interim = ''; }
         from = this.finals.length;
         try { rec.start(); } catch { /* already started */ }
-      } else if (this.asrEnded) {
-        this.asrEnded();
+      } else {
+        this.asrOver = true;
+        ready();
+        this.asrEnded?.();
       }
     };
     this.rec = rec;
-    try { rec.start(); } catch (err) { this.asrError = this.asrError || err.name || 'start-failed'; }
+    try { rec.start(); } catch (err) { this.asrError = this.asrError || err.name || 'start-failed'; ready(); }
+    return listening;
   }
 
   transcript() {
@@ -410,7 +423,7 @@ export class Capture {
       this.recorder.stop();
     });
     const asrDone = new Promise((resolve) => {
-      if (!this.rec) return resolve();
+      if (!this.rec || this.asrOver) return resolve();
       this.asrEnded = resolve;
       try { this.rec.stop(); } catch { resolve(); }
       setTimeout(resolve, 4000); // slow connections deliver the last words late
@@ -426,7 +439,7 @@ export class Capture {
       blob,
       url: blob ? URL.createObjectURL(blob) : null,
       duration,
-      transcript: this.transcript(),
+      transcript: this.transcript() || this.seen || '', // an empty last result must not erase words already heard
       asr: this.useAsr && !this.asrBlocked,
       // For analytics only (no words): why recognition did or did not work.
       diag: { asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },

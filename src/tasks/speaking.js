@@ -30,7 +30,7 @@ function browserKind() {
 function supportNotice() {
   const notes = [];
   if (!support.mic || !support.recorder) notes.push('This browser cannot record audio. Use a recent Chrome, Edge, Safari or Firefox.');
-  if (!support.asr) notes.push('This browser cannot turn speech into text, so it can record you but not score you. Open 6climb in Chrome or Edge to get a score.');
+  else if (!support.asr) notes.push('This browser cannot turn speech into text, so you get no score here. You can still record yourself and compare by ear. For a score, open 6climb in Chrome or Edge.');
   return notes.length ? html`<div class="notice">${notes.map((n) => html`<p>${n}</p>`)}</div>` : '';
 }
 
@@ -51,13 +51,13 @@ function ring(seconds) {
     </div>`;
 }
 
-async function runResponseWindow(stage, seconds, { signal, onLive, allowStop, kind = 'answer' }) {
+async function runResponseWindow(stage, seconds, { signal, onStart, onLive, allowStop, kind = 'answer' }) {
   const cap = new Capture({
     onLevel: (v) => setLevel(stage, v),
     onTranscript: (t) => onLive?.(t),
   });
   await cap.start();
-  beep(880, 150);
+  if (!signal?.aborted) { onStart?.(); beep(880, 150); }
   const label = $('.ring-label', stage);
   const ringEl = $('.ring', stage);
   ringEl?.classList.add('is-running');
@@ -66,6 +66,7 @@ async function runResponseWindow(stage, seconds, { signal, onLive, allowStop, ki
       onTick: (left) => { if (label) label.textContent = Math.ceil(left); },
       onEnd: resolve,
     }).start();
+    if (signal?.aborted) { t.stop(); resolve(); } // left the page while the microphone was starting
     signal?.addEventListener('abort', () => { t.stop(); resolve(); }, { once: true });
     if (allowStop) {
       const btn = $('.js-stop', stage);
@@ -85,11 +86,18 @@ async function runResponseWindow(stage, seconds, { signal, onLive, allowStop, ki
 
 // ------------------------------------------------------ Listen and Repeat --
 
+export function repeatAverage(res) {
+  if (res.overall == null) return 'No speech was recognized, so there is no score.';
+  const missed = res.items.filter((r) => r.score == null).length;
+  return html`Average: <strong>${res.overall}</strong> / 5 across ${res.items.length - missed} sentences${missed ? ` (${missed} not heard, not counted)` : ''}`;
+}
+
 export const repeat = {
   render(root, item, ctx) {
     const ctl = new AbortController();
     const captures = new Array(item.sentences.length).fill(null);
     const practice = ctx.mode === 'practice';
+    let misses = 0; // answers in a row in which no words were recognized
 
     mount(root, html`
       <div class="speak speak-repeat">
@@ -158,12 +166,15 @@ export const repeat = {
         if (!ok) { $('.stage-state', stage).textContent = `Read, then repeat from memory: “${sentence}”`; await wait(3500, ctl.signal); }
       }
       if (ctl.signal.aborted) return;
-      $('.stage-state', stage).textContent = 'Speak now';
-      stage.querySelector('.stage-card').classList.add('is-recording');
+      $('.stage-state', stage).textContent = 'Wait for the beep…';
       let cap;
       try {
         cap = await runResponseWindow(stage, secs, {
           signal: ctl.signal,
+          onStart: () => {
+            $('.stage-state', stage).textContent = 'Speak now';
+            stage.querySelector('.stage-card').classList.add('is-recording');
+          },
           onLive: (t) => { const el = $('.live', stage); if (el) el.textContent = t; },
         });
       } catch (err) {
@@ -178,30 +189,39 @@ export const repeat = {
 
     function showInstant(i) {
       const cap = captures[i];
-      const needsTyping = !cap.asr || !cap.transcript;
-      mount(stage, html`
-        <div class="stage-card instant">
-          ${needsTyping ? html`
-            <label class="field"><span>Type exactly what you said (no transcript was captured)</span>
-              <input class="js-typed" type="text" autocomplete="off"></label>
-            <button class="btn js-score" type="button">Score it</button>` : ''}
-          <div class="js-instant"></div>
-          ${cap.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
-          <div class="row gap-s">
-            <button class="btn btn-ghost js-retry" type="button">Try this sentence again</button>
-            <button class="btn btn-primary js-next" type="button">${i + 1 < item.sentences.length ? 'Next sentence' : 'See results'}</button>
-          </div>
-        </div>`);
-      const show = (said) => {
-        const r = scoreRepeat(item.sentences[i], said);
-        mount($('.js-instant', stage), html`
+      const last = i + 1 >= item.sentences.length;
+      misses = cap.transcript ? 0 : misses + 1;
+      const again = 'Say it again';
+      const skip = last ? 'Skip and see results' : 'Skip this sentence';
+      // One missed answer: say it again. Two in a row, or no recognition at all: another try alone will not help.
+      const stuck = !cap.asr || misses > 1;
+      let head, labels;
+      if (cap.transcript) {
+        const r = scoreRepeat(item.sentences[i], cap.transcript);
+        head = html`
           <div class="row gap-s center-y">${scoreChip(r.score, 5)}<span>${r.reason}</span></div>
           ${transcriptDiff(r.ops)}
-          <p class="small muted">Heard: “${said || '—'}”</p>`);
-      };
-      if (!needsTyping) show(cap.transcript);
-      $('.js-score', stage)?.addEventListener('click', () => { cap.transcript = $('.js-typed', stage).value; show(cap.transcript); });
-      $('.js-retry', stage).addEventListener('click', () => run(i));
+          <p class="small muted">Heard: “${cap.transcript}”</p>`;
+        labels = ['Try this sentence again', last ? 'See results' : 'Next sentence'];
+      } else if (!support.asr) {
+        head = html`<p><strong>Compare by ear.</strong> The sentence was:</p><p class="target">${item.sentences[i]}</p>`;
+        labels = [again, last ? 'See results' : 'Next sentence'];
+      } else {
+        head = html`<div role="status"><p><strong>We didn’t hear you.</strong></p>
+          ${stuck ? html`<p>Allow the microphone for 6climb, speak closer to it, or open 6climb in Chrome.</p>` : ''}</div>`;
+        labels = [again, skip];
+      }
+      const forward = cap.transcript || stuck; // which of the two buttons is the main one
+      mount(stage, html`
+        <div class="stage-card instant">
+          ${head}
+          ${cap.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
+          <div class="row gap-s wrap">
+            <button class="btn ${forward ? 'btn-ghost' : 'btn-primary'} js-retry" type="button">${labels[0]}</button>
+            <button class="btn ${forward ? 'btn-primary' : 'btn-ghost'} js-next" type="button">${labels[1]}</button>
+          </div>
+        </div>`);
+      $('.js-retry', stage).addEventListener('click', () => { unlockAudio(); run(i); });
       $('.js-next', stage).addEventListener('click', () => run(i + 1));
     }
 
@@ -222,26 +242,31 @@ export const repeat = {
     };
   },
 
-  assess(item, response) {
-    const items = item.sentences.map((s, i) => scoreRepeat(s, response?.[i]?.transcript || ''));
-    const avg = items.reduce((a, r) => a + r.score, 0) / items.length;
-    return { overall: Math.round(avg * 10) / 10, items, method: 'local' };
+  // In a test an unheard sentence is 0. In practice it is left out: most likely the microphone failed, not the learner.
+  assess(item, response, { practice = false } = {}) {
+    const items = item.sentences.map((s, i) => {
+      const said = response?.[i]?.transcript || '';
+      return practice && !said.trim() ? { score: null, ops: [] } : scoreRepeat(s, said);
+    });
+    const scored = items.filter((r) => r.score != null);
+    const avg = scored.reduce((a, r) => a + r.score, 0) / scored.length;
+    return { overall: scored.length ? Math.round(avg * 10) / 10 : null, items, method: 'local' };
   },
 
   review(item, response, result) {
     const res = result || repeat.assess(item, response);
     return html`
       <div class="repeat-review">
-        <p class="lead">Average: <strong>${res.overall}</strong> / 5 across ${item.sentences.length} sentences</p>
+        <p class="lead">${repeatAverage(res)}</p>
         <ol class="repeat-list">
           ${item.sentences.map((s, i) => {
             const r = res.items[i];
             const cap = response?.[i];
             return html`<li>
-              <div class="row between center-y"><span class="muted small">Sentence ${i + 1}</span>${scoreChip(r.score, 5)}</div>
+              <div class="row between center-y"><span class="muted small">Sentence ${i + 1}</span>${r.score == null ? html`<span class="chip">not heard</span>` : scoreChip(r.score, 5)}</div>
               <p class="target">${s}</p>
-              ${transcriptDiff(r.ops)}
-              <p class="small muted">${r.reason}</p>
+              ${r.score == null ? '' : html`${transcriptDiff(r.ops)}
+              <p class="small muted">${r.reason}</p>`}
               ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
             </li>`;
           })}
@@ -360,12 +385,15 @@ export const interview = {
         btn.style.display = 'none';
       }
       if (ctl.signal.aborted) return;
-      $('.stage-state', stage).textContent = 'Answer now';
-      stage.querySelector('.stage-card').classList.add('is-recording');
-      $('.js-stop', stage).style.display = '';
+      $('.stage-state', stage).textContent = 'Wait for the beep…';
       try {
         captures[i] = await runResponseWindow(stage, INTERVIEW_SECONDS, {
           signal: ctl.signal,
+          onStart: () => {
+            $('.stage-state', stage).textContent = 'Answer now';
+            stage.querySelector('.stage-card').classList.add('is-recording');
+            $('.js-stop', stage).style.display = '';
+          },
           allowStop: true,
           onLive: (t) => { const el = $('.live', stage); if (el) el.textContent = t; },
         });

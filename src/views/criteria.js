@@ -101,7 +101,7 @@ function methodTab() {
       <p><strong>First estimate, made on your device:</strong> checks the required points, length, greeting and closing, register, sentence variety, repeated words, copying from the prompt and basic mechanics. It cannot judge grammar fully, so its accuracy criterion never exceeds 4.</p>
       <p><strong>AI rater:</strong> receives the rubric summary, the prompt and your response, and returns a score per criterion, corrections and a level-5 rewrite.</p>
       <h2>Speaking</h2>
-      <p><strong>Listen and Repeat:</strong> your speech is transcribed by the browser and aligned word by word with the sentence. Missing or changed function words, endings and content words map onto the official 0–5 descriptions. Recognition mistakes can lower the score — listen to your recording and edit if needed.</p>
+      <p><strong>Listen and Repeat:</strong> your speech is transcribed by the browser and aligned word by word with the sentence. Missing or changed function words, endings and content words map onto the official 0–5 descriptions. Recognition mistakes can lower the score, so listen to your recording too. In practice, a sentence that was not heard is left out of the average; in a test it counts as 0.</p>
       <p><strong>Take an Interview:</strong> the app measures your speaking time, words per minute, pauses (from the microphone signal), start delay, fillers and connectors. Pronunciation is not measured directly; the recognizer’s confidence is used as a rough proxy for intelligibility and labeled as such.</p>
       <p>The Speaking estimate is the average of all 11 item scores converted to a band the same way as Writing. If the browser recognized no speech at all, Speaking gets no score.</p>
       <h2>Privacy</h2>

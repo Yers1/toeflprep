@@ -53,11 +53,11 @@ function showSession(outlet, set) {
   const item = { ...set, maxWindow: MAX_WINDOW };
 
   function finish(response) {
-    const result = repeat.assess(item, response);
+    const result = repeat.assess(item, response, { practice: true });
     mount(outlet, html`
       <section class="page narrow">
         <header class="page-head"><p class="eyebrow">Hard Repeat</p><h1>Set done</h1></header>
-        <p>Average score: <strong>${result.overall}</strong> / 5 across ${item.sentences.length} long sentences. A 3 here is roughly a 4–5 on real exam sentences.</p>
+        ${result.overall == null ? '' : html`<p>A 3 here is roughly a 4–5 on real exam sentences.</p>`}
         ${repeat.review(item, response, result)}
         <div class="row gap-s wrap">
           <a class="btn btn-primary" href="#/hard?set=${set.id}">Try this set again</a>

@@ -80,6 +80,13 @@ export default function practiceTask(outlet, { task }, query) {
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(draftKey)); } catch { /* storage blocked */ }
   const item = pickSet(task, query.set || (open.some((s) => s.id === draft?.id) && draft.id), open);
+  // An email sent from the page /toefl-2026/email-checker: straight to the report. Read once, so a reload sends nothing.
+  let sent = '';
+  if (task === 'writing_email') try {
+    const c = JSON.parse(localStorage.getItem('tp3:check'));
+    localStorage.removeItem('tp3:check');
+    if (c?.id === item?.id) sent = c.text;
+  } catch { /* storage blocked */ }
   const base = `#/practice/${task}?${focus ? 'focus=inference&' : ''}set=`;
   let controller = null;
   let auto = false; // the AI check starts by itself: only after the learner was told so
@@ -198,7 +205,7 @@ export default function practiceTask(outlet, { task }, query) {
   // ------------------------------------------------------ writing tasks --
   async function finishWriting(text) {
     controller?.destroy?.();
-    try { localStorage.removeItem(draftKey); } catch { /* storage blocked */ }
+    if (!sent) try { localStorage.removeItem(draftKey); } catch { /* storage blocked */ } // a sent email leaves the draft of another one alone
     actions.innerHTML = '';
     const local = engine.assess(item, text);
     const attempt = addAttempt({
@@ -254,7 +261,7 @@ export default function practiceTask(outlet, { task }, query) {
 
   // ----------------------------------------------------- speaking tasks --
   function finishRepeat(response) {
-    const result = engine.assess(item, response);
+    const result = engine.assess(item, response, { practice: true });
     addAttempt({
       kind: 'task', task, section: 'speaking', setId: item.id, title: setTitle(task, item),
       score: { rubric: result.overall }, detail: { transcripts: response.map((r) => r?.transcript || ''), scores: result.items.map((r) => r.score) },
@@ -298,7 +305,7 @@ export default function practiceTask(outlet, { task }, query) {
     },
   };
 
-  controller = engine.render(body, item, ctx);
+  if (sent) { auto = true; finishWriting(sent); } else controller = engine.render(body, item, ctx);
   $('.js-text', body)?.addEventListener('input', (e) => {
     const text = e.target.value;
     try {

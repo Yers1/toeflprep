@@ -7,7 +7,7 @@ import { fmtBand, CEFR, roundHalf, BANDS } from '../core/scoring.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
 
-export default function tests(outlet) {
+export default function tests(outlet, params, query = {}) {
   function draw() {
     const done = attempts({ kind: 'test' });
     const ext = externalTests();
@@ -18,6 +18,9 @@ export default function tests(outlet) {
           <h1>Practice tests</h1>
           <p class="lead">Full tests follow the January 2026 format: Reading and Listening in two adaptive modules, timed Writing and Speaking, and a report on the 1–6 scale. All questions are original.</p>
         </header>
+        ${query.left ? html`<div class="card first-step">
+          <p><strong>No time for a test now? Do one short task.</strong> Build a Sentence: 10 sentences, about 6 minutes.</p>
+          <a class="btn btn-primary" href="#/practice/writing_sentence">Start the short task</a></div>` : ''}
 
         <section class="section-block">
           <div class="section-title"><h2>Practice by section</h2><span class="muted small">One section on the exam clock, with its own band estimate</span></div>

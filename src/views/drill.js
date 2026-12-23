@@ -7,7 +7,7 @@
 
 import { html, mount, $, pct } from '../core/ui.js';
 import { drillState, setDrillSpeed, drillTouch, drillAddResult } from '../core/store.js';
-import { repeat } from '../tasks/speaking.js';
+import { repeat, repeatAverage } from '../tasks/speaking.js';
 import { isoDate, todayIso } from '../core/planner.js';
 import { BANK } from '../../content/index.js';
 
@@ -128,7 +128,7 @@ function showSession(outlet, sceneId) {
   const speed = drillState().speed;
 
   function finish(response) {
-    const result = repeat.assess(item, response);
+    const result = repeat.assess(item, response, { practice: true });
     let correct = 0, total = 0;
     result.items.forEach((r) => {
       correct += r.ops.filter((o) => o.op === 'ok').length;
@@ -139,7 +139,7 @@ function showSession(outlet, sceneId) {
     mount(outlet, html`
       <section class="page narrow">
         <header class="page-head"><p class="eyebrow">Listening Drill</p><h1>Session done</h1></header>
-        <p>Average score: <strong>${result.overall}</strong> / 5 · <strong>${correct}/${total}</strong> words recalled (${pct(correct, total)}%) across ${item.sentences.length} sentence${item.sentences.length === 1 ? '' : 's'}.</p>
+        <p>${repeatAverage(result)}${total ? html` · <strong>${correct}/${total}</strong> words recalled (${pct(correct, total)}%)` : ''}</p>
         <div class="row gap-s wrap">
           <a class="btn btn-primary" href="#/drill?${sceneId ? `scene=${sceneId}` : 'mode=mix'}">Practice again</a>
           <a class="btn btn-ghost" href="#/drill">Back to Listening Drill</a>

@@ -77,11 +77,10 @@ function showSession(outlet, mode) {
   };
 
   function finish(response) {
-    const result = repeat.assess(item, response);
+    const result = repeat.assess(item, response, { practice: true });
     mount(outlet, html`
       <section class="page narrow">
         <header class="page-head"><p class="eyebrow">Stages 4–8</p><h1>Session done</h1></header>
-        <p>Average score: <strong>${result.overall}</strong> / 5 across ${item.sentences.length} long sentences.</p>
         ${repeat.review(item, response, result)}
         <div class="row gap-s wrap">
           <a class="btn btn-primary" href="#/stages?mode=${mode}&r=${Date.now()}">New ${MODES[mode].label} session</a>
