@@ -249,7 +249,11 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   const how = (text) => normalizeResult({ fixes: [{ issue: 'Accuracy', how: text }] }, 'writing_email').fixes[0]?.how;
   check(how("Use 'The service was very slow' instead of 'the service was very slow' (already okay).") === undefined, 'ai: advice to replace a phrase with itself must go');
   check(how("Use 'The soup was cold.' instead of 'the soup was cold'. Add a closing line.") === 'Add a closing line.', 'ai: the rest of such advice stays');
-  check(how("Use 'the whole team' instead of 'all team'.") !== undefined && how("'very good' is repeated: write 'very good' once.") !== undefined, 'ai: real advice stays');
+  check(how('One. Two (see it) three; four') === 'One. Two (see it) three; four', 'ai: advice text comes back unchanged');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const old = readdirSync(new URL('../src/', import.meta.url), { recursive: true }).filter((f) => String(f).endsWith('.js') && /\(\?<[=!]/.test(readFileSync(new URL(`../src/${String(f).replaceAll('\\', '/')}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '')));
+  check(!old.length, `src: a regex lookbehind stops the app on Safari before 16.4: ${old}`);
+  check(how("Use 'the whole team' instead of 'all team'.") !== undefined &&how("'very good' is repeated: write 'very good' once.") !== undefined, 'ai: real advice stays');
 }
 
 // ---- a finished task opened again from History -------------------------------

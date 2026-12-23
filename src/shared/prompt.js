@@ -117,7 +117,8 @@ export const changes = (c) => {
   return a !== b;
 };
 // Drops advice sentences such as: use 'The service was slow' instead of 'the service was slow'.
-const usefulAdvice = (text) => String(text || '').split(/(?<=[.!?;)])\s+/).filter((s) => {
+// No lookbehind here or anywhere in src: Safari before 16.4 cannot parse it and the whole app stays blank.
+const usefulAdvice = (text) => (String(text || '').match(/\S[\s\S]*?(?:[.!?;)](?=\s)|\s*$)/g) || []).filter((s) => {
   const quotes = [...s.matchAll(QUOTED)].map((m) => plain(m[1]));
   return !(quotes.length > 1 && new Set(quotes).size === 1 && /instead of|rather than|→|->|\b(?:replace|change)\b|вместо|замен/i.test(s));
 }).join(' ');
