@@ -14,7 +14,7 @@ class FakeSR {
     setTimeout(() => { if (!this.on) return; this.live = true; world.listening = this; this.onstart?.(); }, world.startMs ?? 20);
   }
   hear(word) {
-    if (!this.live) return;
+    if (!this.live || (world.blockedByMic && openMics)) return;
     this.words.push(word);
     if (!world.lateMs) this.send(false);
   }
@@ -32,12 +32,14 @@ class FakeSR {
   cut() { this.end(); } // the browser ends the session by itself, without a final result
 }
 
-const track = { stop() {} };
-const node = { connect() { return node; }, disconnect() {}, start() {}, stop() {}, frequency: {}, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, getFloatTimeDomainData() {} };
+let openMics = 0, asked = 0;
+const newTrack = () => { openMics++; asked++; return { readyState: 'live', stop() { if (this.readyState === 'live') openMics--; this.readyState = 'ended'; } }; };
+const newStream = () => { const t = [newTrack()]; return { getTracks: () => t }; };
+const node = { connect() { return node; }, disconnect() {}, start() {}, stop() {}, frequency: {}, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, getFloatTimeDomainData(buf) { buf.fill(world.loud ? 0.2 : 0); } };
 class FakeCtx { state = 'running'; currentTime = 0; destination = node; createMediaStreamSource() { return node; } createAnalyser() { return { ...node, fftSize: 0 }; } createOscillator() { return node; } createGain() { return node; } }
 globalThis.window = { SpeechRecognition: FakeSR, AudioContext: FakeCtx, addEventListener() {} };
 globalThis.document = { addEventListener() {} };
-const browser = (userAgent) => Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent, platform: '', maxTouchPoints: 0, mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track] }) } } });
+const browser = (userAgent) => Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent, platform: '', maxTouchPoints: 0, mediaDevices: { getUserMedia: async () => newStream() } } });
 
 browser('Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/143.0.0.0 Mobile');
 const android = await import('../src/core/audio.js?android');
@@ -69,6 +71,55 @@ for (const [who, { Capture }] of Object.entries({ android, desktop })) {
   const res = await cap.stop();
   try { assert.equal(res.asr, false); assert.ok(Date.now() - t < 1000, `stop took ${Date.now() - t} ms`); } catch (e) { bad++; console.error(`FAIL ${who}: recognition refused: ${e.message.split('\n')[0]}`); }
 }
+// Which way the next microphone check goes (computer).
+const next = desktop.nextMicMode;
+const check = { words: false, speech: 1.5, started: true, error: '' };
+assert.equal(next('record', check), 'alone_try', 'voice, no words');
+assert.equal(next('record', { ...check, speech: 0 }), 'record', 'silence, no words');
+assert.equal(next('record', { ...check, words: true }), 'record', 'words');
+assert.equal(next('record', { ...check, error: 'network' }), 'record', 'an error is another problem');
+assert.equal(next('alone_try', { ...check, words: true }), 'alone', 'words without a recording');
+assert.equal(next('alone_try', check), 'record', 'no words either way');
+assert.equal(next('alone', check), 'alone', 'stays until a reload');
+
+// The buyer's case, whole: an open recording blocks recognition.
+const listen = async (mod, opts, speak = true) => {
+  const cap = await new mod.Capture(opts).start();
+  if (speak) await say('I', 'am', 'ready');
+  await sleep(500);
+  return cap.stop();
+};
+world = { loud: true, blockedByMic: true };
+let r = await listen(desktop, { check: true });
+assert.deepEqual([r.transcript, r.diag.mode, desktop.micChecked(r)], ['', 'record', 'alone_try']);
+r = await listen(desktop, {}); // "Start anyway": an answer is never the experiment
+assert.equal(r.diag.mode, 'record');
+r = await listen(desktop, { check: true });
+assert.deepEqual([r.transcript, r.diag.mode, r.noRecording, r.timing.longPauses, desktop.micChecked(r)], ['I am ready', 'alone_try', true, undefined, 'alone']);
+r = await listen(desktop, {});
+assert.deepEqual([r.transcript, r.diag.mode, r.noRecording], ['I am ready', 'alone', true]);
+
+// The microphone was unplugged: the next answer gets a new stream, a living one is kept.
+browser('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0');
+const dead = await import('../src/core/audio.js?dead');
+world = { loud: true };
+const s1 = await dead.getMic();
+const before = asked;
+assert.equal(await dead.getMic(), s1);
+assert.equal(asked, before);
+s1.getTracks()[0].stop();
+const [s2, s3] = await Promise.all([dead.getMic(), dead.getMic()]);
+assert.ok(s2 !== s1 && s2 === s3 && asked === before + 1, 'one new stream');
+r = await listen(dead, {});
+assert.ok(r.timing.speech > 0.3 && r.diag.mode === 'record');
+
+// Android and iPhone never change their way.
+r = await listen(android, { check: true }, false);
+assert.deepEqual([r.diag.mode, r.noRecording, android.micChecked({ ...r, timing: { speech: 2 } })], ['android', false, 'record']);
+Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' } });
+const iphone = await import('../src/core/audio.js?iphone');
+assert.equal(iphone.micChecked({ transcript: '', timing: { speech: 2 }, diag: { started: true, error: '' } }), 'record');
+
 // An unheard sentence: left out in practice, 0 in a test.
 const { repeat } = await import('../src/tasks/speaking.js');
 const item = { sentences: ['I like tea.', 'I like milk.'] };

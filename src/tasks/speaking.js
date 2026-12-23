@@ -2,7 +2,7 @@
 // (4 questions × 45 s). Both run hands-free once started, like the real test.
 
 import { html, mount, $, esc } from '../core/ui.js';
-import { speak, stopSpeaking, support, beep, Capture, getMic, micErrorMessage, wait, unlockAudio, IOS } from '../core/audio.js';
+import { speak, stopSpeaking, support, beep, Capture, getMic, micChecked, micErrorMessage, wait, unlockAudio, IOS } from '../core/audio.js';
 import { track } from '../core/track.js';
 import { Countdown } from '../core/timer.js';
 import { scoreRepeat, repeatWindow, scoreInterview } from '../analyzers/speaking.js';
@@ -17,6 +17,7 @@ export const average = (items) => (items.some(heard)
   ? Math.round((items.reduce((a, r) => a + r.overall, 0) / items.length) * 10) / 10
   : null);
 const NOT_HEARD = html`<p class="notice" role="status">No speech was recognized in this answer, so it counts as 0. Run the microphone check again before your next interview: it shows at once whether this browser hears you. Chrome and Edge recognize speech best.</p>`;
+const NO_RECORDING = 'This browser understands you only when we do not record. You cannot play your answers back, and pauses are not measured.';
 const CHECK_SECONDS = 6;
 
 // Which kind of browser this is, for analytics: PostHog gets no user agent from us.
@@ -53,6 +54,7 @@ function ring(seconds) {
 
 async function runResponseWindow(stage, seconds, { signal, onStart, onLive, allowStop, kind = 'answer' }) {
   const cap = new Capture({
+    check: kind === 'mic_check',
     onLevel: (v) => setLevel(stage, v),
     onTranscript: (t) => onLive?.(t),
   });
@@ -215,7 +217,7 @@ export const repeat = {
       mount(stage, html`
         <div class="stage-card instant">
           ${head}
-          ${cap.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
+          ${cap.url ? html`<audio controls src="${cap.url}"></audio>` : cap.noRecording ? html`<p class="small muted">${NO_RECORDING}</p>` : ''}
           <div class="row gap-s wrap">
             <button class="btn ${forward ? 'btn-ghost' : 'btn-primary'} js-retry" type="button">${labels[0]}</button>
             <button class="btn ${forward ? 'btn-primary' : 'btn-ghost'} js-next" type="button">${labels[1]}</button>
@@ -232,7 +234,7 @@ export const repeat = {
     }
 
     function collect() {
-      return captures.map((c) => c && { transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration });
+      return captures.map((c) => c && { transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration, noRecording: c.noRecording });
     }
 
     intro();
@@ -258,6 +260,7 @@ export const repeat = {
     return html`
       <div class="repeat-review">
         <p class="lead">${repeatAverage(res)}</p>
+        ${response?.some?.((c) => c?.noRecording) ? html`<p class="small muted">${NO_RECORDING}</p>` : ''}
         <ol class="repeat-list">
           ${item.sentences.map((s, i) => {
             const r = res.items[i];
@@ -340,9 +343,12 @@ export const interview = {
       if (ctl.signal.aborted) return;
       const ok = !!cap.transcript;
       const sound = ok || cap.timing.speech > 0.3;
+      const next = micChecked(cap);
       mount(stage, html`
         <div class="stage-card">
-          ${ok ? html`<p role="status"><strong>Microphone works.</strong> We heard: “${cap.transcript}”</p>`
+          ${ok ? html`<p role="status"><strong>Microphone works.</strong> We heard: “${cap.transcript}”</p>${cap.noRecording ? html`<p class="small muted">${NO_RECORDING}</p>` : ''}`
+            : cap.diag.mode === 'alone_try' ? html`<p class="notice" role="status">Still no words. The browser may be listening to another microphone. In Chrome, open Settings → Privacy and security → Site settings → Microphone and choose the one you use. Choose the same one in your computer’s sound settings, then check again.</p>`
+            : next === 'alone_try' ? html`<p class="notice" role="status">We can hear your voice, but this browser did not turn it into text. Check again: the next check works in another way, without a recording.</p>`
             : sound ? html`<p class="notice" role="status">We can hear your voice, but this browser did not turn it into text. Answers would be recorded but not scored. Check again; if it repeats, open 6climb in Chrome on a computer or an Android phone.</p>`
               : html`<p class="error" role="alert">We could not hear you. Allow the microphone for 6climb, speak closer to the phone and check again.</p>`}
           ${cap.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
@@ -415,7 +421,7 @@ export const interview = {
 
     function collect() {
       return captures.map((c) => c && {
-        transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration, timing: c.timing, confidence: c.confidence,
+        transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration, timing: c.timing, confidence: c.confidence, noRecording: c.noRecording,
       });
     }
 
@@ -447,7 +453,7 @@ export const interview = {
             <section class="iv-item" data-i="${i}">
               <p class="eyebrow">Question ${i + 1}</p>
               <p class="question-text">${q}</p>
-              ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : saved ? '' : html`<p class="small muted">No recording is available for this answer.</p>`}
+              ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : saved ? '' : html`<p class="small muted">${cap?.noRecording ? NO_RECORDING : 'No recording is available for this answer.'}</p>`}
               ${cap?.transcript ? html`<p class="small"><span class="muted">What we heard:</span> ${cap.transcript}</p>` : ''}
               ${m.words != null ? html`
                 <dl class="metrics">

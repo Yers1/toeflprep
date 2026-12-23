@@ -243,26 +243,49 @@ export function beep(freq = 880, ms = 160) {
 // ------------------------------------------------------- Microphone -------
 
 let streamPromise = null;
+let micStream = null; // the stream behind streamPromise, once it is open
 let micAllowed = false;
+
+// Computer only. One buyer (Dec 2026) had 7 checks in a row with a clear voice and no words while our
+// recording was open; words came once the recording was dead. Probable cause, not proven: the recording
+// blocks recognition or listens to another microphone. So after such a check the next one runs without
+// a recording ('alone_try'); if that brings words, answers go the same way ('alone') until a reload.
+let micMode = 'record';
+
+export function nextMicMode(mode, { words, speech, started, error }) {
+  if (mode === 'alone_try') return words ? 'alone' : 'record';
+  if (mode === 'record' && !words && speech > 0.3 && started && !error) return 'alone_try';
+  return mode;
+}
+
+// Call with the result of a microphone check. Returns the mode of the next check.
+export function micChecked(res) {
+  if (!IOS && !ASR_ALONE) micMode = nextMicMode(micMode, { words: !!res.transcript, speech: res.timing.speech, started: res.diag.started, error: res.diag.error });
+  return micMode;
+}
 
 export function getMic() {
   if (!support.mic) return Promise.reject(new Error('Microphone access is not available in this browser.'));
   audioSession('play-and-record'); // before the request: in 'playback' mode iOS gives no microphone
+  // A stream dies when the microphone is unplugged or its permission changes: ask for a new one.
+  if (micStream?.getTracks().some((t) => t.readyState === 'ended')) streamPromise = null;
   if (!streamPromise) {
-    streamPromise = navigator.mediaDevices.getUserMedia({
+    micStream = null;
+    const mine = streamPromise = navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     }).catch((err) => { streamPromise = null; throw err; });
-    streamPromise.then(() => { micAllowed = true; }, () => {});
+    mine.then((s) => { micAllowed = true; if (streamPromise === mine) micStream = s; }, () => {});
   }
   return streamPromise;
 }
 
 // iOS keeps playback quiet while a microphone is open, so give it back after each answer.
 // Android: recognition hears nothing while it is open.
-function releaseMic() {
-  if (!(IOS || ASR_ALONE) || !streamPromise) return;
+function releaseMic(always = IOS || ASR_ALONE) {
+  if (!always || !streamPromise) return;
   streamPromise.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
   streamPromise = null;
+  micStream = null;
   audioSession('playback');
 }
 
@@ -277,8 +300,10 @@ const FRAME_MS = 50;
 
 // One recording session: audio file, loudness frames, and (optionally) a transcript.
 export class Capture {
-  constructor({ asr = true, onLevel = () => {}, onTranscript = () => {} } = {}) {
+  constructor({ asr = true, check = false, onLevel = () => {}, onTranscript = () => {} } = {}) {
     this.useAsr = asr && support.asr;
+    this.mode = ASR_ALONE ? 'android' : micMode === 'alone_try' && !check ? 'record' : micMode;
+    this.alone = this.useAsr && this.mode !== 'record'; // recognition without a recording
     this.onLevel = onLevel;
     this.onTranscript = onTranscript;
     this.frames = [];
@@ -291,9 +316,9 @@ export class Capture {
 
   async start() {
     audioSession('play-and-record');
-    if (ASR_ALONE && this.useAsr) {
+    if (this.alone) {
       if (!micAllowed) await getMic(); // asks for permission; a refusal is reported like everywhere else
-      if (streamPromise) { releaseMic(); await wait(200); }
+      if (streamPromise) { releaseMic(true); await wait(200); }
       this.active = true;
       await this.startAsr();
       this.startedAt = performance.now();
@@ -343,7 +368,7 @@ export class Capture {
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    if (ASR_ALONE) {
+    if (this.alone) {
       rec.onspeechstart = () => this.onLevel(0.08); // no loudness without a recording: the meter only shows "I hear you"
       rec.onspeechend = () => this.onLevel(0);
     }
@@ -441,8 +466,9 @@ export class Capture {
       duration,
       transcript: this.transcript() || this.seen || '', // an empty last result must not erase words already heard
       asr: this.useAsr && !this.asrBlocked,
+      noRecording: this.alone && !ASR_ALONE,
       // For analytics only (no words): why recognition did or did not work.
-      diag: { asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
+      diag: { mode: this.mode, asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
       confidence: conf,
       timing: this.source ? analyzeFrames(this.frames) : {}, // no recording: pauses are unknown, not zero
     };
