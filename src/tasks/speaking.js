@@ -94,6 +94,13 @@ export function repeatAverage(res) {
   return html`Average: <strong>${res.overall}</strong> / 5 across ${res.items.length - missed} sentences${missed ? ` (${missed} not heard, not counted)` : ''}`;
 }
 
+// Tells the learner when one word may be the recognizer's mistake. Android gives us no recording to play back.
+function mishearNote(r, cap) {
+  const { doubt, credited = [] } = r;
+  return html`${credited.map((o) => html`<p class="small muted">The recognizer first wrote “${o.first}”, but “${o.t}” was among its other guesses, so it counts as right.</p>`)}
+    ${doubt ? html`<p class="notice">Your browser may have misheard one word: it wrote “${doubt.s}”, the sentence has “${doubt.t}”. ${cap?.url ? `Play your recording: if you said “${doubt.t}”, this is not your mistake.` : `If you said “${doubt.t}”, this is not your mistake.`}</p>` : ''}`;
+}
+
 export const repeat = {
   render(root, item, ctx) {
     const ctl = new AbortController();
@@ -199,11 +206,12 @@ export const repeat = {
       const stuck = !cap.asr || misses > 1;
       let head, labels;
       if (cap.transcript) {
-        const r = scoreRepeat(item.sentences[i], cap.transcript);
+        const r = scoreRepeat(item.sentences[i], cap.transcript, cap.alts);
         head = html`
           <div class="row gap-s center-y">${scoreChip(r.score, 5)}<span>${r.reason}</span></div>
           ${transcriptDiff(r.ops)}
-          <p class="small muted">Heard: “${cap.transcript}”</p>`;
+          <p class="small muted">Heard: “${cap.transcript}”</p>
+          ${mishearNote(r, cap)}`;
         labels = ['Try this sentence again', last ? 'See results' : 'Next sentence'];
       } else if (!support.asr) {
         head = html`<p><strong>Compare by ear.</strong> The sentence was:</p><p class="target">${item.sentences[i]}</p>`;
@@ -234,7 +242,7 @@ export const repeat = {
     }
 
     function collect() {
-      return captures.map((c) => c && { transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration, noRecording: c.noRecording });
+      return captures.map((c) => c && { transcript: c.transcript, alts: c.alts, url: c.url, asr: c.asr, duration: c.duration, noRecording: c.noRecording });
     }
 
     intro();
@@ -248,7 +256,7 @@ export const repeat = {
   assess(item, response, { practice = false } = {}) {
     const items = item.sentences.map((s, i) => {
       const said = response?.[i]?.transcript || '';
-      return practice && !said.trim() ? { score: null, ops: [] } : scoreRepeat(s, said);
+      return practice && !said.trim() ? { score: null, ops: [] } : scoreRepeat(s, said, response?.[i]?.alts);
     });
     const scored = items.filter((r) => r.score != null);
     const avg = scored.reduce((a, r) => a + r.score, 0) / scored.length;
@@ -269,7 +277,8 @@ export const repeat = {
               <div class="row between center-y"><span class="muted small">Sentence ${i + 1}</span>${r.score == null ? html`<span class="chip">not heard</span>` : scoreChip(r.score, 5)}</div>
               <p class="target">${s}</p>
               ${r.score == null ? '' : html`${transcriptDiff(r.ops)}
-              <p class="small muted">${r.reason}</p>`}
+              <p class="small muted">${r.reason}</p>
+              ${mishearNote(r, cap)}`}
               ${saved && cap?.transcript ? html`<p class="small muted">Heard: “${cap.transcript}”</p>` : ''}
               ${cap?.url ? html`<audio controls src="${cap.url}"></audio>` : ''}
             </li>`;

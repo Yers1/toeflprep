@@ -49,6 +49,17 @@ Date.now = () => Date.parse('2026-12-25T23:59:00+05:00');
 assert.match((await call({ buy: '1', code: 'FREE14' })).url, /pro=TP-\d{8}-free14-/);
 assert.match((await call({ buy: '1', code: 'TG5' })).url, /pro=TP-\d{8}-tg5-/);
 assert.match((await call({ buy: '1', code: 'GROUP7' })).url, /pro=TP-\d{8}-group7-/);
+// &g= names the centre in the address; only GROUP7 takes it, and only a short plain name.
+assert.match((await call({ buy: '1', code: 'GROUP7', g: 'pmci' })).url, /^\/app\?utm_source=b2b&utm_medium=email&utm_campaign=group7&utm_content=pmci#\/pro\?pro=TP-\d{8}-group7-/);
+for (const g of ['4flags', 'ieltsacademykg', 'x'.repeat(20)]) assert.ok((await call({ buy: '1', code: 'GROUP7', g })).url.includes(`&utm_content=${g}#/pro?pro=TP-`), g);
+for (const g of [undefined, '', 'a', 'PMCI', 'a b', 'x'.repeat(21), 'pmci&utm_source=x', 'pmci#/x', 'pmci\n', ['pmci', 'x']]) {
+  assert.match((await call({ buy: '1', code: 'GROUP7', g })).url, /^\/app#\/pro\?pro=TP-\d{8}-group7-/, `bad g: ${JSON.stringify(g)}`);
+}
+assert.match((await call({ buy: '1', code: 'FREE14', g: 'igad' })).url, /^\/app\?utm_source=instagram&utm_medium=paid&utm_campaign=promo14&utm_content=igad#\/pro\?pro=TP-\d{8}-free14-/);
+for (const g of ['IGAD', 'igad2', ' igad', ['igad', 'x']]) assert.match((await call({ buy: '1', code: 'FREE14', g })).url, /^\/app#\/pro\?pro=TP-\d{8}-free14-/, `FREE14 takes only igad: ${JSON.stringify(g)}`);
+assert.match((await call({ buy: '1', code: 'TG5', g: 'igad' })).url, /^\/app#\/pro\?pro=TP-/);
+for (const code of ['FREE14', 'TG5']) assert.match((await call({ buy: '1', code, g: 'pmci' })).url, /^\/app#\/pro\?pro=TP-/);
+assert.equal((await call({ buy: '1', g: 'pmci' })).url, 'https://checkout.example/1', 'a paid checkout ignores g');
 Date.now = () => Date.parse('2026-12-26T00:01:00+05:00');
 assert.equal((await call({ buy: '1', code: 'TG5' })).url, 'https://checkout.example/1', 'an ended free code gives no Pro');
 Date.now = () => Date.parse('2027-01-15T23:59:00+05:00');

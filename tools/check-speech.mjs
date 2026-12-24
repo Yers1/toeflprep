@@ -19,7 +19,7 @@ class FakeSR {
     if (!world.lateMs) this.send(false);
   }
   send(final, text = this.words.join(' ')) {
-    const r = [{ transcript: text, confidence: final ? 0.9 : 0 }];
+    const r = [{ transcript: text, confidence: final ? 0.9 : 0 }, ...(text && world.alt ? [{ transcript: text.replace(...world.alt), confidence: 0.5 }] : [])];
     r.isFinal = final;
     this.onresult?.({ resultIndex: 0, results: [r] });
   }
@@ -70,6 +70,15 @@ for (const [who, { Capture }] of Object.entries({ android, desktop })) {
   const t = Date.now();
   const res = await cap.stop();
   try { assert.equal(res.asr, false); assert.ok(Date.now() - t < 1000, `stop took ${Date.now() - t} ms`); } catch (e) { bad++; console.error(`FAIL ${who}: recognition refused: ${e.message.split('\n')[0]}`); }
+}
+// Other versions of the answer reach the score, also after a restart in the middle.
+for (const { Capture } of [android, desktop]) {
+  world = { alt: ['will', 'we'] };
+  const cap = await new Capture().start();
+  await say('after', 'that'); world.listening.cut(); await sleep(60); await say('will', 'leave');
+  const res = await cap.stop();
+  assert.equal(res.transcript, 'after that will leave');
+  assert.ok(res.alts.includes('after that we leave'), res.alts.join(' | '));
 }
 // Which way the next microphone check goes (computer).
 const next = desktop.nextMicMode;

@@ -101,11 +101,42 @@ function relatedWord(t, s) {
   return stem(t) === stem(s) || t.startsWith(s) || s.startsWith(t);
 }
 
+// Words of one group are what learners really mix up: such a change is never put down to the recognizer.
+const LEARNER_MIXUPS = ['a an the', 'in on at to for of from by with', 'is are was were am be been being', 'do does did', 'have has had',
+  'he she they it', 'him her them', 'his her their its', 'this these that those', 'will would', 'can could', 'may might must should shall'].map((g) => g.split(' '));
+
+function oneLetterApart(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
+  return Math.max(a.length, b.length) - i - j <= 1;
+}
+
+// Endings ("student" for "students") are real mistakes too, so they are never excused here.
+const learnerMistake = (t, s) => stem(t) === stem(s) || LEARNER_MIXUPS.some((g) => g.includes(t) && g.includes(s));
+const soundsClose = (t, s) => oneLetterApart(t, s) || (FUNCTION_WORDS.has(t) && FUNCTION_WORDS.has(s) && [...t].some((c) => s.includes(c)));
+
+// The recognizer sends other versions of what it heard. A changed word counts as said when one of them
+// has the right word in the same place.
+function creditAlternatives(target, ops, alts) {
+  const right = alts.map((text) => align(target, normalize(text)).filter((o) => o.op !== 'ins').map((o) => o.op === 'ok'));
+  let i = -1;
+  return ops.map((o, k) => {
+    if (o.op !== 'ins') i++;
+    if (o.op !== 'sub' || isSwap(ops, k) || isSwap(ops, k - 1) || learnerMistake(o.t, o.s)) return o;
+    return right.some((r) => r[i]) ? { op: 'ok', t: o.t, first: o.s } : o;
+  });
+}
+
 // Maps a repetition attempt onto the Listen and Repeat descriptors.
-export function scoreRepeat(targetText, saidText) {
+export function scoreRepeat(targetText, saidText, alts = []) {
   const target = normalize(targetText);
   const said = normalize(saidText);
-  const ops = align(target, said);
+  const ops = creditAlternatives(target, align(target, said), alts || []);
+  const wrong = ops.filter((o) => o.op !== 'ok');
+  // One changed word that sounds close: the score stays, but the learner is told that the recognizer may be wrong.
+  const doubt = wrong.length === 1 && wrong[0].op === 'sub' && !learnerMistake(wrong[0].t, wrong[0].s) && soundsClose(wrong[0].t, wrong[0].s) ? wrong[0] : null;
   const contentTotal = target.filter((w) => !FUNCTION_WORDS.has(w)).length || 1;
   let fnErr = 0, contentErr = 0, markerErr = 0, related = 0, swaps = 0, matched = 0, contentMatched = 0, inserted = 0;
 
@@ -150,7 +181,7 @@ export function scoreRepeat(targetText, saidText) {
   else if (said.length >= 1 && matched >= 1) { score = 1; reason = 'Only a few words match the sentence.'; }
   else { score = 0; reason = 'The response does not match the sentence.'; }
 
-  return { score, reason, ops, coverage, contentCoverage, errors: { function: fnErr, content: contentErr, endings: markerErr, related, swaps, inserted } };
+  return { score, reason, ops, doubt, credited: ops.filter((o) => o.first), coverage, contentCoverage, errors: { function: fnErr, content: contentErr, endings: markerErr, related, swaps, inserted } };
 }
 
 // Window for each Listen and Repeat response: 8–12 s depending on length.

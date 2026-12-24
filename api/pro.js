@@ -1,5 +1,6 @@
 // Pro purchase through Dodo Payments (merchant of record), no database.
 // GET /api/pro?buy=1[&code=X] -> 303 to a Dodo hosted checkout (X = discount code)
+//                                &code=GROUP7&g=pmci tags the visit with the centre (utm_content)
 // GET /api/pro?payment_id=…   -> Dodo's return URL: verifies the payment with
 //                                Dodo, then 303 to #/pro with the Pro code.
 // GET /api/pro?session=cks_…  -> the same for a buyer who never came back from the checkout.
@@ -31,7 +32,10 @@ export default async function handler(req, res) {
     if (req.query.buy != null) {
       const [days, end] = FREE.get(req.query.code) || [];
       if (days && Date.now() < Date.parse(end)) {
-        return go(`/app#/pro?pro=${encodeURIComponent(makeProCode(days, req.query.code.toLowerCase(), process.env.PRO_SECRET))}`);
+        const g = String(req.query.g || '');
+        const tag = req.query.code === 'GROUP7' && /^[a-z0-9]{2,20}$/.test(g) ? `?utm_source=b2b&utm_medium=email&utm_campaign=group7&utm_content=${g}`
+          : req.query.code === 'FREE14' && g === 'igad' ? '?utm_source=instagram&utm_medium=paid&utm_campaign=promo14&utm_content=igad' : ''; // the paid Instagram video
+        return go(`/app${tag}#/pro?pro=${encodeURIComponent(makeProCode(days, req.query.code.toLowerCase(), process.env.PRO_SECRET))}`);
       }
       const r = await fetch(`${BASE}/checkouts`, {
         method: 'POST',

@@ -55,6 +55,19 @@ export function runCalibration(check) {
   check(scoreRepeat(target, 'Students who miss a lab session need to contact the assistant within two days.').score <= 3, 'repeat: a missing content word should be at most 3');
   check(scoreRepeat(target, 'within two days').score <= 2, 'repeat: only the last words should be at most 2');
 
+  // A misheard word against a real mistake (a buyer, 23 Dec 2026: "we" came back as "will").
+  const we = 'After the tour we can answer your questions.';
+  const saidWill = 'after the tour will can answer your questions';
+  const one = (said, alts) => scoreRepeat(we, said, alts);
+  check(one(saidWill).score === 4 && one(saidWill).doubt?.t === 'we', 'repeat: a misheard short word costs one point and is flagged');
+  check(one(saidWill, ['after the tour we can answer your questions']).score === 5, 'repeat: the right word among the alternatives counts');
+  check(one(saidWill, ['after a tour well can answer your question']).score === 4, 'repeat: alternatives without the word change nothing');
+  check(one('after the tour we can answer your question', [we]).score === 4 && !one('after the tour we can answer your question').doubt, 'repeat: a lost ending stays a mistake');
+  check(one('after a tour we can answer your questions', [we]).score === 4 && !one('after a tour we can answer your questions').doubt, 'repeat: a wrong article stays a mistake');
+  check(one('after the tour we can answer questions', [we]).score === 4 && !one('after the tour we can answer questions').doubt, 'repeat: a dropped word stays a mistake');
+  check(one('after the tour we can answer your emails').score === 3 && !one('after the tour we can answer your emails').doubt, 'repeat: another content word stays a mistake');
+  check(!one('after a tour will can answer your questions').doubt, 'repeat: no excuse when there is more than one mistake');
+
   // ---- Interview: slow, choppy, short (a real practice answer) vs a model answer ----
   const q = 'What can people learn from living in another country for a year?';
   const weak = 'I think people can learn a lot of things. They can learn the language and the culture. Also they become more independent because they live alone. It is very helpful for the future. People can make new friends and understand other people better. So living in another country is very useful.';

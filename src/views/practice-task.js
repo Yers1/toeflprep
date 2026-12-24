@@ -264,7 +264,7 @@ export default function practiceTask(outlet, { task }, query) {
     const result = engine.assess(item, response, { practice: true });
     addAttempt({
       kind: 'task', task, section: 'speaking', setId: item.id, title: setTitle(task, item),
-      score: { rubric: result.overall }, detail: { transcripts: response.map((r) => r?.transcript || ''), scores: result.items.map((r) => r.score) },
+      score: { rubric: result.overall }, detail: { transcripts: response.map((r) => r?.transcript || ''), alts: response.map((r) => r?.alts || []), scores: result.items.map((r) => r.score) },
     });
     mount(body, engine.review(item, response, result));
     showNext();

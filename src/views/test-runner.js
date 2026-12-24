@@ -370,7 +370,7 @@ export default function testRunner(outlet, { id }, query) {
         const response = detail.responses[ref];
         if (section === 'speaking') {
           audio[ref] = (response || []).map((r) => r?.url || null);
-          detail.responses[ref] = (response || []).map((r) => r && { transcript: r.transcript || '', timing: r.timing, confidence: r.confidence, duration: r.duration, asr: r.asr });
+          detail.responses[ref] = (response || []).map((r) => r && { transcript: r.transcript || '', alts: r.alts, timing: r.timing, confidence: r.confidence, duration: r.duration, asr: r.asr });
         }
         const a = TASKS[task].engine.assess(item, detail.responses[ref] || (section === 'writing' ? '' : []));
         detail.assess[ref] = task === 'speaking_repeat'

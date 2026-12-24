@@ -309,6 +309,7 @@ export class Capture {
     this.frames = [];
     this.chunks = [];
     this.finals = [];
+    this.others = []; // for each of the finals: the other versions of it the recognizer sent
     this.confidences = [];
     this.interim = '';
     this.active = false;
@@ -367,11 +368,12 @@ export class Capture {
     rec.lang = 'en-US';
     rec.continuous = true;
     rec.interimResults = true;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 5; // a browser may still send only one
     if (this.alone) {
       rec.onspeechstart = () => this.onLevel(0.08); // no loudness without a recording: the meter only shows "I hear you"
       rec.onspeechend = () => this.onLevel(0);
     }
+    const others = (r) => Array.from(r).slice(1).map((a) => a.transcript.trim()).filter(Boolean);
     let from = this.finals.length; // where the current recognition session begins
     rec.onresult = (e) => {
       let interim = '';
@@ -379,14 +381,18 @@ export class Capture {
         // Android repeats the phrase as it grows ("I", "I like", "I like tea"), each one marked final:
         // rebuild this session from the whole list and let the longer version replace the shorter.
         const list = [];
+        const alts = [];
         for (const r of e.results) {
           const t = r[0].transcript.trim();
           if (!t) continue;
           const last = list.at(-1);
           if (last && t.toLowerCase().startsWith(last.toLowerCase())) list[list.length - 1] = t; else list.push(t);
+          alts[list.length - 1] = others(r);
         }
         this.finals.length = from;
         this.finals.push(...list);
+        this.others.length = from;
+        this.others.push(...alts);
         this.seen = this.transcript() || this.seen;
         this.onTranscript(this.transcript());
         return;
@@ -395,6 +401,7 @@ export class Capture {
         const r = e.results[i];
         if (r.isFinal) {
           this.finals.push(r[0].transcript.trim());
+          this.others[this.finals.length - 1] = others(r);
           if (r[0].confidence > 0) this.confidences.push(r[0].confidence);
         } else {
           interim += r[0].transcript;
@@ -432,6 +439,11 @@ export class Capture {
     return [...this.finals, this.interim].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   }
 
+  // The whole answer again, each time with one part in another version.
+  alternatives() {
+    return this.finals.flatMap((_, k) => (this.others[k] || []).map((t) => [...this.finals.slice(0, k), t, ...this.finals.slice(k + 1), this.interim].filter(Boolean).join(' ')));
+  }
+
   async stop() {
     if (!this.active) return this.result;
     this.active = false;
@@ -465,6 +477,7 @@ export class Capture {
       url: blob ? URL.createObjectURL(blob) : null,
       duration,
       transcript: this.transcript() || this.seen || '', // an empty last result must not erase words already heard
+      alts: this.alternatives(),
       asr: this.useAsr && !this.asrBlocked,
       noRecording: this.alone && !ASR_ALONE,
       // For analytics only (no words): why recognition did or did not work.

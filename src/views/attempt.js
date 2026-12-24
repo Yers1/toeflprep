@@ -33,7 +33,7 @@ export function savedAttempt(a) {
   }
   // Speaking: words and scores are kept, recordings are not.
   if (!d.transcripts?.some?.(Boolean)) return out;
-  const response = d.transcripts.map((transcript) => ({ transcript }));
+  const response = d.transcripts.map((transcript, i) => ({ transcript, alts: d.alts?.[i] }));
   if (!item) return { ...out, response };
   const result = engine.assess(item, response);
   const saved = d.items || d.scores || [];
