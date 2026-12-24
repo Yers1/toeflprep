@@ -7,7 +7,7 @@ import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
-import { proEnded, FREE_SETS, FREE_TESTS, FREE_OFFICIAL, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
+import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 
 const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" aria-label="A path climbing six ledges, from band 1 to a flag on band 6">
@@ -111,15 +111,15 @@ export default async function proView(outlet, params, query) {
   }
   const free = [
     [`First ${FREE_SETS} sets of each of the 12 task types`, true],
-    [`Mock test ${FREE_TESTS} and ETS practice test ${FREE_OFFICIAL}`, true],
+    [`Mock test ${FREE_TESTS} and answer sheets for all ${OFFICIAL_TESTS.length} ETS tests`, true],
     [`First ${FREE_MODULES} modules of the writing course (in Russian)`, true],
     [`${FREE_AI_PER_WEEK} AI checks a week`, true],
-    [`The other mock tests and ${OFFICIAL_TESTS.length - FREE_OFFICIAL} more ETS tests`, false],
+    ['The second mock test', false],
     ['Unlimited AI checks', false],
   ];
   const pro = [
     'Every set of all 12 task types',
-    `Both mock tests and all ${OFFICIAL_TESTS.length} ETS tests`,
+    'Both mock tests',
     `All ${ALL_MODULES} modules of the writing course (in Russian)`,
     'Unlimited AI checks with corrections',
     'Error tracker and Listening Drill',

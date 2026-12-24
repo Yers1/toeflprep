@@ -4,7 +4,7 @@
 import { html, mount, fmtDateTime } from '../core/ui.js';
 import { setLocked } from '../core/access.js';
 import { TASKS } from '../tasks/index.js';
-import { rubricResult } from '../tasks/common.js';
+import { rubricResult, estimateNote } from '../tasks/common.js';
 import { changes } from '../shared/prompt.js';
 import { BANK } from '../../content/index.js';
 import { focusSets } from './practice-task.js';
@@ -79,5 +79,6 @@ export default function attemptView(outlet, a) {
         : item ? html`<div class="ets-frame"><div class="task-body">${meta.engine.review(item, response, result, { saved: true })}</div></div>`
           : speaking ? html`${a.score?.rubric != null ? html`<p><strong>Score: ${a.score.rubric} / 5</strong></p>` : ''}<ol>${response.map((r) => html`<li>${r.transcript || 'Not heard'}</li>`)}</ol>`
             : html`<div class="your-response"><p class="eyebrow">Your response</p><div class="prose">${response.split('\n').map((p) => html`<p>${p}</p>`)}</div></div>${rubricResult(a.task, result)}`}
+      ${[result, ...(result?.items || [])].some((r) => r?.method === 'ai') ? estimateNote : ''}
     </section>`);
 }

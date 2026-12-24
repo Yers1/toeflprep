@@ -11,6 +11,8 @@ const SUBORDINATORS = /\b(because|although|though|even though|while|whereas|sinc
 const TRANSITIONS = /\b(however|therefore|for example|for instance|moreover|furthermore|in addition|on the other hand|as a result|consequently|first|second|finally|overall|in my opinion|personally|that said|admittedly|in contrast|similarly|in fact|for this reason|to be specific|in short|ultimately)\b/gi;
 const POLITE = /\b(would|could you|please|i would appreciate|i was wondering|thank you|thanks|sorry|apologi[sz]e|i hope|if possible|would it be possible|kindly|grateful)\b/gi;
 const INFORMAL = /\b(gonna|wanna|gotta|lol|u|ur|thx|pls|plz|yeah|yep|nope|kinda|sorta|dude|hey guys)\b|!!+/gi;
+const SHORT = /\b(?:[a-z]+n['’]t|(?:i|you|we|they)['’](?:m|re|ve|ll|d)|(?:he|she|it)['’](?:s|ll|d)|(?:that|there|what|let)['’]s)\b/gi;
+const STIFF = /\b(dear (sir|madam)|to whom it may concern|i am writing to|i look forward to hearing from you|yours (sincerely|faithfully)|sincerely)\b/gi;
 const STANCE = /\b(i think|i believe|in my opinion|in my view|from my perspective|i agree|i disagree|i side with|personally|i would argue|i am convinced|it seems to me|i support|i favor|i prefer)\b/gi;
 const EXAMPLE = /\b(for example|for instance|such as|in my experience|when i|imagine|consider|a good example|to illustrate|last (year|semester|summer|month)|my (friend|brother|sister|cousin|roommate|classmate|father|mother|parents))\b/gi;
 const REASON = /\b(because|since|the (main|key|biggest) reason|this means|as a result|that is why|which means|so that|therefore)\b/gi;
@@ -181,6 +183,16 @@ function goalCoverage(text, goals = []) {
   });
 }
 
+// Who reads the email and what in the text does not fit. Short forms are advice only: they cost no points.
+function readerNote(formal, text) {
+  const found = (re) => [...new Set((text.match(re) || []).map((w) => w.toLowerCase().replace(/^i(?=\b)/, 'I')))].slice(0, 4).map((w) => `“${w}”`).join(', ');
+  const slang = formal && found(INFORMAL);
+  const short = formal && found(SHORT);
+  const stiff = !formal && found(STIFF);
+  const out = [slang && `Too casual: ${slang}.`, short && `Better in full: ${short} (advice, no points lost).`, stiff && `Too formal for a friend: ${stiff}.`].filter(Boolean);
+  return { criterion: 'conventions', tone: out.length ? 'fix' : 'good', text: `This reader is ${formal ? 'formal' : 'informal'}. ${out.join(' ') || 'Your words fit.'}` };
+}
+
 export function scoreEmail(item, text) {
   const promptText = [item.scenario, ...(item.goals || []).map((g) => g.text)].join(' ');
   const s = analyzeText(text, promptText);
@@ -225,7 +237,7 @@ export function scoreEmail(item, text) {
   }));
   if (!greeting) notes.push({ criterion: 'conventions', tone: 'fix', text: `Open with a greeting that fits the reader (${formal ? '“Dear Professor Chen,”' : '“Hi Sam,”'}).` });
   if (!closing) notes.push({ criterion: 'conventions', tone: 'fix', text: 'Close with a thank-you line and a sign-off (“Best regards, Alex”).' });
-  if (formal && s.informal) notes.push({ criterion: 'conventions', tone: 'fix', text: 'Some words are too casual for this reader.' });
+  notes.push(readerNote(formal, String(text)));
   if (s.polite >= 2) notes.push({ criterion: 'conventions', tone: 'good', text: 'Polite, reader-aware phrasing.' });
   if (s.words < 90) notes.push({ criterion: 'elaboration', tone: 'fix', text: `Only ${s.words} words — add one concrete detail to each point (aim for 120–180).` });
   addLanguageNotes(notes, s);

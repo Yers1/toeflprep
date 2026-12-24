@@ -3,13 +3,11 @@
 import { html, raw, mount, $, wordCount } from '../core/ui.js';
 import { Countdown, timerPill, etsClock, hideTimeButton } from '../core/timer.js';
 import { scoreEmail, scoreDiscussion } from '../analyzers/writing.js';
-import { seededOrder, rubricResult } from './common.js';
+import { seededOrder, rubricResult, face as person } from './common.js';
+import { REGISTER, STRUCTURES, UPGRADES, LIMIT_NOTE } from '../data/writing-help.js';
+import { track } from '../core/track.js';
 
 export const TIME = { sentence: 350, email: 420, discussion: 600 };
-
-function initials(name) {
-  return String(name).split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
-}
 
 // ------------------------------------------------------ Build a Sentence --
 
@@ -73,11 +71,11 @@ export const sentence = {
       const bank = seededOrder(list.length, `${ctx.seed}:${item.id}:${idx}`);
       mount(stage, html`
         <div class="dialog-line">
-          <span class="avatar a1" aria-hidden="true">${initials(q.context.speaker)}</span>
+          ${person(q.context.speaker, { cls: 'a1', photo: ctx.mode === 'test' })}
           <div class="bubble"><strong>${q.context.speaker}</strong><p>${q.context.text}</p></div>
         </div>
         <div class="dialog-line me">
-          <span class="avatar a2" aria-hidden="true">${initials(q.reply?.speaker || 'You')}</span>
+          ${person(q.reply?.speaker || 'You', { cls: 'a2', nth: 1, photo: ctx.mode === 'test' })}
           <div class="bubble bubble-build"><strong>${q.reply?.speaker || 'You'}</strong>
             <p class="build-line">
               ${q.prefix ? html`<span class="given">${q.prefix}</span>` : ''}
@@ -213,6 +211,36 @@ function wireToolbar(root, ta, update) {
   });
 }
 
+// Practice only: who reads the email decides the words. Can be skipped: nothing waits for the answer.
+const readerAsk = html`
+  <div class="reader">
+    <p class="reader-q"><strong>Who is reading this?</strong>
+      <button class="btn btn-ghost btn-sm" data-reg="formal" type="button">Formal</button>
+      <button class="btn btn-ghost btn-sm" data-reg="informal" type="button">Informal</button></p>
+    <div class="reader-a" role="status"></div>
+  </div>`;
+
+function readerAnswer(root, item, said) {
+  const right = item.register === 'informal' ? 'informal' : 'formal';
+  const help = REGISTER[right];
+  track('reader_answered', { ok: said === right });
+  root.querySelectorAll('[data-reg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reg === said)));
+  mount($('.reader-a', root), html`
+    <p class="${said === right ? 'is-right' : 'is-wrong'}"><strong>${said === right ? 'Right' : 'Not quite'}: this email is ${right}.</strong> You write to ${item.to}. ${right === 'formal' ? 'Formal' : 'Informal'} is for: ${help.who.charAt(0).toLowerCase() + help.who.slice(1)}.</p>
+    <details open><summary>Phrases for this reader</summary>
+      <p class="small">${help.how}.</p>
+      <dl class="phrases">${help.rows.map(([job, words]) => html`<div><dt>${job}</dt><dd>${words}</dd></div>`)}</dl>
+    </details>`);
+}
+
+const patterns = html`
+  <details class="patterns"><summary>Sentence patterns</summary>
+    <p class="small">${LIMIT_NOTE}</p>
+    <ul>${STRUCTURES.map(([job, frame, example, note]) => html`<li><strong>${job}:</strong> ${frame}<br><em>${example}</em><br><span class="small muted">${note}</span></li>`)}</ul>
+    <p><strong>Say exactly what is wrong</strong></p>
+    <ul>${UPGRADES.map(([weak, better, why]) => html`<li><span class="muted">${weak}</span><br><em>${better}</em><br><span class="small muted">${why}</span></li>`)}</ul>
+  </details>`;
+
 function freeTask({ kind, time, template, left, right, assess, minWords }) {
   return {
     render(root, item, ctx) {
@@ -223,10 +251,12 @@ function freeTask({ kind, time, template, left, right, assess, minWords }) {
             <span class="bar-tools"><span class="timer-pill js-timer" role="timer" aria-label="Time left">${etsClock(time)}</span>${raw(hideTimeButton)}</span>
           </div>
           <div class="split">
-            <div class="split-left">${left(item)}</div>
+            <div class="split-left">${left(item, ctx.mode === 'test')}</div>
             <div class="split-right">
-              ${right(item)}
+              ${ctx.mode === 'practice' && kind === 'email' ? readerAsk : ''}
+              ${right(item, ctx.mode === 'test')}
               ${composer(ctx, { minWords })}
+              ${ctx.mode === 'practice' ? patterns : ''}
               ${ctx.mode === 'practice' ? html`<div class="row end gap-s"><button class="btn btn-primary js-submit" type="button">Submit for feedback</button></div>` : ''}
             </div>
           </div>
@@ -241,6 +271,7 @@ function freeTask({ kind, time, template, left, right, assess, minWords }) {
         wc.dataset.state = n >= minWords ? 'ok' : 'low';
       };
       ta.addEventListener('input', update);
+      $('.reader', root)?.addEventListener('click', (e) => { const b = e.target.closest('[data-reg]'); if (b) readerAnswer(root, item, b.dataset.reg); });
       wireToolbar(root, ta, update);
       update();
       let done = false;
@@ -307,24 +338,24 @@ const emailHead = (item) => html`
     <div><span>Subject:</span> ${item.subject || ''}</div>
   </div>`;
 
-const post = (p, i, cls = '') => html`
+const post = (p, i, photo, cls = '') => html`
   <div class="post ${cls}">
-    <span class="avatar a${i}" aria-hidden="true">${initials(p.name)}</span>
+    ${person(p.name, { cls: `a${i}`, nth: i, photo })}
     <div><strong>${p.name}</strong><p>${p.text}</p></div>
   </div>`;
 
 // On the test the professor sits on the left, the two students above the editor on the right.
-function discussionLeft(item) {
+function discussionLeft(item, photo) {
   return html`
     <article class="prompt-card discussion">
       <p class="instruction">Your professor is teaching a class on ${item.course}. Write a post responding to the professor’s question.</p>
       <p>In your response, you should do the following:</p>
       <ul class="goals"><li>Express and support your opinion.</li><li>Make a contribution to the discussion in your own words.</li></ul>
       <p>An effective response will contain at least 100 words.</p>
-      ${post(item.professor, 3, 'post-prof')}
+      ${post(item.professor, 3, photo, 'post-prof')}
     </article>`;
 }
-const discussionRight = (item) => html`<div class="discussion-students">${item.students.map((s, i) => post(s, i + 1))}</div>`;
+const discussionRight = (item, photo) => html`<div class="discussion-students">${item.students.map((s, i) => post(s, i + 1, photo))}</div>`;
 
 export function discussionPrompt(item) {
   return html`
@@ -332,12 +363,12 @@ export function discussionPrompt(item) {
       <p class="instruction">Your professor is teaching a class on ${item.course}. Write a post responding to the professor’s question. You have 10 minutes.</p>
       <p class="muted small">In your response, express and support your opinion and make a contribution to the discussion. An effective response will contain at least 100 words.</p>
       <div class="post post-prof">
-        <span class="avatar a3" aria-hidden="true">${initials(item.professor.name)}</span>
+        ${person(item.professor.name, { cls: 'a3' })}
         <div><strong>${item.professor.name}</strong><p>${item.professor.text}</p></div>
       </div>
       ${item.students.map((s, i) => html`
         <div class="post">
-          <span class="avatar a${i + 1}" aria-hidden="true">${initials(s.name)}</span>
+          ${person(s.name, { cls: `a${i + 1}`, nth: i + 1 })}
           <div><strong>${s.name}</strong><p>${s.text}</p></div>
         </div>`)}
     </article>`;

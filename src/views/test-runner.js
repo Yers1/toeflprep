@@ -70,9 +70,9 @@ export default function testRunner(outlet, { id }, query) {
   mount(outlet, html`
     <section class="exam">
       <header class="exam-bar">
-        <button class="ets-btn js-exit" type="button">Exit</button>
+        <button class="ets-btn js-exit" type="button">Exit</button><span class="js-count"></span>
         <div class="exam-where">
-          <strong class="js-where">${test.title}</strong><span class="js-count"></span>
+          <strong class="js-where">${test.title}</strong>
           <span class="js-hint"></span>
         </div>
         <div class="exam-tools">
@@ -197,7 +197,7 @@ export default function testRunner(outlet, { id }, query) {
       backBtn.hidden = !free;
       reviewBtn.hidden = !free;
       hint.textContent = section === 'listening' ? 'The clock pauses while audio plays.' : '';
-      mount(stage, html`${blocks.map((b, k) => html`<div class="exam-block" data-blk="${k}" hidden><p class="eyebrow">${TASKS[b.task].name}</p><div class="js-block"></div></div>`)}`);
+      mount(stage, html`${blocks.map((b, k) => html`<div class="exam-block" data-blk="${k}" hidden>${free ? html`<p class="eyebrow">${TASKS[b.task].name}</p>` : ''}<div class="js-block"></div></div>`)}`);
 
       const collect = (k) => ctls[k]?.collect?.() ?? null;
       const end = () => {
@@ -215,6 +215,8 @@ export default function testRunner(outlet, { id }, query) {
         onEnd: end,
       }).start();
 
+      const nameNext = () => { nextBtn.textContent = i + 1 < blocks.length || ctls[i].more?.() ? 'Next' : 'Finish module'; };
+
       const show = (k) => {
         if (aborted || ended) return;
         if (i >= 0) $(`[data-blk="${i}"]`, stage).hidden = true;
@@ -229,7 +231,6 @@ export default function testRunner(outlet, { id }, query) {
           hint.textContent = `Pace: about ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} for this task`;
         }
         nextBtn.disabled = false;
-        nextBtn.textContent = k + 1 < blocks.length ? 'Next' : 'Finish module';
         backBtn.disabled = k === 0;
         if (!seen[k]) {
           seen[k] = true;
@@ -237,6 +238,7 @@ export default function testRunner(outlet, { id }, query) {
             mode: 'test',
             seed: `${detail.startedAt}:${b.ref}`,
             startIndex: starts[k],
+            setCount: (q) => { if (i === k) countEl.textContent = `Question ${starts[k] + q + 1} of ${totalQ}`; },
             setCanAdvance: (ok) => {
               if (i !== k) return;
               nextBtn.disabled = !ok;
@@ -245,6 +247,7 @@ export default function testRunner(outlet, { id }, query) {
           });
         }
         controller = ctls[k];
+        nameNext();
         window.scrollTo(0, 0);
       };
 
@@ -279,6 +282,7 @@ export default function testRunner(outlet, { id }, query) {
       backBtn.onclick = () => { if (i > 0) show(i - 1); };
       nextBtn.onclick = async () => {
         if (ended) return;
+        if (ctls[i].more?.()) { ctls[i].step(); nameNext(); window.scrollTo(0, 0); return; } // a talk asks one question at a time
         if (i + 1 < blocks.length) { show(i + 1); return; }
         const open = free ? states().filter((x) => x !== 'answered').length : 0;
         if (open && !(await confirmDialog(`${open} question${open > 1 ? 's are' : ' is'} not answered. Finish the module anyway? You cannot return to it.`, { okLabel: 'Finish module' }))) return;
@@ -330,6 +334,7 @@ export default function testRunner(outlet, { id }, query) {
         mode: 'test',
         seed: `${detail.startedAt}:${block.ref}`,
         onDone: finish,
+        setCount: (t) => { countEl.textContent = t; },
       });
       nextBtn.onclick = async () => {
         if (await confirmDialog('Submit this task now? You cannot return to it.', { okLabel: 'Submit' })) finish(controller?.collect?.());

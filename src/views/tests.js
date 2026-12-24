@@ -3,6 +3,8 @@ import { attempts, externalTests, addExternalTest, deleteExternalTest } from '..
 import { SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
 import { testLocked } from '../core/access.js';
+import { OFFICIAL_TESTS } from '../data/official.js';
+import { summary } from './official.js';
 import { fmtBand, CEFR, roundHalf, BANDS } from '../core/scoring.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
@@ -16,11 +18,16 @@ export default function tests(outlet, params, query = {}) {
         <header class="page-head">
           <p class="eyebrow">Exam simulation</p>
           <h1>Practice tests</h1>
-          <p class="lead">Full tests follow the January 2026 format: Reading and Listening in two adaptive modules, timed Writing and Speaking, and a report on the 1–6 scale. All questions are original.</p>
+          <p class="lead">Full tests follow the January 2026 format: Reading and Listening in two adaptive modules, timed Writing and Speaking, and a report on the 1–6 scale. Same format as the real test. Our own questions, not from ETS.</p>
         </header>
         ${query.left ? html`<div class="card first-step">
           <p><strong>No time for a test now? Do one short task.</strong> Build a Sentence: 10 sentences, about 6 minutes.</p>
           <a class="btn btn-primary" href="#/practice/writing_sentence">Start the short task</a></div>` : ''}
+
+        <section class="section-block ets-first">
+          <div class="section-title"><h2>Official ETS tests: free, on ets.org</h2><span class="muted small">The PDF and audio open on ets.org. Check your answers here.</span></div>
+          <ul class="card ets-list">${OFFICIAL_TESTS.map((t) => html`<li><a href="#/official/${t.id}">${t.name}</a><span class="muted small">${summary(t.id)}</span></li>`)}</ul>
+        </section>
 
         <section class="section-block">
           <div class="section-title"><h2>Practice by section</h2><span class="muted small">One section on the exam clock, with its own band estimate</span></div>
@@ -33,7 +40,6 @@ export default function tests(outlet, params, query = {}) {
                   const best = done.filter((a) => a.setId === t.id && a.section === s).map((a) => a.score?.band).filter((b) => b != null);
                   return html`<li><a href="#/test/${t.id}?section=${s}">${SECTIONS[s].name} Test ${k + 1}${testLocked(k) ? ' 🔒' : ''}</a>${best.length ? html`<span class="chip chip-good">${fmtBand(Math.max(...best))}</span>` : html`<span class="muted small">new</span>`}</li>`;
                 })}</ul>
-                ${s === 'reading' || s === 'listening' ? html`<a class="small" href="#/official">+ 7 official ETS tests →</a>` : ''}
               </article>`)}
           </div>
         </section>

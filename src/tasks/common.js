@@ -3,6 +3,7 @@
 
 import { html, raw, esc, $$ } from '../core/ui.js';
 import { RUBRICS } from '../data/rubrics.js';
+import { photoOf } from '../data/photos.js';
 
 export function hashSeed(str) {
   let h = 1779033703 ^ String(str).length;
@@ -32,6 +33,17 @@ export function seededOrder(n, seed) {
   }
   return idx;
 }
+
+// A person in a task: the photo if there is one, the initials if not.
+// The letter stays under the photo: it shows when the file did not load. Photos are for the exam only.
+export function face(name, { cls = '', voice, nth, photo = false } = {}) {
+  const src = photo && photoOf(name, { voice, nth });
+  const letters = String(name).split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  return html`<span class="avatar ${cls}" aria-hidden="true">${letters}${src ? html`<img src="${src}" alt="">` : ''}</span>`;
+}
+
+// Under every score made by the AI and in the test report.
+export const estimateNote = html`<p class="small muted estimate-note">This is our estimate, not an ETS score. Before your exam, take at least two <a href="#/official">official ETS tests</a>.</p>`;
 
 const LETTERS = 'ABCD';
 

@@ -11,6 +11,7 @@ import { TESTS } from '../../content/index.js';
 import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
 import { bindInterviewReview, heard, average } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
+import { estimateNote } from '../tasks/common.js';
 import { testShareButton, shareTest } from './after-task.js';
 import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
@@ -108,7 +109,7 @@ export default async function report(outlet, { id }) {
           <div class="duo-right">
             ${detail.sections.includes('speaking') && bands.speaking == null ? html`<p class="notice">${NO_SPEECH}</p>` : ''}
             ${low ? html`<h2>Practice next</h2><div class="card list">${PRACTICE_FOR[low].map((x, i) => listRow({ href: `#/practice/${x}`, ic: low, cls: `sec-${low}`, title: TASKS[x].name, sub: i || only ? SECTIONS[low].name : `${SECTIONS[low].name} is your lowest section` }))}</div>` : ''}
-            <p class="small muted">This is a practice estimate. Only ETS issues official scores.</p>
+            ${estimateNote}
             <div class="phone-only">${share}</div>
           </div>
         </div>

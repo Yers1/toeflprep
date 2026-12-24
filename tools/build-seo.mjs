@@ -899,7 +899,7 @@ ${r.example(p)}
     ['Is the practice test adaptive like the real one?', 'Yes. In Reading and Listening, how you do in module 1 decides whether module 2 is harder or easier, as on test day.'],
     ['Can I take only one section?', 'Yes. Each section can be taken on its own as a section test, so you can check Reading or Speaking without sitting the whole test.'],
     ['How accurate is the score?', 'It is a practice estimate on the same 1–6 scale. Writing and Speaking are rated by the ETS scoring criteria and rounded down when unsure. Only ETS issues official scores.'],
-    ['What does Pro add?', 'Pro (US$2.99 for 30 days, one payment, no subscription) adds the second full practice test, answer sheets for all 7 free ETS practice tests, every practice set and the full course.'],
+    ['What does Pro add?', 'Pro (US$2.99 for 30 days, one payment, no subscription) adds the second full practice test, every practice set and the full course.'],
   ];
   const body = `<h1>Free TOEFL iBT 2026 practice test</h1>
 <p class="lead">A full practice test in the new TOEFL iBT format, given since January 21, 2026: all four sections, all 12 task types, adaptive Reading and Listening, and a score report on the 1–6 scale. Free, no signup, in your browser.</p>
@@ -996,7 +996,7 @@ document.getElementById('go').addEventListener('click', () => {
     ['Does ETS convert practice test answers to a band?', 'We found no conversion table in the PDF of Practice Test 1: it gives the correct answers only. The band you see here is our estimate, not an ETS score: we turn your share of correct answers into a 0–30 score ourselves, then use the ETS table that matches 0–30 to the 1–6 scale.'],
     ['Is the paper test the same as the real one?', 'Not exactly. ETS says it matches the test given since January 21, 2026, but some directions and questions were adapted for paper. The real Reading and Listening sections are also adaptive: your first module decides how hard the second one is. On paper everyone gets the same questions.'],
     ['Where are the answer keys?', 'In the same PDF. In Practice Test 1 the Reading keys come right after the Reading section, the Listening keys after Listening, and the Build a Sentence key after the Writing tasks.'],
-    ['Is it free?', 'The answer sheet for ETS Practice Test 1 is free and needs no signup. Answer sheets for the other six ETS tests are part of Pro (US$2.99 for 30 days, one payment, no subscription). The PDFs are free on ets.org for everyone.'],
+    ['Is it free?', 'Yes. The answer sheets for all seven ETS tests are free and need no signup. The PDFs are free on ets.org for everyone.'],
     ['What happens to my answers?', 'Your answers and the key you paste are saved with your practice progress, so you can close the page and come back. See <a href="/privacy">Privacy</a>.'],
   ];
   const body = `<h1>Score your official ETS practice test</h1>
@@ -1008,7 +1008,7 @@ document.getElementById('go').addEventListener('click', () => {
 <h2>What the sheet can’t score</h2>
 <p>The key covers Reading, Listening and Build a Sentence. Your email, discussion post and Speaking answers have no key, because people answer them in their own words. To get feedback on those skills, practise <a href="/toefl-2026/write-an-email">Write an Email</a>, <a href="/toefl-2026/academic-discussion">Academic Discussion</a>, <a href="/toefl-2026/listen-and-repeat">Listen and Repeat</a> and <a href="/toefl-2026/take-an-interview">Take an Interview</a>.</p>
 <h2>All seven ETS tests in the 2026 format</h2>
-<ul>${OFFICIAL_TESTS.map((t, i) => `<li>${t.name}: <a href="${t.pdf}">PDF</a> · <a href="${t.audio}">audio</a>${i ? '' : ' · <b>free answer sheet</b>'}</li>`).join('')}</ul>
+<ul>${OFFICIAL_TESTS.map((t) => `<li>${t.name}: <a href="${t.pdf}">PDF</a> · <a href="${t.audio}">audio</a> · <a href="/app?from=ets-practice-test-score#/official/${t.id}">free answer sheet</a></li>`).join('')}</ul>
 <p>Want a test that scores itself? Take our <a href="/toefl-2026/practice-test">free adaptive practice test</a>, or see what each band means on the <a href="/toefl-2026/score-scale">score scale</a>.</p>`;
   writeFileSync('toefl-2026/ets-practice-test-score.html', page({ path: EP, slug: 'ets-practice-test-score', title: 'Score Your ETS TOEFL 2026 Practice Test Online | 6climb', desc: 'Took a free official ETS TOEFL iBT 2026 practice test? Type your answers, paste the ETS key and see what you missed, plus an estimated Reading and Listening band. No signup.', crumbs: [['6climb', '/'], HUB, ['Score an ETS practice test', EP]], body, faq, published: CHECKER, updated: CHECKER, sources: [first.pdf, ETS.content, ETS.scores] }));
   out.splice(1, 0, EP);
@@ -1023,8 +1023,8 @@ writeFileSync('llms.txt', `# 6climb
 Key facts (checked against ETS on ${UPDATED}):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
-- Free plan: 2 sets of each of the 12 task types, one full mock test, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, answer sheets for all 7 free ETS practice tests and the full course.
+- Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests and the full course.
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.

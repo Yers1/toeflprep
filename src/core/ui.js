@@ -128,6 +128,7 @@ const LINES = {
   flame: '<path d="M12 3.5c.5 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-3 2-4 2-6 1.5.5 2 1.5 2 2.5 1.5-1.5 2-4 1.5-7.5z"/>',
   star: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z"/>',
   go: '<path d="M9 5l7 7-7 7"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 };
 // Sections have their own icons; every other one is borrowed from the menu by its data-nav name.
 export const icon = (name) => raw(LINES[name]

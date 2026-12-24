@@ -80,7 +80,7 @@ export default function planView(outlet) {
           <header class="page-head">
             <p class="eyebrow">Study plan</p>
             <h1>A day-by-day plan to your test date</h1>
-            <p class="lead">The plan starts with a diagnostic test, gives Writing and Speaking practice every day, puts more time on your weakest sections and ends with a full mock test a week before the exam.</p>
+            <p class="lead">The plan starts with a diagnostic test, gives Writing and Speaking practice every day, puts more time on your weakest sections and ends with an official ETS test a week before the exam.</p>
           </header>
           ${formTemplate(null)}
         </section>`);

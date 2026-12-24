@@ -1,16 +1,18 @@
 // Single-task practice: pick a set, work through it, get feedback, save.
 
-import { html, raw, mount, $, uid, toast, wordCount, confirmDialog } from '../core/ui.js';
+import { html, raw, mount, $, uid, toast, wordCount, confirmDialog, listRow } from '../core/ui.js';
 import { etsClock, hideTimeButton } from '../core/timer.js';
-import { addAttempt, attempts, updateAttempt, seenCount } from '../core/store.js';
+import { addAttempt, attempts, updateAttempt, seenCount, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { aiReady, evaluate, firstCheck, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { isPro, setLocked, lockScreen } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview } from '../tasks/speaking.js';
+import { estimateNote } from '../tasks/common.js';
 import { BANK } from '../../content/index.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { shareButton, afterTask } from './after-task.js';
+import { ERROR_LABELS } from './errors.js';
 
 const AUTO_WORDS = 20; // a shorter text is a trial tap: it must not spend a free check
 
@@ -152,20 +154,61 @@ export default function practiceTask(outlet, { task }, query) {
   const firstStep = () => (attempts({ kind: 'task' }).length > 1 ? '' : html`<div class="card first-step">
     <p><strong>Next: write one email.</strong> AI explains your mistakes. Free, 7 minutes.</p>
     <a class="btn btn-primary" href="#/practice/writing_email?set=em-ets-2-lunch">Write the email</a></div>`);
+  // Counted when it is on screen, above the bottom menu. The wait skips the scroll to the score, which passes over it.
+  function whenSeen(el, fn) {
+    if ('IntersectionObserver' in window) setTimeout(() => new IntersectionObserver((seen, io) => {
+      if (!seen.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      fn();
+    }, { rootMargin: '0px 0px -90px' }).observe(el), 1500);
+  }
+  // After an AI check on the free plan: the main mistake, a free way to fix it, and Pro.
+  function afterAi(corrections) {
+    const list = corrections || [], count = {};
+    list.forEach((c) => { const t = ERROR_LABELS[c.type] ? c.type : 'other'; count[t] = (count[t] || 0) + 1; });
+    const [type, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0] || [];
+    const label = ERROR_LABELS[type] || '';
+    const { left } = aiQuota();
+    const written = task !== 'speaking_interview';
+    return html`<section class="after-ai">
+      <h2>What to do next</h2>
+      ${n > 1 && type !== 'other' ? html`<p>Your most common mistake here: <strong>${label[0].toLowerCase() + label.slice(1)}</strong>, ${n} of ${list.length}.</p>` : ''}
+      <div class="card list">
+        ${listRow({ href: `${base}${encodeURIComponent(item.id)}&r=${Date.now()}`, ic: written ? 'writing' : 'speaking', cls: 'js-again', title: !written ? 'Try this interview again' : task === 'writing_email' ? 'Fix your email' : 'Fix your post', sub: left ? `${left} free AI check${left === 1 ? '' : 's'} left this week` : `${FREE_AI_PER_WEEK} new free checks on Monday` })}
+        ${listRow({ href: '#/pro', ic: 'star', cls: 'js-pro', title: 'Pro: unlimited AI checks', sub: `${PRO_OFFER.price}, one payment` })}
+      </div>
+    </section>`;
+  }
+  let afterSeen = false;
+  function showAfterAi({ corrections, text }) {
+    const place = $('.split-right', body) || body; // right under the corrections: on a phone the task text comes after them
+    $('.after-ai', place)?.remove();
+    const slot = document.createElement('div');
+    place.append(slot);
+    mount(slot, afterAi(corrections));
+    const box = slot.firstElementChild;
+    slot.replaceWith(box);
+    $('.js-again', box).addEventListener('click', () => {
+      track('after_ai_clicked', { task, to: 'again' });
+      if (text) try { localStorage.setItem(draftKey, JSON.stringify({ id: item.id, text })); } catch { /* storage blocked: the task opens empty */ }
+    });
+    $('.js-pro', box).addEventListener('click', () => track('after_ai_clicked', { task, to: 'pro' }));
+    whenSeen($('.js-pro', box), () => { // once per task, though the block is drawn again after every checked answer
+      if (!afterSeen) track('after_ai_shown', { task, left: aiQuota().left });
+      afterSeen = true;
+    });
+  }
   // Both free sets are done: say so and name Pro. Before, "Next set" silently gave the same sets again.
   const freeDone = () => !isPro() && open.length < sets.length && open.every((s) => seenCount(task, s.id));
-  function showNext() {
+  function showNext(ai) { // ai: { corrections, text } after an AI check
     const done = freeDone();
-    mount(feedback, html`${done ? html`<div class="card sets-done">
+    const offer = ai && !isPro();
+    mount(feedback, html`${done && !offer ? html`<div class="card sets-done">
       <p><strong>You have done every free ${meta.name} set.</strong> Pro opens ${sets.length - open.length} more, all sets of the other tasks and unlimited AI checks: ${PRO_OFFER.price}, one payment.</p>
-      <a class="btn btn-primary" href="#/pro">See Pro</a></div>` : ''}${nextSetLink(done)}`);
+      <a class="btn btn-primary" href="#/pro">See Pro</a></div>` : ''}${nextSetLink(done)}${ai ? estimateNote : ''}`);
+    if (offer) showAfterAi(ai);
     const card = $('.sets-done', feedback);
-    // Counted when it is on screen. The wait skips the scroll back to the top, which passes over the card.
-    if (card && 'IntersectionObserver' in window) setTimeout(() => new IntersectionObserver((seen, io) => {
-      if (!seen.some((x) => x.isIntersecting)) return;
-      track('paywall_shown', { task, where: 'free_sets_done' });
-      io.disconnect();
-    }).observe(card), 1500);
+    if (card) whenSeen(card, () => track('paywall_shown', { task, where: 'free_sets_done' }));
   }
   function nextSetLink(done) {
     const next = open.length > 1 ? pickSet(task, null, open.filter((s) => s.id !== item.id)) : item;
@@ -238,6 +281,7 @@ export default function practiceTask(outlet, { task }, query) {
         updateAttempt(attempt.id, { score: { rubric: ai.overall }, detail: { response: text, words: local.stats.words, result: slim(result) } });
         top.replaceChildren();
         mount(body, engine.review(item, text, result));
+        showNext({ corrections: result.corrections, text });
         $('.rubric-result', body)?.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
         if (err.quota) {
@@ -286,6 +330,7 @@ export default function practiceTask(outlet, { task }, query) {
     bindInterviewReview(body, item, response, result, (r) => {
       $('.js-avg', body).textContent = r.overall == null ? 'no score' : `${r.overall} / 5`;
       updateAttempt(attempt.id, { score: { rubric: r.overall }, detail: interviewDetail(response, r) });
+      showNext({ corrections: r.items.flatMap((x) => (x?.method === 'ai' && x.corrections) || []) });
     });
     showNext();
     wordOfMouth();

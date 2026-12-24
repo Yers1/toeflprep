@@ -4,9 +4,10 @@
 import { html, mount, $, esc } from '../core/ui.js';
 import { speak, stopSpeaking, support, beep, Capture, getMic, micChecked, micErrorMessage, wait, unlockAudio, IOS } from '../core/audio.js';
 import { track } from '../core/track.js';
-import { Countdown } from '../core/timer.js';
+import { Countdown, etsClock } from '../core/timer.js';
 import { scoreRepeat, repeatWindow, scoreInterview } from '../analyzers/speaking.js';
-import { transcriptDiff, rubricResult, scoreChip } from './common.js';
+import { PLACES } from '../data/photos.js';
+import { transcriptDiff, rubricResult, scoreChip, face } from './common.js';
 
 export const INTERVIEW_SECONDS = 45;
 
@@ -52,6 +53,9 @@ function ring(seconds) {
     </div>`;
 }
 
+// The exam shows a plain clock, 00:00:45, under the picture.
+const examClock = (seconds) => html`<p class="ring-label ex-clock" data-clock="1" role="timer">${etsClock(seconds)}</p>`;
+
 async function runResponseWindow(stage, seconds, { signal, onStart, onLive, allowStop, kind = 'answer' }) {
   const cap = new Capture({
     check: kind === 'mic_check',
@@ -63,10 +67,11 @@ async function runResponseWindow(stage, seconds, { signal, onStart, onLive, allo
   const label = $('.ring-label', stage);
   const ringEl = $('.ring', stage);
   ringEl?.classList.add('is-running');
+  let ranOut = false;
   await new Promise((resolve) => {
     const t = new Countdown(seconds, {
-      onTick: (left) => { if (label) label.textContent = Math.ceil(left); },
-      onEnd: resolve,
+      onTick: (left) => { if (label) label.textContent = label.dataset.clock ? etsClock(left) : Math.ceil(left); },
+      onEnd: () => { ranOut = true; resolve(); },
     }).start();
     if (signal?.aborted) { t.stop(); resolve(); } // left the page while the microphone was starting
     signal?.addEventListener('abort', () => { t.stop(); resolve(); }, { once: true });
@@ -78,6 +83,7 @@ async function runResponseWindow(stage, seconds, { signal, onStart, onLive, allo
   ringEl?.classList.remove('is-running');
   beep(520, 120);
   const res = await cap.stop();
+  res.ranOut = ranOut;
   // Outcome only, never the words: shows where recognition fails and on which browsers.
   track('speech_result', {
     kind, browser: browserKind(), words: res.transcript.split(/\s+/).filter(Boolean).length,
@@ -152,13 +158,17 @@ export const repeat = {
       const sentence = item.sentences[i];
       const secs = repeatWindow(sentence, item.maxWindow);
       progress.textContent = `Sentence ${i + 1} of ${item.sentences.length}`;
+      if (!practice) { root.firstElementChild.classList.add('is-running'); ctx.setCount?.(`Question ${i + 1} of ${item.sentences.length}`); }
+      const place = PLACES[item.id];
       mount(stage, html`
         <div class="stage-card">
+          ${practice ? '' : html`<h2 class="ex-title">Listen and Repeat</h2>
+            <div class="ex-place" aria-hidden="true">${place ? html`<img src="${place}" alt="">` : item.icon || '🏛️'}</div>`}
           <p class="stage-state">Listen…</p>
           <button class="btn btn-primary js-replay" type="button" style="display:none">Play the sentence</button>
-          ${ring(secs)}
+          ${practice ? ring(secs) : examClock(secs)}
           ${levelMeter()}
-          <p class="live muted small" aria-live="polite"></p>
+          ${practice ? html`<p class="live muted small" aria-live="polite"></p>` : ''}
         </div>`);
       const say = () => speak(sentence, { role: i % 2 ? 'B' : 'A', rate: ctx.rate, signal: ctl.signal }).catch(() => false);
       if (!(await say()) && !ctl.signal.aborted) {
@@ -375,14 +385,17 @@ export const interview = {
       if (i >= item.questions.length) return finish();
       const q = item.questions[i];
       progress.textContent = `Question ${i + 1} of ${item.questions.length}`;
+      if (!practice) { root.firstElementChild.classList.add('is-running'); ctx.setCount?.(progress.textContent); }
       mount(stage, html`
         <div class="stage-card">
+          ${practice ? '' : html`<h2 class="ex-title">Please answer the interviewer’s questions</h2>
+            <div class="ex-people">${face('Interviewer', { cls: 'avatar-lg', voice: 'B', photo: true })}</div>`}
           <p class="stage-state">The interviewer is asking…</p>
           <p class="question-text" ${showText ? '' : 'hidden'}>${q}</p>
           <button class="btn btn-primary js-replay" type="button" style="display:none">Play the question</button>
-          ${ring(INTERVIEW_SECONDS)}
+          ${practice ? ring(INTERVIEW_SECONDS) : examClock(INTERVIEW_SECONDS)}
           ${levelMeter()}
-          <p class="live muted small" aria-live="polite"></p>
+          ${practice ? html`<p class="live muted small" aria-live="polite"></p>` : ''}
           <button class="btn btn-ghost js-stop" type="button" style="display:none">I’m finished</button>
         </div>`);
       const ask = () => speak(q, { role: 'B', signal: ctl.signal }).catch(() => false);
@@ -418,6 +431,10 @@ export const interview = {
         return;
       }
       if (ctl.signal.aborted) return;
+      if (!practice && captures[i].ranOut) {
+        stage.insertAdjacentHTML('beforeend', '<div class="ets-modal"><div class="ets-dialog ex-stop" role="alert"><p>Stop speaking.<br>Response time has ended.</p></div></div>');
+        await wait(1500, ctl.signal);
+      }
       await wait(500, ctl.signal);
       run(i + 1);
     }

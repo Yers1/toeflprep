@@ -8,7 +8,6 @@ import { track } from './track.js';
 
 export const FREE_SETS = 2;          // first sets of each of the 12 task types
 export const FREE_TESTS = 1;         // mock test 1
-export const FREE_OFFICIAL = 1;      // the first ETS practice test
 export const FREE_MODULES = 2;       // course: diagnostic + the first teaching module
 // Totals as plain numbers: counting them would load the whole course. npm test keeps them true.
 export const ALL_TESTS = 2;
@@ -17,7 +16,6 @@ export const ALL_MODULES = 11;
 export const isPro = () => aiQuota().pro;
 export const setLocked = (index) => !isPro() && index >= FREE_SETS;
 export const testLocked = (index) => !isPro() && index >= FREE_TESTS;
-export const officialLocked = (index) => !isPro() && index >= FREE_OFFICIAL;
 export const moduleLocked = (index) => !isPro() && index >= FREE_MODULES;
 
 // Pro was on and has run out: say so, or the locks come back without a reason.
@@ -35,7 +33,7 @@ export function lockScreen(what, back) {
         <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <h1>${what} is part of Pro</h1>
         ${proEnded()}
-        <p>The free plan opens the first ${FREE_SETS} sets of every task type, mock test 1, the first ETS practice test and the start of the course. Pro opens everything and removes the AI check limit — ${PRO_OFFER.price}, one payment.</p>
+        <p>The free plan opens the first ${FREE_SETS} sets of every task type, mock test 1, all ETS practice tests and the start of the course. Pro opens everything and removes the AI check limit — ${PRO_OFFER.price}, one payment.</p>
         <p class="row gap-s wrap">
           <a class="btn btn-primary" href="#/pro">Get Pro</a>
           <a class="btn btn-ghost" href="#/pro">I have a promo code</a>

@@ -5,8 +5,8 @@
 Key facts (checked against ETS on 2026-12-06):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
-- Free plan: 2 sets of each of the 12 task types, one full mock test, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, answer sheets for all 7 free ETS practice tests and the full course.
+- Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests and the full course.
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](https://6climb.com/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.

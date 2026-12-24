@@ -1,8 +1,10 @@
-// Home: the score dial, one next step, four sections, today's plan and the mistakes that come back.
-import { html, mount, icon, listRow } from '../core/ui.js';
-import { attempts, plan as getPlan, settings, cards as cardStates } from '../core/store.js';
-import { overallBand, fmtBand } from '../core/scoring.js';
-import { itemDone, planItemHref, todayIso, daysBetween } from '../core/planner.js';
+// Home: the score dial and one next step, then the week, an AI check, the plan, short tasks, latest results and the first test.
+import { html, mount, icon, listRow, on, fmtDate } from '../core/ui.js';
+import { attempts, plan as getPlan, settings, cards as cardStates, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
+import { overallBand, fmtBand, attemptBand } from '../core/scoring.js';
+import { itemDone, planItemHref, todayIso, daysBetween, TASK_MINUTES } from '../core/planner.js';
+import { activity, shift } from '../core/streak.js';
+import { track } from '../core/track.js';
 import { proEnded } from '../core/access.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { estimateSections, sectionDials, mainDial, goalBand, weakest, PRACTICE_FOR } from './estimates.js';
@@ -41,13 +43,60 @@ function today(p) {
       <div class="card list">${items.map((it) => listRow({ href: it.href, ic: TASKS[it.task]?.section || it.section || (it.kind === 'test' ? 'tests' : 'plan'), title: it.label, sub: it.done ? 'Done' : mins(it), cls: `${it.done ? 'is-done' : ''} sec-${TASKS[it.task]?.section || it.section || 'none'}` }))}</div></div>`;
 }
 
+// Monday to Sunday: a day is filled when something was finished on it, not when the app was only opened.
+function week() {
+  const days = activity(), now = todayIso();
+  const monday = shift(now, -((new Date(`${now}T12:00:00`).getDay() + 6) % 7));
+  const list = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, i) => { const day = shift(monday, i); return { name, day, n: days[day] || 0 }; });
+  const total = list.reduce((sum, d) => sum + d.n, 0);
+  return html`<a class="card week" href="#/profile" data-block="week">
+    <span class="week-head"><strong>This week</strong><span>${total ? `${total} finished` : 'Finish one task to fill today'}</span></span>
+    <span class="week-days">${list.map((d) => html`<span class="${d.n ? 'is-done' : ''} ${d.day === now ? 'is-today' : ''}">${d.name}<i>${d.n ? icon('check') : ''}</i><span class="sr-only">${d.n ? `${d.n} finished` : 'nothing finished'}</span></span>`)}</span></a>`;
+}
+
+// What an AI check gives, shown on the learner's own most common mistake once there is one.
+function aiCard(own) {
+  const { pro, left } = aiQuota();
+  const fix = own || { original: 'He gave me many advices.', corrected: 'He gave me a lot of advice.' };
+  return html`<section class="card ai-card" data-block="ai">
+    <h2>${own ? 'A mistake from your writing' : 'See what to fix in your writing'}</h2>
+    <p class="ai-fix"><del>${fix.original}</del><ins>${fix.corrected}</ins></p>
+    <p>${own ? 'Write a new email and check that it is gone.' : 'Write one email in 7 minutes. AI marks the mistakes and shows how to fix them.'}</p>
+    <a class="btn btn-primary" href="#/practice/writing_email">Write an email</a>
+    <small>${pro ? 'Unlimited AI checks with your Pro' : left ? `${left} free AI check${left === 1 ? '' : 's'} left this week` : `${FREE_AI_PER_WEEK} new free AI checks on Monday`}</small></section>`;
+}
+
+// One task from each section, the least practised first; the main button and the AI card already have theirs.
+function shortTasks(all, skip) {
+  const count = (id) => all.filter((a) => a.task === id).length;
+  const ids = SECS.map((s) => Object.keys(TASKS).filter((id) => TASKS[id].section === s && !skip.includes(id)).sort((a, b) => count(a) - count(b) || TASK_MINUTES[a] - TASK_MINUTES[b])[0]);
+  return html`<div class="b-tasks" data-block="tasks"><h2>Short tasks</h2>
+    <div class="card list">${ids.map((id) => listRow({ href: `#/practice/${id}`, ic: TASKS[id].section, title: TASKS[id].name, sub: SECTIONS[TASKS[id].section].name, value: `${TASK_MINUTES[id]}\u00a0min`, cls: `sec-${TASKS[id].section}` }))}</div></div>`;
+}
+
+function latest(all) {
+  const list = all.map((a) => ({ a, band: attemptBand(a) })).filter((x) => x.band != null).slice(0, 3);
+  return list.length ? html`<div class="b-latest" data-block="latest"><h2>Latest results <a href="#/history">See all</a></h2>
+    <div class="card list">${list.map(({ a, band }) => listRow({ href: `#/report/${a.id}`, ic: SECTIONS[a.section] ? a.section : 'tests', title: TASKS[a.task]?.name || a.title, sub: fmtDate(a.ts), value: fmtBand(band), cls: `sec-${a.section}` }))}</div></div>` : '';
+}
+
+const testCard = (done) => html`<section class="card plan-card b-test" data-block="test">${icon('tests')}<p><strong>${done ? 'Practice tests' : 'Practice Test 1'}</strong>
+  <span>${done ? 'Full tests or one section at a time' : 'All four sections and a score report, about 90 minutes'}</span></p><a class="btn btn-ghost" href="${done ? '#/tests' : '#/test/pt1'}">${done ? 'Open' : 'Start free'}</a></section>`;
+
+// Phones only: on a computer all of these are in the menu on the left.
+const TOOLS = [['drill', 'Listening Drill', 'Hear a sentence, type it'], ['practice', 'All tasks', 'All 12 task types of the test'], ['flashcards', 'Flashcards', 'Words for the test'], ['official', 'ETS tests', 'Official tests, checked here']];
+const tools = () => html`<div class="b-tools phone-only" data-block="tools"><h2>More ways to practice</h2>
+  <div class="tiles">${TOOLS.map(([id, name, sub]) => html`<a class="card" href="#/${id}">${icon(id)}<strong>${name}</strong><small>${sub}</small></a>`)}</div></div>`;
+
 export default function home(outlet) {
   const p = getPlan();
   const est = estimateSections();
   const bands = Object.fromEntries(SECS.map((s) => [s, est[s].band]));
   const date = p?.input?.testDate || settings().testDate;
   const left = date ? daysBetween(todayIso(), date) : -1;
+  const all = attempts();
   const errors = errorStats(attempts({ kind: 'task' }));
+  const open = SECS.find((s) => bands[s] == null) || weakest(bands);
   const due = Object.values(cardStates()).filter((c) => c.due <= Date.now()).length;
   const ended = proEnded();
 
@@ -59,11 +108,22 @@ export default function home(outlet) {
       <div class="duo">
         ${mainDial(bands, nextStep(bands))}
         ${sectionDials(bands, SECS, (s) => (bands[s] == null ? first(s) : '#/practice'), 'Try it')}
-        <div>${today(p)}
-          ${due ? html`<div class="card list">${listRow({ href: '#/flashcards', ic: 'flashcards', title: 'Flashcards', sub: `${due} to review today` })}</div>` : ''}</div>
-        ${errors.types.length ? html`<div><h2>Mistakes you repeat</h2>
+        <section class="home-col">
+          ${week()}
+          ${aiCard(errors.types[0]?.examples[0])}
+          ${errors.types.length ? html`<div class="b-mistakes" data-block="mistakes"><h2>Mistakes you repeat</h2>
           <div class="card list">${errors.types.slice(0, 3).map((t) => listRow({ href: '#/errors', ic: 'errors', title: ERROR_LABELS[t.type], sub: `${times(t.total)} in your last ${errors.responses === 1 ? 'text' : `${errors.responses} texts`}` }))}</div></div>` : ''}
+          ${testCard(all.some((a) => a.kind === 'test'))}
+        </section>
+        <section class="home-col">
+          <div class="b-plan ${p ? '' : 'is-late'}" data-block="plan">${today(p)}
+          ${due ? html`<div class="card list">${listRow({ href: '#/flashcards', ic: 'flashcards', title: 'Flashcards', sub: `${due} to review today` })}</div>` : ''}</div>
+          ${latest(all)}
+          ${shortTasks(all, ['writing_email', PRACTICE_FOR[open][0]])}
+        </section>
+        ${tools()}
       </div>
     </section>`);
-  if (!attempts().length) setTimeout(() => import('./practice-task.js').catch(() => {}), 1200); // warm up the exercises while they look
+  on(outlet, 'click', '[data-block] a, a[data-block]', (e, a) => track('home_clicked', { block: a.closest('[data-block]').dataset.block }));
+  if (!all.length) setTimeout(() => import('./practice-task.js').catch(() => {}), 1200); // warm up the exercises while they look
 }

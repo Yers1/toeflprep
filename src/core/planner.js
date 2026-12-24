@@ -1,6 +1,6 @@
 // Study-plan generator. Allocates daily minutes across the 12 tasks, weighted
 // toward the sections furthest from the target, with Writing and Speaking
-// always present. Mock tests open and close the plan.
+// always present. Our mock test and an official ETS test open the plan, an ETS test closes it.
 
 import { TASKS, tasksIn } from '../tasks/index.js';
 import { attempts } from './store.js';
@@ -70,8 +70,10 @@ export function generatePlan(input) {
   const taskItem = (task) => ({ kind: 'task', task, minutes: TASK_MINUTES[task], label: TASKS[task].name });
 
   const diagnostic = input.testId1 && total >= 5;
-  const finalMock = input.testId2 && total >= 8;
-  const finalMockDay = finalMock ? total - 6 : -1;
+  // The last big test is a real one from ETS, 6 days before the exam; our second mock goes 3 days earlier.
+  const etsLast = total >= 8 ? total - 6 : -1;
+  const finalMockDay = input.testId2 && total >= 14 ? total - 9 : -1;
+  let etsFirst = total >= 14; // still to be placed, after the diagnostic
 
   for (let i = 0; i < total; i++) {
     const date = addDays(start, i);
@@ -80,7 +82,7 @@ export function generatePlan(input) {
     const phase = i < Math.min(7, Math.ceil(total * 0.2)) ? 'Foundation' : daysLeft <= 7 ? 'Final week' : 'Build';
     const items = [];
 
-    if (input.restDay != null && weekday === input.restDay && daysLeft > 1 && !(diagnostic && (i === 0 || (i === 1 && perDay < 90))) && i !== finalMockDay) {
+    if (input.restDay != null && weekday === input.restDay && daysLeft > 1 && !(diagnostic && (i === 0 || (i === 1 && perDay < 90))) && i !== finalMockDay && i !== etsLast) {
       days.push({ date, phase, rest: true, items: [] });
       continue;
     }
@@ -90,8 +92,11 @@ export function generatePlan(input) {
       else items.push({ kind: 'test', testId: input.testId1, section: 'reading', minutes: 30, label: 'Diagnostic: Reading' }, { kind: 'test', testId: input.testId1, section: 'listening', minutes: 30, label: 'Diagnostic: Listening' });
     } else if (diagnostic && i === 1 && perDay < 90) {
       items.push({ kind: 'test', testId: input.testId1, section: 'writing', minutes: 25, label: 'Diagnostic: Writing' }, { kind: 'test', testId: input.testId1, section: 'speaking', minutes: 10, label: 'Diagnostic: Speaking' });
+    } else if (etsFirst || i === etsLast) {
+      items.push({ kind: 'official', testId: etsFirst ? 'ets-s1' : 'ets-s2', minutes: 90, label: `Official ETS practice test ${etsFirst ? 1 : 2}, on ets.org` });
+      etsFirst = false;
     } else if (i === finalMockDay) {
-      items.push({ kind: 'test', testId: input.testId2, minutes: 95, label: 'Final mock: full practice test' });
+      items.push({ kind: 'test', testId: input.testId2, minutes: 95, label: 'Full practice test on 6climb' });
     } else if (daysLeft === 1) {
       items.push(taskItem('speaking_repeat'), taskItem('writing_email'), { kind: 'note', minutes: 0, label: 'Light day: check ID, test time, equipment. Sleep early.' });
     } else {
@@ -156,6 +161,7 @@ export function toggleItem(plan, day, idx) {
 export function planItemHref(item, key) {
   if (item.kind === 'task') return `#/practice/${item.task}?plan=${key}`;
   if (item.kind === 'test') return `#/test/${item.testId}?${item.section ? `section=${item.section}&` : ''}plan=${key}`;
+  if (item.kind === 'official') return `#/official/${item.testId}`;
   if (item.kind === 'review') return '#/history';
   return null;
 }

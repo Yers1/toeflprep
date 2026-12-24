@@ -80,4 +80,17 @@ p = fresh();
 email({ plan: `${today}:1` });
 assert.equal(state(p), '0000 1000', 'the number now belongs to another task');
 for (const bad of ['', 'x', `${today}:99`, '2020-01-01:0', '__proto__:0']) { p = fresh(); email({ plan: bad }); assert.equal(state(p), '0000 1000', `bad key ${bad}`); }
+// Official ETS tests: one near the start and one 6 days before the exam, never on the day of our own full test.
+for (const [days, want] of [[5, 0], [8, 1], [13, 1], [14, 2], [42, 2]]) {
+  for (const restDay of [null, 0, 3]) for (const testId1 of [null, 'pt1']) for (const hoursPerWeek of [4, 14]) {
+    const d = new Date(); d.setDate(d.getDate() + days);
+    const plan = P.generatePlan({ testDate: P.isoDate(d), target: 5, hoursPerWeek, current: null, restDay, testId1, testId2: 'pt2' });
+    const ets = plan.days.flatMap((x) => x.items.filter((it) => it.kind === 'official').map((it) => ({ ...it, left: P.daysBetween(x.date, P.isoDate(d)), alone: x.items.length === 1 })));
+    assert.equal(ets.length, want, `${days} days: ETS tests`);
+    if (want) assert.equal(ets.at(-1).left, 6, 'the last one is 6 days before the exam');
+    if (want === 2) assert.ok(days - ets[0].left <= 3 && ets[0].testId !== ets[1].testId, 'the first one is at the start');
+    assert.ok(ets.every((x) => x.alone), 'nothing else on that day');
+  }
+}
+
 console.log('Plan checks OK');

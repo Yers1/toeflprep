@@ -6,7 +6,6 @@ import { Countdown, timerPill } from '../core/timer.js';
 import { officialState, officialSave } from '../core/store.js';
 import { track } from '../core/track.js';
 import { OFFICIAL_TESTS, OFFICIAL_MODULES } from '../data/official.js';
-import { officialLocked, lockScreen } from '../core/access.js';
 import { objectiveSectionBand, fmtBand, CEFR } from '../core/scoring.js';
 
 // Reading: each ETS practice module is 10 + 2 + 3 + 5 items, 11:30 at exam
@@ -20,10 +19,6 @@ export default function official(outlet, { id }) {
   const test = OFFICIAL_TESTS.find((t) => t.id === id);
   if (!test) {
     mount(outlet, html`<section class="page"><h1>Test not found</h1><p><a href="#/official">All ETS tests</a></p></section>`);
-    return;
-  }
-  if (officialLocked(OFFICIAL_TESTS.indexOf(test))) {
-    mount(outlet, lockScreen(test.name, '#/official'));
     return;
   }
   return sheet(outlet, test);
@@ -63,7 +58,7 @@ function sectionScore(saved, sec) {
   return { ok, n, band: complete ? objectiveSectionBand(sec.toLowerCase(), ok, n, undefined, true) : null };
 }
 
-function summary(testId) {
+export function summary(testId) {
   const saved = officialState()[testId] || {};
   const parts = SECTIONS.map((sec) => {
     const s = sectionScore(saved, sec);
@@ -81,10 +76,10 @@ function list(outlet) {
         <p class="lead">Seven official ETS tests in the January 2026 format: a PDF with the tasks, audio, and answer keys for Reading, Listening and Build a Sentence. Answer here, then paste the key from the PDF to see your mistakes.</p>
       </header>
       <div class="off-list">
-        ${OFFICIAL_TESTS.map((t, k) => html`
+        ${OFFICIAL_TESTS.map((t) => html`
           <a class="card off-card" href="#/official/${t.id}">
             <h3>${t.name}</h3>
-            <p class="small muted">${officialLocked(k) ? '🔒 Pro' : summary(t.id)}</p>
+            <p class="small muted">${summary(t.id)}</p>
           </a>`)}
       </div>
       <p class="small muted">The tests and keys belong to ETS, so this page only links to ets.org. Your answers and the keys you paste are saved with your progress.</p>

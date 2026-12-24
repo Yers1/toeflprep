@@ -3,7 +3,7 @@
 
 import { html, mount, $ } from '../core/ui.js';
 import { speak, speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
-import { mcqTemplate, collectMcq, gradeMcq, mcqReview, lockInputs } from './common.js';
+import { mcqTemplate, collectMcq, gradeMcq, mcqReview, lockInputs, face, hashSeed } from './common.js';
 
 const KIND_LABEL = {
   conversation: 'Conversation',
@@ -33,14 +33,39 @@ function playerTemplate(item, kind, mode) {
     </div>`;
 }
 
+// The exam screen: a heading and the speakers while the audio plays, then the photo on the left and one
+// question at a time on the right. The button and the transcript appear only if the audio did not play.
+const HEADING = { conversation: () => 'Listen to a conversation', announcement: () => 'Listen to an announcement',
+  academic: (item) => String(item.context || 'Listen to a talk').replace('part of a lecture', 'a talk').replace(/\.$/, '') };
+
+const person = (name, voice, nth) => html`<figure data-who="${name}">${face(name, { cls: 'avatar-lg', voice, nth, photo: true })}<figcaption>${name}</figcaption></figure>`;
+
+function examTemplate(item, kind) {
+  const who = [...new Set(item.lines.map((l) => l.speaker))];
+  return html`
+    <h2 class="ex-title">${HEADING[kind](item)}</h2>
+    <div class="ex-people">${who.map((n, i) => person(n, item.roles?.[n] || 'A', i))}</div>
+    <div class="player ex-player" data-state="ready">
+      <p class="player-status" aria-live="polite"></p>
+      <button class="btn btn-primary js-play" type="button" hidden>Play audio</button>
+      <div class="transcript" hidden>${item.lines.map((l) => html`<p><strong>${l.speaker}:</strong> ${l.text}</p>`)}</div>
+    </div>`;
+}
+
 export function talkTask(kind) {
   return {
     render(root, item, ctx) {
       const name = `${kind}-${item.id}`;
       const ctl = new AbortController();
+      const exam = ctx.mode === 'test';
+      let at = 0; // the question on the screen, exam only
+      const showQ = () => {
+        questions.querySelectorAll('.mcq').forEach((f, i) => { f.hidden = i !== at; });
+        ctx.setCount?.(at);
+      };
       mount(root, html`
-        <div class="listen">
-          ${playerTemplate(item, kind, ctx.mode)}
+        <div class="listen ${exam ? 'ex' : ''}">
+          ${exam ? examTemplate(item, kind) : playerTemplate(item, kind, ctx.mode)}
           <div class="listen-questions" hidden>${mcqTemplate(item.questions, name, `${ctx.seed}:${item.id}`, { startIndex: ctx.startIndex || 0 })}</div>
         </div>`);
       const player = $('.player', root);
@@ -52,6 +77,7 @@ export function talkTask(kind) {
 
       const reveal = () => {
         questions.hidden = false;
+        if (exam) { $('.ex', root).classList.add('is-asking'); showQ(); }
         ctx.setCanAdvance?.(true);
         const tBtn = $('.js-transcript', root);
         if (tBtn) tBtn.hidden = false;
@@ -62,6 +88,7 @@ export function talkTask(kind) {
       function silent() {
         player.dataset.state = 'ready';
         playBtn.disabled = false;
+        playBtn.hidden = false;
         playBtn.textContent = 'Play audio';
         if (!missed++) { status.textContent = 'The audio did not play. Check the sound on your device and tap Play audio.'; return; }
         status.textContent = 'This browser does not play the audio, so the transcript is shown instead. Try Safari or Chrome.';
@@ -72,16 +99,22 @@ export function talkTask(kind) {
       async function play() {
         plays++;
         playBtn.disabled = true;
+        playBtn.hidden = exam;
         player.dataset.state = 'playing';
-        status.textContent = 'Playing…';
+        status.textContent = exam ? '' : 'Playing…';
         const ok = await speakScript(item.lines, item.roles || {}, {
           signal: ctl.signal,
-          onLine: (i, line) => { if (line) status.textContent = `${line.speaker} is speaking…`; },
+          onLine: (i, line) => {
+            if (!line) return;
+            if (exam) root.querySelectorAll('[data-who]').forEach((f) => f.classList.toggle('is-speaking', f.dataset.who === line.speaker));
+            else status.textContent = `${line.speaker} is speaking…`;
+          },
         });
         if (ctl.signal.aborted) return;
+        root.querySelectorAll('.is-speaking').forEach((f) => f.classList.remove('is-speaking'));
         if (!ok) return silent();
         player.dataset.state = 'done';
-        status.textContent = ctx.mode === 'test' ? 'Audio finished. Answer the questions.' : 'Audio finished.';
+        status.textContent = exam ? '' : 'Audio finished.';
         if (ctx.mode === 'practice') { playBtn.disabled = false; playBtn.textContent = 'Replay'; }
         reveal();
       }
@@ -99,6 +132,8 @@ export function talkTask(kind) {
         lock: () => lockInputs(root),
         destroy: () => { ctl.abort(); stopSpeaking(); },
         plays: () => plays,
+        more: () => exam && at + 1 < item.questions.length,
+        step: () => { at++; showQ(); },
       };
     },
     grade: (item, response) => gradeMcq(item.questions, response),
@@ -125,12 +160,24 @@ export const response = {
     function view() {
       const p = prompts[idx];
       const questions = [{ q: 'Choose the best response.', choices: p.choices, answer: p.answer }];
-      mount(root, html`
+      const exam = ctx.mode === 'test';
+      if (exam) mount(root, html`
+        <div class="resp ex is-asking">
+          <h2 class="ex-title">Choose the best response</h2>
+          <div class="ex-people">${person(p.speaker === 'B' ? 'Man' : 'Woman', p.speaker || 'A', idx + hashSeed(p.prompt) % 97)}</div>
+          <div class="player ex-player" data-state="ready">
+            <p class="player-status" aria-live="polite"></p>
+            <button class="btn btn-primary js-play" type="button" hidden>Play</button>
+          </div>
+          <div class="resp-choices">${mcqTemplate(questions, `${name}-${idx}`, `${ctx.seed}:${item.id}:${idx}`, { startIndex: (ctx.startIndex || 0) + idx })}</div>
+          ${prompts.length > 1 ? html`<div class="row end"><button class="btn js-next" type="button" disabled>${idx + 1 < prompts.length ? 'Next item' : 'Done'}</button></div>` : ''}
+        </div>`);
+      else mount(root, html`
         <div class="resp">
           <p class="eyebrow">${prompts.length > 1 ? `Item ${idx + 1} of ${prompts.length}` : 'Listen and choose a response'}</p>
           <div class="player player-compact" data-state="ready">
             <div class="wave" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => html`<span style="--i:${i}"></span>`)}</div>
-            <button class="btn btn-primary js-play" type="button">${ctx.mode === 'test' ? 'Listening…' : 'Play'}</button>
+            <button class="btn btn-primary js-play" type="button">Play</button>
             <p class="player-status small muted" aria-live="polite"></p>
           </div>
           <div class="resp-choices" hidden>${mcqTemplate(questions, `${name}-${idx}`, `${ctx.seed}:${item.id}:${idx}`, { startIndex: (ctx.startIndex || 0) + idx })}</div>
@@ -150,20 +197,22 @@ export const response = {
       let missed = 0;
       const play = async () => {
         btn.disabled = true;
+        btn.hidden = exam;
         player.dataset.state = 'playing';
         const ok = await speak(p.prompt, { role: p.speaker || 'A', signal: ctl.signal });
         if (ctl.signal.aborted) return;
         if (!ok) {
           player.dataset.state = 'ready';
           btn.disabled = false;
+          btn.hidden = false;
           btn.textContent = 'Play';
           if (!missed++) { statusEl.textContent = 'The audio did not play. Check the sound on your device and tap Play.'; return; }
           statusEl.textContent = `This browser does not play the audio. The line was: “${p.prompt}”`;
           return reveal();
         }
         player.dataset.state = 'done';
-        if (ctx.mode === 'practice') { btn.disabled = false; btn.textContent = 'Replay'; }
-        else btn.textContent = 'Played';
+        if (!exam) { btn.disabled = false; btn.textContent = 'Replay'; }
+        statusEl.textContent = '';
         reveal();
       };
       btn.addEventListener('click', () => { unlockAudio(); play(); });
