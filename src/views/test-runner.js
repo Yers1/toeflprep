@@ -34,7 +34,7 @@ export default function testRunner(outlet, { id }, query) {
     return;
   }
   if (testLocked(TESTS.indexOf(test))) {
-    mount(outlet, lockScreen(test.title, '#/tests'));
+    mount(outlet, lockScreen(test.title, '#/tests', true));
     return;
   }
   const sections = query.section && SECTION_ORDER.includes(query.section) ? [query.section] : SECTION_ORDER;

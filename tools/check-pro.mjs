@@ -94,4 +94,20 @@ assert.ok(JSON.parse(box['tp3:data']).ai.proUntil > Date.now() + 59 * day, 'a sa
 const { redeemPro } = await import('../src/core/ai.js');
 globalThis.fetch = async () => ({ ok: true, json: async () => ({ pro: true, until: Date.now() + 7 * day }) });
 assert.equal(await redeemPro('TP-20270101-group7-abcdefghijkl'), 'TP-paid', 'the page shows the longer, paid code');
+
+// The page in place of a locked test says what is inside, with the price; the other locks stay as they were.
+const { lockScreen, testLocked } = await import('../src/core/access.js');
+const { mount } = await import('../src/core/ui.js');
+const { SECTIONS } = await import('../src/tasks/index.js');
+const testWall = mount({}, lockScreen('Practice Test 2', '#/tests', true)).innerHTML;
+assert.match(testWall, /Practice Test 2 is ready for you/);
+assert.match(testWall, /href="#\/pro\?buy=1&amp;keepScroll=1">Get Pro · \$2\.99</);
+assert.match(testWall, /all 4 sections, about 90 minutes/);
+const mins = Object.values(SECTIONS).map((s) => s.minutes);
+assert.deepEqual([mins.length, mins.reduce((a, b) => a + b)], [4, 90], 'the numbers on the locked test page');
+const wall = mount({}, lockScreen('Set 3', '#/practice')).innerHTML;
+assert.match(wall, /Set 3 is part of Pro/);
+assert.match(wall, /href="#\/pro">Get Pro</);
+assert.doesNotMatch(wall, /buy=1|ready for you/);
+assert.equal(testLocked(1), false, 'no lock with Pro on');
 console.log('Pro checks OK');
