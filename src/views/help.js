@@ -49,7 +49,7 @@ export default function help(outlet, params, query) {
       ${pending ? html`<li class="msg msg-ai"><span class="small muted">${who.ai}</span><p class="muted">Typing…</p></li>` : ''}`);
     log.scrollTop = log.scrollHeight;
     const admin = messages.filter((m) => m.role === 'admin').pop();
-    if (admin) { localStorage.setItem(SEEN, admin.id); document.querySelector('[data-nav="help"]')?.classList.remove('has-dot'); }
+    if (admin) { localStorage.setItem(SEEN, admin.id); document.querySelectorAll('.has-dot').forEach((el) => el.classList.remove('has-dot')); }
   };
 
   const id = threadId();

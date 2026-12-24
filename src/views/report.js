@@ -1,41 +1,29 @@
 // Score report for a practice test attempt.
 
-import { html, mount, $, $$, fmtDateTime, toast } from '../core/ui.js';
-import { getAttempt, updateAttempt } from '../core/store.js';
+import { html, mount, $, $$, toast, wordCount, icon, listRow } from '../core/ui.js';
+import { getAttempt, updateAttempt, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
+import { track } from '../core/track.js';
 import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
 import { isPro } from '../core/access.js';
-import { CEFR, IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
+import { IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
 import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
 import { bindInterviewReview, heard, average } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
 import { testShareButton, shareTest } from './after-task.js';
+import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
 
-const PRACTICE_FOR = {
-  reading: ['reading_ctw', 'reading_academic'],
-  listening: ['listening_response', 'listening_academic'],
-  writing: ['writing_discussion', 'writing_email'],
-  speaking: ['speaking_interview', 'speaking_repeat'],
-};
+const NAMES = { writing_email: 'email', writing_discussion: 'discussion post' };
 
-function bandCard(section, s) {
-  const b = s.band;
-  const detail = s.total != null
-    ? `${s.correct}/${s.total} correct · ${s.route === 'hard' ? 'upper' : 'lower'} module 2`
-    : section === 'writing'
-      ? `Sentences ${s.sentence?.correct ?? 0}/${s.sentence?.total ?? 10} · Email ${s.email ?? '—'}/5 · Discussion ${s.discussion ?? '—'}/5`
-      : s.band == null ? 'No speech was recognized, so this section has no score. Use Chrome or Edge and check the microphone.' : `Average ${s.avg}/5 over ${s.items} responses`;
-  return html`
-    <div class="band-card sec-${section}">
-      <p class="band-sec">${SECTIONS[section].name}</p>
-      <p class="band-num">${fmtBand(b)}</p>
-      <p class="band-cefr">${CEFR[b] || ''}</p>
-      <div class="meter"><span style="width:${b ? ((b - 1) / 5) * 100 : 0}%"></span></div>
-      <p class="small muted">${detail}</p>
-    </div>`;
+// What stands behind a section band, in one line.
+function detailLine(section, s) {
+  if (s.total != null) return `${s.correct} of ${s.total} correct, ${s.route === 'hard' ? 'upper' : 'lower'} module 2`;
+  if (section === 'writing') return `Sentences ${s.sentence?.correct ?? 0} of ${s.sentence?.total ?? 10}, email ${s.email ?? '—'} of 5, discussion ${s.discussion ?? '—'} of 5`;
+  return s.band == null ? NO_SPEECH : `Average ${s.avg} of 5 over ${s.items} responses`;
 }
+const NO_SPEECH = 'No speech was recognized, so Speaking has no score. Use Chrome or Edge and check the microphone.';
 
 export default async function report(outlet, { id }) {
   const attempt = getAttempt(id);
@@ -55,47 +43,82 @@ export default async function report(outlet, { id }) {
     return r;
   }
 
+  let walled = false, seen = false;
+
+  // What the AI can check, in the order of the test: texts long enough, then the interview answers that were heard.
+  // One entry is one check; its result lies in detail.assess[ref], for an interview in .items[i].
+  const texts = !ai ? [] : ['writing', 'speaking'].filter((s) => detail.sections.includes(s)).flatMap((s) => productiveBlocks(test, s)).flatMap(({ task, item, ref }) => {
+    if (NAMES[task]) return wordCount(detail.responses[ref] || '') >= 20 ? [{ ref, task, item, sec: 'writing', name: NAMES[task], title: TASKS[task].name }] : [];
+    if (task !== 'speaking_interview') return [];
+    return (detail.assess[ref]?.items || []).flatMap((r, i) => (heard(r) ? [{ ref, i, task, item, sec: 'speaking', name: `interview answer ${i + 1}`, title: `Interview answer ${i + 1}` }] : []));
+  });
+  const resultOf = ({ ref, i }) => (i == null ? detail.assess[ref] : detail.assess[ref].items[i]);
+  const checked = (x) => resultOf(x)?.method === 'ai';
+
+  function checkedCard(x, foot) {
+    const { overall, corrections: list = [], summary } = resultOf(x);
+    return html`<section class="card checked">
+      <h2 class="sec-${x.sec}">${icon(x.sec)}<span>Your ${x.name}</span><b>${overall} of 5</b></h2>
+      ${list.length ? list.slice(0, 2).map((c) => html`<p class="fix"><del>${c.original}</del><ins>${c.corrected}</ins></p>`) : html`<p class="fix">${summary}</p>`}
+      <button class="more-row js-ai-more" data-n="${texts.indexOf(x)}" type="button"><span>See the full review</span>${icon('go')}</button>
+      ${foot}
+    </section>`;
+  }
+
   function draw() {
     const result = scoreTest(test, detail);
+    const bands = result.bands;
+    const only = detail.sections.length === 1 ? detail.sections[0] : null;
+    const secs = SECTION_ORDER.filter((s) => result.sections[s]);
     const full = result.overall != null;
-    const names = (detail.sections.filter((s) => result.bands[s] != null).map((s) => SECTIONS[s].name).join(', ')) || SECTIONS[detail.sections[0]].name; // one section, or three when Speaking has no score
+    const names = (detail.sections.filter((s) => bands[s] != null).map((s) => SECTIONS[s].name).join(', ')) || SECTIONS[detail.sections[0]].name; // one section, or three when Speaking has no score
     const headline = testSummaryBand(result);
-    const weakest = Object.entries(result.bands).filter(([, b]) => b != null).sort((a, b) => a[1] - b[1])[0]?.[0];
+    const low = lowest(bands);
     const minutes = detail.finishedAt ? Math.round((detail.finishedAt - detail.startedAt) / 60000) : null;
+
+    // Free plan: one written answer per press, its mistakes shown right here, and Pro after them.
+    const pro = isPro(), { left } = aiQuota();
+    const done = texts.filter(checked);
+    const next = pro ? null : texts.find((x) => !checked(x));
+    const wall = !pro && texts.length > 0 && (done.length > 0 || !left);
+    if (wall && !walled) { walled = true; track('paywall_shown', { where: 'report' }); }
+    const rest = texts.filter((x) => !checked(x));
+    const list = texts.some((x) => x.sec === 'writing') ? texts.filter((x) => x.sec === 'writing') : texts;
+    const button = next && left ? html`<button class="btn btn-primary js-ai-first" type="button">Check my ${next.name}</button>` : '';
+    const used = next && !left ? html`<p>You have used this week’s ${FREE_AI_PER_WEEK} free AI checks. They come back on Monday.</p>` : '';
+    const scale = full ? html`<p>About ${total120(headline)} on the old 0–120 scale</p>` : '';
+    const foot = done.length ? scale
+      : button ? html`<p>AI finds your mistakes, free</p>${button}`
+      : used || (rest.length ? html`<p>AI finds your mistakes</p><button class="btn btn-primary js-ai-all" type="button">Check all my answers</button>`
+      : low ? html`${scale || html`<p>Keep practicing this section</p>`}<a class="btn btn-primary" href="#/practice/${PRACTICE_FOR[low][0]}">Practice ${SECTIONS[low].name}</a>` : '');
+    const share = headline != null ? testShareButton() : '';
 
     mount(outlet, html`
       <section class="page report">
-        <nav class="crumbs"><a href="#/tests">Tests</a> <span>/</span> Report</nav>
-        <header class="report-hero">
-          <div class="hero-band">
-            <p class="eyebrow">${full ? 'Overall practice estimate' : `${names} estimate`}</p>
-            <p class="hero-num">${fmtBand(headline)}</p>
-            <p class="hero-cefr">CEFR ${CEFR[headline] || '—'}${full ? html` · ≈ ${total120(headline)} on the 0–120 scale · IELTS ≈ ${IELTS_FOR_TOTAL[headline] || '—'}` : ''}</p>
+        <header class="head"><div><h1>${attempt.title}</h1><p class="muted">${new Date(attempt.ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${minutes ? `, ${minutes} min` : ''}</p></div>${share}</header>
+        <div class="duo ${done.length ? 'has-checked' : ''}">
+          ${mainDial(bands, foot, only)}
+          <div class="duo-left">
+            ${done.length ? done.map((x, i) => checkedCard(x, i === done.length - 1 ? html`${button}${used}${pro && rest.length ? html`<button class="btn btn-primary js-ai-all" type="button">Check my other answers</button>` : ''}` : ''))
+              : texts.length ? html`<div class="pc-only"><h2>Your ${list[0].sec}</h2><div class="card list">${list.map((x) => html`<button class="li sec-${x.sec} js-ai-more" data-n="${texts.indexOf(x)}" type="button">${icon(x.sec)}<span class="li-in"><span class="li-text">${x.title}<small>Not checked yet</small></span>${icon('go')}</span></button>`)}</div></div>` : ''}
+            ${wall ? html`<div class="card list">${listRow({ href: '#/pro', ic: 'star', title: 'Check every answer with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`
+              : pro || texts.length ? '' : html`<div class="card list">${listRow({ href: '#/pro', ic: 'star', title: 'More full tests with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`}
           </div>
-          <div>
-            <h1>${attempt.title}</h1>
-            <p class="muted">${fmtDateTime(attempt.ts)}${minutes ? ` · ${minutes} min` : ''}</p>
-            <p class="small">Reading and Listening are estimated from the share of correct answers and the module-2 route. ETS does not publish how correct answers turn into a band, so read ours as approximate. Writing and Speaking come from rubric scores. Only ETS issues official scores.</p>
-            ${ai && hasUnscored() ? html`<button class="btn btn-primary js-ai-all" type="button">Score Writing & Speaking with AI</button>` : ''}
-            ${headline != null ? testShareButton() : ''}
+          ${only ? '' : sectionDials(bands, secs, () => `#/report/${id}`, 'No score')}
+          <div class="duo-right">
+            ${detail.sections.includes('speaking') && bands.speaking == null ? html`<p class="notice">${NO_SPEECH}</p>` : ''}
+            ${low ? html`<h2>Practice next</h2><div class="card list">${PRACTICE_FOR[low].map((x, i) => listRow({ href: `#/practice/${x}`, ic: low, cls: `sec-${low}`, title: TASKS[x].name, sub: i || only ? SECTIONS[low].name : `${SECTIONS[low].name} is your lowest section` }))}</div>` : ''}
+            <p class="small muted">This is a practice estimate. Only ETS issues official scores.</p>
+            <div class="phone-only">${share}</div>
           </div>
-        </header>
-
-        <div class="band-grid">${SECTION_ORDER.filter((s) => result.sections[s]).map((s) => bandCard(s, result.sections[s]))}</div>
-
-        ${weakest ? html`
-          <aside class="next-steps">
-            <h2>What to practice next</h2>
-            <p>Your lowest section is <strong>${SECTIONS[weakest].name}</strong>. Start with:</p>
-            <div class="row gap-s wrap">${PRACTICE_FOR[weakest].map((t) => html`<a class="btn btn-ghost" href="#/practice/${t}">${TASKS[t].name}</a>`)}</div>
-          </aside>` : ''}
-        ${isPro() ? '' : html`<p class="notice">More full tests and unlimited AI checks are in <a href="#/pro">6climb Pro</a>: ${PRO_OFFER.price}, one payment, nothing renews.</p>`}
+        </div>
 
         ${detail.sections.map((sec) => html`
-          <details class="report-section" ${sec === 'writing' || sec === 'speaking' ? 'open' : ''}>
-            <summary><h2>${SECTIONS[sec].name} review</h2></summary>
+          <details class="report-section" ${sec === 'writing' || sec === 'speaking' ? 'open' : ''} data-review="${sec}">
+            <summary><h2>${SECTIONS[sec].name} review</h2><span class="small muted">${detailLine(sec, result.sections[sec])}</span></summary>
             <div class="report-body" data-sec="${sec}"></div>
           </details>`)}
+        <p class="small muted">Reading and Listening are estimated from the share of correct answers and the module 2 route. ETS does not publish how correct answers turn into a band, so read ours as approximate. Writing and Speaking come from rubric scores.${full && IELTS_FOR_TOTAL[headline] ? ` ${fmtBand(headline)} is close to IELTS ${IELTS_FOR_TOTAL[headline]}.` : ''}</p>
       </section>`);
 
     detail.sections.forEach((sec) => {
@@ -103,14 +126,23 @@ export default async function report(outlet, { id }) {
       if (sec === 'reading' || sec === 'listening') drawObjective(el, sec);
       else drawProductive(el, sec);
     });
-    $('.js-ai-all', outlet)?.addEventListener('click', scoreAllWithAi);
-    $('.js-share-test', outlet)?.addEventListener('click', () => shareTest(fmtBand(headline), full ? '' : names));
-  }
-
-  function hasUnscored() {
-    const rubricTasks = ['writing_email', 'writing_discussion', 'speaking_interview'];
-    return ['writing', 'speaking'].some((sec) => detail.sections.includes(sec)
-      && productiveBlocks(test, sec).some(({ task, ref }) => rubricTasks.includes(task) && detail.assess[ref]?.method !== 'ai'));
+    const show = (el) => { el.closest('details').open = true; el.scrollIntoView({ behavior: 'smooth' }); };
+    const main = $('.js-ai-all, .js-ai-first', outlet);
+    const what = { task: pro ? 'all' : next?.task, plan: pro ? 'pro' : 'free' };
+    main?.addEventListener('click', () => { track('report_check_clicked', what); press(main, pro ? rest : [next]); });
+    if (main && !seen) new IntersectionObserver(([e], io) => { // the button is on the screen, above the bottom menu; once per visit
+      if (seen || !e.isIntersecting) return;
+      seen = true;
+      io.disconnect();
+      track('report_check_shown', what);
+    }, { threshold: 1, rootMargin: '0px 0px -90px' }).observe(main);
+    $$('.js-ai-more', outlet).forEach((b) => b.addEventListener('click', () => {
+      const { ref, i = 0 } = texts[b.dataset.n];
+      const box = $(`[data-ref="${ref}"].review-block`, outlet);
+      show($$('.iv-item', box)[i] || $('.rubric-result', box) || box);
+    }));
+    $$('.dial-card', outlet).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show($(`[data-review="${a.dataset.sec}"] summary`, outlet)); }));
+    $$('.js-share-test', outlet).forEach((b) => b.addEventListener('click', () => shareTest(fmtBand(headline), full ? '' : names)));
   }
 
   function drawObjective(el, sec) {
@@ -143,7 +175,7 @@ export default async function report(outlet, { id }) {
       } else if (task === 'writing_email' || task === 'writing_discussion') {
         mount(box, html`${engine.review(item, response || '', detail.assess[ref])}
           ${ai && detail.assess[ref]?.method !== 'ai' ? html`<button class="btn btn-primary js-ai" data-ref="${ref}" type="button">Get AI rater feedback</button>` : ''}`);
-        $('.js-ai', box)?.addEventListener('click', (e) => scoreWriting(ref, e.currentTarget));
+        $('.js-ai', box)?.addEventListener('click', (e) => press(e.currentTarget, [{ ref, task, item }]));
       } else if (task === 'speaking_repeat') {
         const withAudio = (response || []).map((r, i) => r && { ...r, url: audio[ref]?.[i] || null });
         mount(box, engine.review(item, withAudio));
@@ -168,50 +200,29 @@ export default async function report(outlet, { id }) {
     $$('.report-section', outlet).forEach((d, i) => { d.open = open[i]; });
   }
 
-  async function scoreWriting(ref, btn) {
-    const { task, item } = resolve(test, ref);
-    if (btn) { btn.disabled = true; btn.textContent = 'Scoring…'; }
+  // Checks one answer and saves it. False: the check failed or the free ones are used up.
+  async function check(x) {
+    const old = resultOf(x);
     try {
-      const text = detail.responses[ref] || '';
-      const local = detail.assess[ref];
-      const r = await evaluate({ task, item, response: text, metrics: { words: text.split(/\s+/).filter(Boolean).length } });
-      detail.assess[ref] = { ...r, notes: local?.notes || [] };
+      if (x.i == null) {
+        const text = detail.responses[x.ref] || '';
+        const r = await evaluate({ task: x.task, item: x.item, response: text, metrics: { words: text.split(/\s+/).filter(Boolean).length } });
+        detail.assess[x.ref] = { ...r, notes: old?.notes || [] };
+      } else {
+        const res = detail.assess[x.ref];
+        const r = await evaluate({ task: x.task, item: { topic: x.item.topic, question: x.item.questions[x.i] }, response: detail.responses[x.ref]?.[x.i]?.transcript || '', metrics: old.metrics });
+        res.items[x.i] = { ...r, metrics: old.metrics, notes: old.notes };
+        res.overall = average(res.items) ?? 0;
+      }
       save();
       return true;
-    } catch (err) {
-      toast(err.message, 'error');
-      if (btn) { btn.disabled = false; btn.textContent = 'Get AI rater feedback'; }
-      return false;
-    } finally {
-      if (btn) updateHero();
-    }
+    } catch (err) { toast(err.message, 'error'); return false; }
   }
 
-  async function scoreAllWithAi(e) {
-    const btn = e.currentTarget;
+  async function press(btn, list) {
     btn.disabled = true;
     btn.textContent = 'Scoring…';
-    for (const sec of ['writing', 'speaking']) {
-      if (!detail.sections.includes(sec)) continue;
-      for (const { task, item, ref } of productiveBlocks(test, sec)) {
-        if (task === 'writing_email' || task === 'writing_discussion') {
-          if (detail.assess[ref]?.method !== 'ai') await scoreWriting(ref);
-        } else if (task === 'speaking_interview') {
-          const res = detail.assess[ref];
-          for (let i = 0; i < item.questions.length; i++) {
-            const cur = res.items[i];
-            if (cur.method === 'ai' || !heard(cur)) continue; // an empty answer stays 0 and costs no AI check
-            try {
-              const r = await evaluate({ task, item: { topic: item.topic, question: item.questions[i] }, response: detail.responses[ref]?.[i]?.transcript || '', metrics: cur.metrics });
-              res.items[i] = { ...r, metrics: cur.metrics, notes: cur.notes };
-            } catch (err) { toast(err.message, 'error'); break; }
-          }
-          res.overall = average(res.items) ?? 0;
-          res.method = 'ai';
-          save();
-        }
-      }
-    }
+    for (const x of list) if (!await check(x)) break; // what is left keeps its button
     updateHero();
   }
 

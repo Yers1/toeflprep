@@ -1,8 +1,10 @@
 // Current level per section, combining the latest test result (strongest
 // evidence), logged external tests, and recent task practice.
 
-import { attempts, externalTests } from '../core/store.js';
-import { attemptBand, roundHalf } from '../core/scoring.js';
+import { attempts, externalTests, plan, settings } from '../core/store.js';
+import { attemptBand, roundHalf, overallBand, fmtBand, CEFR } from '../core/scoring.js';
+import { html, dial, icon } from '../core/ui.js';
+import { SECTIONS } from '../tasks/index.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
 const RECENT_DAYS = 45;
@@ -31,4 +33,30 @@ export function estimateSections() {
     };
   }
   return out;
+}
+
+// ---- dials shared by Home and the test report ----
+export const PRACTICE_FOR = {
+  reading: ['reading_ctw', 'reading_academic'],
+  listening: ['listening_response', 'listening_academic'],
+  writing: ['writing_email', 'writing_discussion'],
+  speaking: ['speaking_interview', 'speaking_repeat'],
+};
+const ALL = ['reading', 'listening', 'writing', 'speaking'];
+export const goalBand = () => Number(plan()?.input?.target || settings().targetBand || 5);
+export const weakest = (bands) => ALL.filter((s) => bands[s] != null).sort((a, b) => bands[a] - bands[b])[0];
+
+export const sectionDials = (bands, secs, href, empty) => html`<div class="dials">${secs.map((s) => html`
+  <a class="card dial-card sec-${s}" href="${href(s)}" data-sec="${s}"><span class="dial-name">${icon(s)}${SECTIONS[s].name}</span>
+    <span class="dial-box">${dial(bands[s])}<b class="${bands[s] == null ? 'is-empty' : ''}">${bands[s] == null ? empty : fmtBand(bands[s])}</b></span></a>`)}</div>`;
+
+// The overall band needs all four sections; until then the dial says how many are scored. only: a test of one section.
+export function mainDial(bands, foot, only) {
+  const band = only ? bands[only] : overallBand(bands);
+  const n = ALL.filter((s) => bands[s] != null).length;
+  return html`<section class="card main-dial ${only ? `sec-${only}` : ''}">
+    <div class="dial-box">${dial(band, goalBand())}<p><b class="${band == null ? 'is-count' : ''}">${band != null ? fmtBand(band) : only ? 'No score' : `${n} of 4`}</b>
+      <span>${band != null ? `${only ? SECTIONS[only].name : 'overall'}, level ${CEFR[band]}` : only ? SECTIONS[only].name : 'sections scored'}</span><span class="sr-only">, your goal is ${goalBand().toFixed(1)}</span></p></div>
+    <div class="dial-foot">${foot}</div>
+  </section>`;
 }

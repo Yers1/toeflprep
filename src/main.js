@@ -3,13 +3,13 @@
 import { settings, aiQuota } from './core/store.js';
 import { findPaidCheckout } from './core/ai.js';
 import { stopSpeaking } from './core/audio.js';
-import { html, mount, $, $$, toast } from './core/ui.js';
+import { html, mount, $, $$ } from './core/ui.js';
 import { track } from './core/track.js';
-import { ready, currentUser, signOut } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
-import { checkIn, streak, flameSvg } from './core/streak.js';
+import { ready, currentUser } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
+import { checkIn } from './core/streak.js';
 
 const routes = [
-  { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Dashboard' },
+  { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Home' },
   { path: /^\/signin\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Sign in' }, // the landing page links here
   { path: /^\/practice\/?$/, view: () => import('./views/practice-hub.js'), nav: 'practice', title: 'Practice' },
   { path: /^\/practice\/([a-z_]+)\/?$/, view: () => import('./views/practice-task.js'), nav: 'practice', title: 'Practice', keys: ['task'] },
@@ -60,11 +60,12 @@ async function render() {
   stopSpeaking();
 
   $$('.nav a').forEach((a) => a.setAttribute('aria-current', route && a.dataset.nav === route.nav ? 'page' : 'false'));
+  $('.nav-me').classList.toggle('is-near', ['settings', 'help', 'criteria', 'pro'].includes(route?.nav)); // on a phone these open from Me
   document.body.classList.toggle('focus-mode', !!route?.focus);
   proButton(route);
 
   if (!route) {
-    mount(outlet, html`<section class="page"><h1>Page not found</h1><p><a href="#/">Back to the dashboard</a></p></section>`);
+    mount(outlet, html`<section class="page"><h1>Page not found</h1><p><a href="#/">Back to Home</a></p></section>`);
     return;
   }
   const params = {};
@@ -94,7 +95,7 @@ async function render() {
   } catch (err) {
     console.error(err);
     crash(err);
-    mount(outlet, html`<section class="page"><h1>Something went wrong</h1><p class="error">${err.message}</p><p><a href="#/">Back to the dashboard</a></p></section>`);
+    mount(outlet, html`<section class="page"><h1>Something went wrong</h1><p class="error">${err.message}</p><p><a href="#/">Back to Home</a></p></section>`);
   }
   if (!query.keepScroll) window.scrollTo({ top: 0 });
   outlet.focus({ preventScroll: true });
@@ -133,52 +134,32 @@ document.addEventListener('visibilitychange', daily); // a tab left open since y
 let dailySoon;
 window.addEventListener('tp:data', () => { clearTimeout(dailySoon); dailySoon = setTimeout(daily, 1200); }); // for data that changes outside a task
 
-function streakChip() {
-  $('.js-streak').innerHTML = `${flameSvg()}<span>${streak().current}</span><span class="sr-only"> in a row. My profile</span>`;
-}
-
 // Top "Get Pro" button on every page; a quiet Pro badge once bought; none on the Pro page itself.
 function proButton(route = routes.find((r) => r.path.test(parseHash().path))) {
   const proTop = $('.js-pro-top');
   if (!proTop) return;
   const pro = aiQuota().pro;
-  proTop.innerHTML = pro ? 'Pro ✓' : 'Get Pro<span class="top-price">· $2.99</span>';
+  proTop.innerHTML = pro ? 'Pro ✓' : 'Get Pro';
   proTop.classList.toggle('is-pro', pro);
   proTop.hidden = route?.nav === 'pro';
 }
 
-// Right end of the bar: "Sign in", or the learner's picture with a small menu.
-const meTop = $('.js-me');
-function accountButton() {
+// "My profile" in the menu: the learner's picture and name once signed in.
+function profileLink() {
   const user = currentUser();
-  const meta = user?.user_metadata || {};
-  const name = settings().name || meta.full_name || meta.name || '';
-  meTop.classList.toggle('is-in', !!user);
-  if (!user) {
-    meTop.removeAttribute('popovertarget');
-    meTop.textContent = 'Sign in';
-    return;
-  }
-  meTop.setAttribute('popovertarget', 'me-menu');
-  mount(meTop, html`${meta.avatar_url ? html`<img src="${meta.avatar_url}" alt="" width="40" height="40" referrerpolicy="no-referrer">` : (name || user.email)[0].toUpperCase()}<span class="sr-only">Account</span>`);
-  mount($('.js-me-who'), html`${name ? html`<strong>${name}</strong>` : ''}<span>${user.email}</span>`);
+  if (!user) return;
+  const meta = user.user_metadata || {};
+  if (meta.avatar_url) mount($('.js-me-pic'), html`<img src="${meta.avatar_url}" alt="" referrerpolicy="no-referrer">`);
+  $('.js-me-sub').textContent = settings().name || meta.full_name || meta.name || user.email;
 }
-meTop.addEventListener('click', async () => { if (!currentUser()) (await import('./views/sign-in.js')).default(); });
-const meMenu = $('#me-menu');
-meMenu.addEventListener('beforetoggle', () => {
-  const r = meTop.getBoundingClientRect();
-  meMenu.style.top = `${r.bottom + 18}px`;
-  meMenu.style.right = `${Math.max(12, document.documentElement.clientWidth - r.right)}px`;
-});
-meMenu.addEventListener('click', (e) => { if (e.target.closest('a, button')) meMenu.hidePopover(); });
-$('.js-me-out').addEventListener('click', async () => { await signOut(); toast('Signed out. Progress stays on this device too.'); });
-window.addEventListener('tp:account', accountButton);
-ready.then(accountButton);
+window.addEventListener('tp:account', () => (currentUser() ? profileLink() : location.reload()));
+ready.then(profileLink);
 
 function applyTheme() {
   const t = settings().theme;
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
+  $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
 
 window.addEventListener('hashchange', render);
@@ -189,10 +170,10 @@ document.addEventListener('click', (e) => {
 });
 // Crashes learners meet, so they are seen before someone writes about them. At most 5 per page.
 let crashes = 0;
-const crash = (err) => { if (err && crashes++ < 5) track('app_error', { message: String(err.message || err).slice(0, 200), at: String(err.stack || '').split('\n')[1]?.trim().slice(0, 160) || '' }); };
+const crash = (err) => { if (err && !/Java object is gone/.test(err.message) && crashes++ < 5) track('app_error', { message: String(err.message || err).slice(0, 200), at: String(err.stack || '').split('\n')[1]?.trim().slice(0, 160) || '' }); };
 window.addEventListener('error', (e) => crash(e.error));
 window.addEventListener('unhandledrejection', (e) => crash(e.reason));
-window.addEventListener('tp:data', () => { applyTheme(); proButton(); streakChip(); });
+window.addEventListener('tp:data', () => { applyTheme(); proButton(); });
 
 function openNav(open) {
   document.body.classList.toggle('nav-open', open);
@@ -204,8 +185,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openNav(fa
 
 applyTheme();
 checkIn(); // today counts before anything is drawn
-streakChip();
 render();
 findPaidCheckout();
 window.addEventListener('pageshow', (e) => { if (e.persisted) findPaidCheckout(); }); // Back from the checkout
-import('./views/help.js').then((h) => h.checkReplies()).then((dot) => dot && $('[data-nav="help"]')?.classList.add('has-dot'));
+import('./views/help.js').then((h) => h.checkReplies()).then((dot) => dot && $$('[data-nav="help"], .nav-me').forEach((el) => el.classList.add('has-dot')));

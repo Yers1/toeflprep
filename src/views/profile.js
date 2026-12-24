@@ -1,7 +1,10 @@
 // The learner's own page: streak, totals and 3 months of practice days, one square a day.
-import { html, raw, mount, $, $$ } from '../core/ui.js';
-import { attempts, load, settings, updateSettings } from '../core/store.js';
-import { activity, streak, iso, shift, flameSvg } from '../core/streak.js';
+import { html, raw, mount, $, $$, icon, listRow } from '../core/ui.js';
+import { attempts, load, settings, updateSettings, plan as getPlan } from '../core/store.js';
+import { BANDS, fmtBand } from '../core/scoring.js';
+import { isPro } from '../core/access.js';
+import { goalBand } from './estimates.js';
+import { activity, streak, iso, shift } from '../core/streak.js';
 import { ready, currentUser } from '../core/account.js';
 import { TASKS } from '../tasks/index.js';
 import { shareStreak } from './after-task.js';
@@ -41,6 +44,7 @@ function calendar(days) {
 }
 
 export default function profile(outlet) {
+  let open = false;
   function draw() {
     const days = activity();
     const s = streak(days);
@@ -52,21 +56,31 @@ export default function profile(outlet) {
     const since = Object.keys(days).sort()[0];
     mount(outlet, html`
       <section class="page profile">
-        <header class="me">
-          ${meta.avatar_url ? html`<img class="me-pic" src="${meta.avatar_url}" alt="" width="88" height="88" referrerpolicy="no-referrer">` : html`<span class="me-pic" aria-hidden="true">${(name || '6')[0].toUpperCase()}</span>`}
-          <div>
-            <h1 class="sr-only">My profile</h1>
-            <input class="me-name js-name" aria-label="Your name" maxlength="40" placeholder="Add your name" value="${name}" autocomplete="off" spellcheck="false">
-            <p class="muted small">${since ? `On 6climb since ${fmt(since, { month: 'long', year: 'numeric' })}` : ''}${user ? '' : html` · <button class="link-btn js-sign-in" type="button">Sign in to keep this on all your devices</button>`}</p>
-          </div>
-        </header>
+        <header class="head"><h1>Me</h1></header>
+        ${user ? html`<div class="card me">
+            ${meta.avatar_url ? html`<img class="me-pic" src="${meta.avatar_url}" alt="" width="58" height="58" referrerpolicy="no-referrer">` : html`<span class="me-pic" aria-hidden="true">${(name || user.email)[0].toUpperCase()}</span>`}
+            <div><input class="me-name js-name" aria-label="Your name" maxlength="40" placeholder="Add your name" value="${name}" autocomplete="off" spellcheck="false">
+              <p class="muted small">${user.email}</p></div></div>`
+          : html`<button class="card me js-sign-in" type="button"><span class="me-pic">${icon('profile')}</span><span class="li-text"><strong>Sign in</strong><small>Keep your scores on every device</small></span>${icon('go')}</button>`}
+        <div class="card list">
+          ${getPlan() ? listRow({ href: '#/plan', ic: 'tests', title: 'Goal score', value: fmtBand(goalBand()) })
+            : html`<label class="li">${icon('tests')}<span class="li-in"><span class="li-text">Goal score</span><select class="js-goal" aria-label="Goal score">${BANDS.filter((b) => b >= 3).map((b) => html`<option value="${b}" ${b === goalBand() ? 'selected' : ''}>${b.toFixed(1)}</option>`)}</select></span></label>`}
+          <button class="li js-days" type="button" aria-expanded="${open}">${icon('flame')}<span class="li-in"><span class="li-text">Days in a row</span><span class="li-val">${s.current}</span>${icon('go')}</span></button>
+        </div>
+        <div class="card list">${listRow({ href: '#/pro', ic: 'star', title: '6climb Pro', value: isPro() ? 'On' : '$2.99' })}</div>
+        <div class="card list">
+          ${listRow({ href: '#/settings', ic: 'settings', title: 'Settings' })}
+          ${listRow({ href: '#/criteria', ic: 'criteria', title: 'Scoring criteria' })}
+          ${listRow({ href: '#/help', ic: 'help', title: 'Help', cls: $('.nav .has-dot') ? 'has-dot' : '' })}
+        </div>
 
+        <div class="js-days-more" ${open ? '' : 'hidden'}>
         <section class="card me-streak">
-          <div class="me-now">${raw(flameSvg(matchMedia('(prefers-reduced-motion: reduce)').matches))}<p><strong>${s.current}</strong><span>${s.current === 1 ? 'day' : 'days'} in a row</span></p></div>
           <dl class="me-stats">
             <div><dt>Longest run</dt><dd>${plural(s.longest, 'day')}</dd></div>
             <div><dt>Days on 6climb</dt><dd>${s.total}</dd></div>
             <div><dt>Tasks and tests</dt><dd>${attempts().length}</dd></div>
+            ${since ? html`<div><dt>On 6climb since</dt><dd>${fmt(since, { month: 'short', year: 'numeric' })}</dd></div>` : ''}
           </dl>
           <button class="btn btn-ghost js-share-streak" type="button">Share my streak</button>
         </section>
@@ -89,13 +103,16 @@ export default function profile(outlet) {
               : html`<div class="is-locked">${raw(medal(a))}<strong>${a.n}</strong><span>${a.t}</span>${need > 1 ? html`<i class="award-bar"><i style="width:${Math.min(100, n / need * 100)}%"></i></i><span>${Math.min(n, need)} of ${need}</span>` : ''}</div>`}</li>`;
           })}</ol></div>`)}</div>
         </section>
+        </div>
       </section>`);
 
-    const box = $('.cal-scroll', outlet);
-    box.scrollLeft = box.scrollWidth; // today is on the right
-    $('.js-name', outlet).addEventListener('change', (e) => updateSettings({ name: e.target.value.trim() }));
-    $('.js-name', outlet).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    const showToday = () => { const box = $('.cal-scroll', outlet); box.scrollLeft = box.scrollWidth; }; // today is on the right
+    showToday();
+    $('.js-name', outlet)?.addEventListener('change', (e) => updateSettings({ name: e.target.value.trim() }));
+    $('.js-name', outlet)?.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
     $('.js-sign-in', outlet)?.addEventListener('click', () => signInWindow());
+    $('.js-goal', outlet)?.addEventListener('change', (e) => updateSettings({ targetBand: Number(e.target.value) }));
+    $('.js-days', outlet).addEventListener('click', (e) => { open = !open; $('.js-days-more', outlet).hidden = !open; e.currentTarget.setAttribute('aria-expanded', open); if (open) { showToday(); $('.js-days-more', outlet).scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
     $('.js-share-streak', outlet).addEventListener('click', () => shareStreak(s.current));
     $('.awards', outlet).addEventListener('click', async (e) => {
       const id = e.target.closest('[data-award]')?.dataset.award;

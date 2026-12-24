@@ -118,3 +118,33 @@ export function scoreTone(score, max = 5) {
 export function pct(n, d) {
   return d ? Math.round((n / d) * 100) : 0;
 }
+
+// ---- new look (r13): icons and the score dial ----
+const LINES = {
+  reading: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V19"/>',
+  listening: '<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><path d="M4.5 14h3v6H6a1.5 1.5 0 0 1-1.5-1.5zM19.5 14h-3v6H18a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  writing: '<path d="M5 19l1-4L16.5 4.5l3 3L9 18zM14 7l3 3"/>',
+  speaking: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  flame: '<path d="M12 3.5c.5 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-3 2-4 2-6 1.5.5 2 1.5 2 2.5 1.5-1.5 2-4 1.5-7.5z"/>',
+  star: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z"/>',
+  go: '<path d="M9 5l7 7-7 7"/>',
+};
+// Sections have their own icons; every other one is borrowed from the menu by its data-nav name.
+export const icon = (name) => raw(LINES[name]
+  ? `<svg class="ic ic-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINES[name]}</svg>`
+  : $(`.nav [data-nav="${name}"] svg`)?.outerHTML || '');
+
+// Half circle of 11 parts, one for each half band from 1 to 6; goal: a dark mark with its name along the arc.
+export function dial(band, goal) {
+  const step = 180 / 11;
+  const at = (deg, r) => { const a = (deg * Math.PI) / 180; return `${(150 - r * Math.cos(a)).toFixed(1)} ${(150 - r * Math.sin(a)).toFixed(1)}`; };
+  const last = band == null ? -1 : Math.round((band - 1) * 2);
+  const arc = (i) => `M${at(i * step + 1.25, 128)}A128 128 0 0 1 ${at((i + 1) * step - 1.25, 128)}`;
+  const parts = Array.from({ length: 11 }, (_, i) => i);
+  const g = (Math.round((goal - 1) * 2) + 0.5) * step;
+  const mid = Math.min(g, 168); // the name of the goal stays above the end of the arc
+  return raw(`<svg class="dial" viewBox="4 0 292 152" aria-hidden="true"><path class="dial-off" d="${parts.filter((i) => i > last).map(arc).join('')}"/><path class="dial-on" d="${parts.filter((i) => i <= last).map(arc).join('')}"/>${goal ? `<path class="dial-goal" d="M${at(g, 113)}L${at(g, 143)}"/><path id="goal-arc" d="M${at(mid - 20, 150)}A150 150 0 0 1 ${at(mid + 20, 150)}" style="stroke:none"/><text class="dial-word"><textPath href="#goal-arc" startOffset="50%">Goal ${goal.toFixed(1)}</textPath></text>` : ''}</svg>`);
+}
+
+// One line of an iPhone-style list.
+export const listRow = ({ href, ic, cls = '', title, sub, value }) => html`<a class="li ${cls}" href="${href}">${icon(ic)}<span class="li-in"><span class="li-text">${title}${sub ? html`<small>${sub}</small>` : ''}</span>${value != null ? html`<span class="li-val">${value}</span>` : ''}${icon('go')}</span></a>`;

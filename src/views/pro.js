@@ -167,6 +167,7 @@ export default async function proView(outlet, params, query) {
       ${q.pro ? '' : html`<div class="pro-sticky"><span><strong>$2.99 · 30 days</strong><small>One payment, nothing renews</small></span><button class="btn pro-cta js-jump" type="button">Get Pro</button></div>`}
     </section>`);
   reveal(outlet);
+  if (query.buy) $('#pro-buy', outlet)?.scrollIntoView(); // from "Pro ended" on Home: straight to the payment form
 
   outlet.querySelectorAll('.js-jump').forEach((b) => b.addEventListener('click', () => $('#pro-buy', outlet).scrollIntoView({ behavior: 'smooth' })));
   $('.js-save-pro', outlet)?.addEventListener('click', () => signIn('#/pro').catch((err) => toast(err.message, 'error')));
