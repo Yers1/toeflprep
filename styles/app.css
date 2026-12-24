@@ -191,6 +191,7 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
   .nav a:not([aria-current="page"]):not(.brand) > svg { color: color-mix(in srgb, var(--accent) 55%, var(--muted)); }
   .nav .brand { min-height: 48px; font-size: 1.2rem; font-weight: 700; gap: .6rem; }
   .nav .brand:hover { background: none; }
+  .nav .brand svg { width: 100px; height: 44px; }
   .nav .nav-me { min-height: 62px; margin: 6px 0 10px; gap: .7rem; padding: 0 .7rem; background: var(--bg); font-weight: 600; }
   .nav .nav-me[aria-current="page"] { background: var(--accent-soft); }
   .nav-me i { width: 42px; height: 42px; background: var(--surface); color: var(--accent); }

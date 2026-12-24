@@ -77,6 +77,9 @@ class Fire {
 // A phone that cannot keep up gets fewer pixels and sparks, from then on until the page reloads.
 let lite = false;
 
+// the logo without its tag: two shapes, white and mint
+const MARK = [['#fff', 'M48 2.1L54.3 2L56 2.1L59.1 2.6L61 3.1L63.4 4L65.5 5.1L67.5 6.3L69.4 7.8L71.4 9.8L74.1 13.4L75.2 15.2L76.2 17.8L77.3 21.3L77.3 22L77.1 22.5L76.4 22.9L61.2 27.2L60.6 27.1L60.1 26.6L59.1 23.5L58.2 22L56.5 20.7L54.8 20.1L50.4 20L47.7 20.5L44.8 21.8L43.2 23L42.2 24L40.6 26.3L39.7 28.5L31.1 60.3L31 61.8L31 64.1L31.2 65.9L31.9 68.6L32.6 70.4L34 72.8L35.5 74.5L37 76L38.7 77.2L40.5 78.3L43 79.2L44.5 79.6L47.2 80L55.8 80L57.7 79.6L60.1 78.6L61.8 77.3L63.3 75.6L64.3 73.7L65 70.7L65.3 70.3L65.8 70.1L66.9 70.1L69.8 71.8L71.6 72.4L73.3 72.6L75.3 72.6L76.9 72.2L78.7 71.6L80.8 70.2L81.5 70L82.2 70.1L82.6 70.3L82.8 70.7L83 71.2L82.9 72.6L82.3 76.6L81.1 80.3L79.9 82.9L78.8 84.8L77 87.4L75.6 89.1L73.5 91.1L71.2 92.9L68.8 94.4L66.9 95.4L64.4 96.4L62.2 97.1L57.5 97.9L47.1 98L43.6 97.8L40.2 97.2L36.2 96L32.5 94.5L29 92.5L27 91.1L24.5 89.1L21.8 86.3L19.7 83.8L17.4 80.2L15.9 77.1L14.6 73.8L13.6 69.9L13.1 66.7L12.9 64.4L13 60.7L13.2 58L13.9 54.8L22.2 23.6L23.1 21L24.8 17.5L26.8 14.4L29 11.7L32 8.8L35.2 6.5L38.3 4.8L41.5 3.5L44.5 2.7z'], ['#00e2c5', 'M40.5 38.7L40.8 38.3L41.3 38.2L46.3 37.5L51.8 37.4L56.6 37.8L60 38.5L63.7 39.6L67.1 41.1L70.4 43.1L73.5 45.7L76.1 48.6L77.7 51L79.4 54.7L80.5 57.6L81.2 61.2L81.2 62.8L81 64L80.6 65.1L79.9 66.2L79.1 67.2L77.9 68.1L77 68.6L75.4 69.1L74 69.2L72.6 69.1L71.5 68.8L70.2 68.2L68.8 67.1L67.5 65.3L67 63.9L66.2 60.8L65.7 59.4L64.6 57.6L63.8 56.6L62.4 55.3L61 54.4L57.8 53L55.7 52.4L53.2 52L49 51.9L43.8 52.5L38 54L37.1 53.8L36.7 53.3L36.7 52.6z']];
+
 export class Show {
   constructor(canvas, fixed) {
     this.cv = canvas; this.fixed = fixed; this.c = canvas.getContext('2d', { alpha: false });
@@ -270,7 +273,8 @@ export class Show {
     c.fillStyle = lv.pal[1]; c.beginPath(); c.arc(x + 6, y + L * 1.2 + 18.5, 6, 0, TAU); c.fill();
     if (this.fixed) { // whose streak it is: the logo and the address stay on screen all the time
       const by = n.y - 14; c.globalAlpha = shown;
-      ['#8fb4e6', '#5f93dc', '#3f7fd6', '#00e2c5'].forEach((q, i) => { const h = 8 + i * 5; c.fillStyle = q; c.beginPath(); c.roundRect(x + i * 7, by - h, 5, h, 1.5); c.fill(); });
+      c.save(); c.translate(x, by - 27); c.scale(.32, .32); c.translate(-12.7, -1.7);
+      MARK.forEach(([q, d]) => { c.fillStyle = q; c.fill(new Path2D(d), 'evenodd'); }); c.restore();
       c.fillStyle = '#fff'; c.font = `800 21px ${FONT}`; c.fillText('6climb.com', x + 36, by - 1); const w = c.measureText('6climb.com').width;
       c.fillStyle = '#b9cbe4'; c.font = `500 16px ${FONT}`; c.fillText('TOEFL practice', x + 46 + w, by - 1);
     }

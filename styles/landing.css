@@ -307,8 +307,6 @@ b { color: var(--ink); }
 .close h2 { color: #fff; font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.2rem); }
 .close p { color: #b8c7de; font-size: 1.1rem; }
 .close .btn { margin-top: .6rem; }
-.close-stairs { width: 90px; margin: 0; }
-.close-stairs rect { fill: #6ea8f5; }
 
 /* footer: contacts and guides as two cards under the closing one */
 .foot { padding-bottom: 2rem; font-size: .92rem; }
