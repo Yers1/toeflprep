@@ -39,7 +39,7 @@ export default function testRunner(outlet, { id }, query) {
   }
   const sections = query.section && SECTION_ORDER.includes(query.section) ? [query.section] : SECTION_ORDER;
   const full = sections.length === 4;
-  let detail = { testId: test.id, sections, responses: {}, routes: {}, assess: {}, startedAt: Date.now() };
+  let detail = { testId: test.id, sections, responses: {}, routes: {}, assess: {}, startedAt: Date.now(), plan: query.plan };
   // The run is saved after every module and task, so a reload or Exit costs one part, not 90 minutes.
   // ponytail: the part in progress restarts; saving inside it needs every task engine to restore its answers.
   const saveKey = `tp3:run:${test.id}:${full ? 'all' : sections[0]}`;
@@ -165,11 +165,11 @@ export default function testRunner(outlet, { id }, query) {
         ${full && !next ? html`
           <h2 class="exam-short">Short on time? Take one section</h2>
           <ul class="exam-sections">
-            ${sections.map((s) => html`<li><a href="#/test/${test.id}?section=${s}">${SECTIONS[s].name}</a><span>${mins(s)} min</span></li>`)}
+            ${sections.map((s) => html`<li><a href="#/test/${test.id}?section=${s}${query.plan ? `&plan=${encodeURIComponent(query.plan)}` : ''}">${SECTIONS[s].name}</a><span>${mins(s)} min</span></li>`)}
           </ul>` : ''}
         ${rules}`,
       setup: (go) => $('.js-over', stage)?.addEventListener('click', () => { forget(); go('over'); }),
-    }).then((how) => { if (next && how !== 'over') { detail = old; resumed = true; } });
+    }).then((how) => { if (next && how !== 'over') { detail = { ...old, plan: query.plan || old.plan }; resumed = true; } });
     started = true;
     window.addEventListener('beforeunload', warnLeave);
     track('test_started', { test: test.id, sections: full ? 'all' : sections[0], resumed });
@@ -403,6 +403,7 @@ export default function testRunner(outlet, { id }, query) {
       task: null,
       section: partial ? 'partial' : full ? 'all' : sections[0],
       setId: test.id,
+      plan: detail.plan, // the item of the study plan it was opened from, kept through Exit and a reload
       title: partial ? `${test.title} (without Speaking)` : full ? test.title : `${test.title} — ${SECTIONS[sections[0]].name}`,
       score: { band: testSummaryBand(result), sections: result.bands },
       detail,

@@ -88,6 +88,7 @@ export function updateSettings(patch) {
 export function addAttempt(attempt) {
   const entry = { id: uid(), ts: Date.now(), ...attempt };
   load().attempts.unshift(entry);
+  if (cache.plan?.done?.[entry.plan] === 0) delete cache.plan.done[entry.plan]; // taken off by hand, now really done
   if (cache.attempts.length > 800) cache.attempts.length = 800;
   markSeen(entry.task, entry.setId);
   persist();

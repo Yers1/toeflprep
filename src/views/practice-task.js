@@ -103,7 +103,7 @@ export default function practiceTask(outlet, { task }, query) {
             : html`<a href="#/practice/reading_academic?focus=inference">Inference &amp; purpose drill</a> — only the question types you miss most.`}</p>` : ''}
         </div>
         <div class="task-head-tools">
-          ${setPicker(task, sets, item, base)}
+          ${setPicker(task, sets, item, query.plan ? base.replace('?', `?plan=${encodeURIComponent(query.plan)}&`) : base)}
           ${RUBRICS[task] ? html`<a class="btn btn-ghost" href="#/criteria?task=${task}">Criteria</a>` : ''}
           <a class="btn btn-ghost" href="#/feedback?task=${task}&set=${encodeURIComponent(item?.id || '')}">Report a mistake</a>
         </div>
@@ -185,7 +185,7 @@ export default function practiceTask(outlet, { task }, query) {
     clearInterval(clockHandle);
     $('.js-clock', outlet)?.closest('.bar-tools')?.remove();
     addAttempt({
-      kind: 'task', task, section: meta.section, setId: item.id, title: setTitle(task, item),
+      kind: 'task', task, section: meta.section, setId: item.id, title: setTitle(task, item), plan: query.plan,
       score: { correct: g.correct, total: g.total }, detail: { response },
     });
     actions.innerHTML = '';
@@ -209,7 +209,7 @@ export default function practiceTask(outlet, { task }, query) {
     actions.innerHTML = '';
     const local = engine.assess(item, text);
     const attempt = addAttempt({
-      kind: 'task', task, section: 'writing', setId: item.id, title: setTitle(task, item),
+      kind: 'task', task, section: 'writing', setId: item.id, title: setTitle(task, item), plan: query.plan,
       score: { rubric: local.overall }, detail: { response: text, words: wordCount(text), result: slim(local) },
     });
     let result = local;
@@ -263,7 +263,7 @@ export default function practiceTask(outlet, { task }, query) {
   function finishRepeat(response) {
     const result = engine.assess(item, response, { practice: true });
     addAttempt({
-      kind: 'task', task, section: 'speaking', setId: item.id, title: setTitle(task, item),
+      kind: 'task', task, section: 'speaking', setId: item.id, title: setTitle(task, item), plan: query.plan,
       score: { rubric: result.overall }, detail: { transcripts: response.map((r) => r?.transcript || ''), alts: response.map((r) => r?.alts || []), scores: result.items.map((r) => r.score) },
     });
     mount(body, engine.review(item, response, result));
@@ -274,7 +274,7 @@ export default function practiceTask(outlet, { task }, query) {
   function finishInterview(response) {
     const result = engine.assess(item, response);
     const attempt = addAttempt({
-      kind: 'task', task, section: 'speaking', setId: item.id, title: setTitle(task, item),
+      kind: 'task', task, section: 'speaking', setId: item.id, title: setTitle(task, item), plan: query.plan,
       score: { rubric: result.overall }, detail: interviewDetail(response, result),
     });
     mount(body, html`

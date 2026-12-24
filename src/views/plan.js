@@ -1,6 +1,6 @@
 import { html, mount, $, on, toast, confirmDialog } from '../core/ui.js';
 import { plan as getPlan, savePlan, settings, updateSettings } from '../core/store.js';
-import { generatePlan, itemDone, planItemHref, todayIso, daysBetween, isoDate } from '../core/planner.js';
+import { generatePlan, itemDone, toggleItem, planItemHref, todayIso, daysBetween, isoDate } from '../core/planner.js';
 import { BANDS } from '../core/scoring.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
@@ -58,7 +58,7 @@ function dayCell(p, day, today) {
       <ul class="day-items">
         ${day.items.map((it, i) => {
           const done = itemDone(p, day, i);
-          const href = planItemHref(it);
+          const href = planItemHref(it, `${day.date}:${i}`);
           return html`<li class="${done ? 'done' : ''} kind-${it.kind}">
             <button type="button" class="tick js-tick" data-key="${day.date}:${i}" aria-pressed="${done}" aria-label="Mark done">${done ? '✓' : ''}</button>
             ${href ? html`<a href="${href}">${it.label}</a>` : html`<span>${it.label}</span>`}
@@ -149,9 +149,8 @@ export default function planView(outlet) {
 
   on(outlet, 'click', '.js-tick', (e, btn) => {
     const p = getPlan();
-    p.done = p.done || {};
-    const key = btn.dataset.key;
-    p.done[key] = !p.done[key];
+    const [date, i] = btn.dataset.key.split(':');
+    toggleItem(p, p.days.find((d) => d.date === date), i);
     savePlan(p);
     draw();
   });

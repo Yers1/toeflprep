@@ -6,7 +6,7 @@
   "scripts": {
     "start": "python tools/serve.py",
     "stamp": "node tools/stamp.mjs",
-    "test": "node tools/validate.mjs && node tools/check-pro.mjs && node tools/check-sync.mjs && node tools/check-speech.mjs",
+    "test": "node tools/validate.mjs && node tools/check-pro.mjs && node tools/check-sync.mjs && node tools/check-plan.mjs && node tools/check-speech.mjs",
     "landing": "node tools/build-landing.mjs",
     "seo": "node tools/build-seo.mjs",
     "indexnow": "node tools/indexnow.mjs",

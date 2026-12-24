@@ -123,20 +123,39 @@ export function generatePlan(input) {
   };
 }
 
-// Automatically marks items as done when a matching attempt exists that day.
-export function itemDone(plan, day, idx) {
-  const key = `${day.date}:${idx}`;
-  if (plan.done?.[key]) return true;
-  const item = day.items[idx];
-  const sameDay = (a) => isoDate(a.ts) === day.date;
-  if (item.kind === 'task') return attempts({ task: item.task }).some(sameDay);
-  if (item.kind === 'test') return attempts({ kind: 'test' }).some((a) => a.setId === item.testId && sameDay(a) && (!item.section || a.section === item.section || a.section === 'all'));
-  return false;
+const matches = (item, a) => (item.kind === 'task' ? a.task === item.task
+  : item.kind === 'test' && a.kind === 'test' && a.setId === item.testId && (!item.section || a.section === item.section || a.section === 'all'));
+
+// The item this attempt was opened from ("2026-12-23:0"), if the plan still has it: a rebuilt plan may not.
+function ownKey(plan, a) {
+  if (!a.plan || a.ts < plan.created) return null;
+  const [date, i] = a.plan.split(':');
+  const item = plan.days.find((d) => d.date === date)?.items[i];
+  return item && matches(item, a) ? a.plan : null;
 }
 
-export function planItemHref(item) {
-  if (item.kind === 'task') return `#/practice/${item.task}`;
-  if (item.kind === 'test') return `#/test/${item.testId}${item.section ? `?section=${item.section}` : ''}`;
+// Done: what the learner set by hand; otherwise an attempt opened from this item,
+// or one opened outside the plan on that day.
+export function itemDone(plan, day, idx) {
+  const key = `${day.date}:${idx}`;
+  const set = plan.done?.[key]; // true: ticked by hand, 0: taken off by hand (false is from the old code and means nothing)
+  if (set || set === 0) return !!set;
+  return attempts().some((a) => matches(day.items[idx], a) && (ownKey(plan, a) || (isoDate(a.ts) === day.date && key)) === key);
+}
+
+// A click sets the opposite of what is on the screen. Kept only when it differs from the automatic tick.
+export function toggleItem(plan, day, idx) {
+  const key = `${day.date}:${idx}`;
+  const want = !itemDone(plan, day, idx);
+  plan.done ||= {};
+  delete plan.done[key];
+  if (itemDone(plan, day, idx) !== want) plan.done[key] = want || 0;
+}
+
+// key: the item's place in the plan, so the attempt ticks this very item.
+export function planItemHref(item, key) {
+  if (item.kind === 'task') return `#/practice/${item.task}?plan=${key}`;
+  if (item.kind === 'test') return `#/test/${item.testId}?${item.section ? `section=${item.section}&` : ''}plan=${key}`;
   if (item.kind === 'review') return '#/history';
   return null;
 }

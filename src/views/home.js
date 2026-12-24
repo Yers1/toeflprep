@@ -147,7 +147,7 @@ export default async function home(outlet) {
   const topError = errorStats(all).types[0];
   const lessonsDone = LESSONS.filter((l) => courseState().lessons[l.id]?.done).length;
   const steps = today && !today.rest
-    ? today.items.map((it, i) => ({ label: it.label, meta: it.minutes ? `${it.minutes} min` : '', href: planItemHref(it), done: itemDone(p, today, i) }))
+    ? today.items.map((it, i) => ({ label: it.label, meta: it.minutes ? `${it.minutes} min` : '', href: planItemHref(it, `${today.date}:${i}`), done: itemDone(p, today, i) }))
     : nextSteps(weak);
 
   mount(outlet, html`
