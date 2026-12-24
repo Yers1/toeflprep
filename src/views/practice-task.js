@@ -92,7 +92,7 @@ export default function practiceTask(outlet, { task }, query) {
   let auto = false; // the AI check starts by itself: only after the learner was told so
 
   mount(outlet, html`
-    <section class="page page-task">
+    <section class="page page-task page-practice">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#/practice">Practice</a> <span>/</span> ${meta.name}</nav>
       <header class="task-head">
         <div>
@@ -306,6 +306,18 @@ export default function practiceTask(outlet, { task }, query) {
   };
 
   if (sent) { auto = true; finishWriting(sent); } else controller = engine.render(body, item, ctx);
+  // Phone, long text: the first question is off the screen, so a button at the bottom leads to it.
+  const question = $('.split-right', body);
+  if (controller && question && $('.choice, .js-text', body).getBoundingClientRect().bottom > $('#nav').getBoundingClientRect().top) {
+    $('.split-left', body).insertAdjacentHTML('beforeend', `<button class="btn btn-primary to-question" type="button">${meta.kind === 'objective' ? 'Go to the questions' : task === 'writing_email' ? 'Go to your answer' : 'Go to the replies and your answer'} <span aria-hidden="true">↓</span></button>`);
+    $('.to-question', body).addEventListener('click', (e) => {
+      e.stopPropagation(); // only a way down: task_touched keeps counting taps on the task itself
+      picker.open = false;
+      question.tabIndex = -1;
+      question.focus({ preventScroll: true });
+      question.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
   $('.js-text', body)?.addEventListener('input', (e) => {
     const text = e.target.value;
     try {

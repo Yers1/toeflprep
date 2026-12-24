@@ -1174,3 +1174,31 @@ input.me-name:hover { border-color: var(--line-strong); }
 .chat-form { display: grid; gap: .5rem; }
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .nav a.has-dot span::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: .35rem; border-radius: 50%; background: #e5484d; vertical-align: middle; }
+
+/* Practice task on a phone: the first thing to tap must be above the bottom menu. Name and set picker share one line,
+   the description, Criteria and Report a mistake go below the task. */
+.to-question { display: none; }
+@media (max-width: 560px) {
+  .page-practice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: .6rem; padding-top: 8px; }
+  .page-practice > * { grid-column: 1 / -1; min-width: 0; }
+  .page-practice > .crumbs { display: none; }
+  .page-practice > .task-head, .page-practice > .task-head > div { display: contents; }
+  .page-practice > .task-head h1 { align-self: center; margin-bottom: 8px; font-size: 1.05rem; }
+  .page-practice > .task-head .set-pick { margin-bottom: 8px; }
+  .page-practice .set-menu { left: auto; right: 0; width: calc(100vw - 32px); }
+  .page-practice > .task-head .eyebrow, .page-practice > .task-head .small { order: 1; grid-column: 1 / -1; margin: 1rem 0 0; }
+  .page-practice > .task-head .btn { order: 1; margin-top: 1rem; }
+  .page-practice .task-bar .eyebrow { font-size: .82rem; line-height: 1.4; }
+  .page-practice .task-body { padding-top: .8rem; }
+  .page-practice .task-body > div > .task-bar:first-child { margin-top: -.8rem; margin-bottom: .8rem; }
+  .page-practice .dialog-line { margin-bottom: .6rem; }
+  .page-practice .bubble { padding: .5rem .8rem; }
+  .page-practice .tile-bank { padding: .7rem; margin-top: .6rem; }
+  .page-practice .speak { display: flex; flex-direction: column; }
+  .page-practice .speak > .notice { order: 1; }
+  .page-practice .scene { padding: 0; border: 0; box-shadow: none; margin-bottom: .7rem; font-size: .95rem; line-height: 1.45; }
+  .page-practice .scene-art { display: none; }
+  .page-practice .stage-card { padding: .8rem; gap: .6rem; line-height: 1.45; }
+  .page-practice .to-question { display: flex; width: 100%; margin-top: 1rem; position: sticky; bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); z-index: 4; }
+  .page-practice .split-right { scroll-margin-top: 54px; outline: none; }
+}
