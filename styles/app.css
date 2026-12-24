@@ -941,6 +941,8 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .pro-hero-text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
 .pro-hero h1 { margin: 0; color: #fff; font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
 .pro-hero p { margin: 0; font-size: 1.08rem; line-height: 1.55; max-width: 40ch; }
+.pro-example { margin: 0; display: grid; gap: .5rem; align-self: stretch; }
+.pro-example figcaption, .pro-example > p:last-child { font-size: .92rem; color: #9fb3cf; }
 .pro-kicker { font-size: .8rem !important; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #00e2c5; }
 .pro-mountain { flex: 1 1 360px; min-width: 0; max-width: 520px; height: auto; }
 .pro-cta { background: #00e2c5; border-color: #00e2c5; color: #031f42; font-weight: 800; min-height: 52px; padding-inline: 1.5rem; font-size: 1.02rem; }

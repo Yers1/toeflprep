@@ -175,6 +175,10 @@ for (const task of ['writing_email', 'writing_discussion']) {
 }
 const slips = (t) => analyzeText(t).issues.map((i) => i.type);
 check(slips('I can come at 3 p.m. on Friday. Kind regards,\nAli').length === 0, 'a.m./p.m. and "Kind regards," must not flag');
+for (const end of ['What do you think?', 'I will wait for your answer.', 'See you on Friday!']) for (const gap of [' ', '\n\n']) {
+  check(slips(`The food was cold. ${end}${gap}Best regards, Alex`).length === 0, `a sign-off after "${end}" must not flag`);
+}
+check(slips('The food was cold.\nThank you for your help').includes('punctuation'), 'a last sentence without a full stop must flag');
 check(slips('I came late.the bus broke down. then i walked').includes('spacing'), 'missing space must flag');
 check(slips('I came late. then I walked.').includes('capital'), 'lowercase sentence start must flag');
 

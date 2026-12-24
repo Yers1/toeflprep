@@ -33,6 +33,10 @@ const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" ari
     <path class="pm-arm" d="M230 267 L240 273 M241 266 L245 292" stroke-width="2.5"/>
   </g>
 </svg>`;
+// A real answer of our AI rater to a sample email, word for word (Dec 2026).
+const EXAMPLE = html`<figure class="pro-example"><figcaption>Example: AI check of an email</figcaption>
+  <p class="ai-fix"><del>I took all team to a small cafe</del><ins>I took the whole team to a small cafe</ins></p>
+  <p>'Team' needs a determiner; 'all team' is not standard English.</p></figure>`;
 const ARROW = '<svg viewBox="0 0 70 34" aria-hidden="true"><path d="M66 6 C46 26 22 30 6 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 20 L16 12 M6 20 L15 29" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const FAQ = [
   ['Will it charge me again?', 'No. One payment for 30 days. Nothing renews; when it ends, the free plan stays.'],
@@ -133,11 +137,12 @@ export default async function proView(outlet, params, query) {
         <div class="pro-hero-text">
           <p class="pro-kicker">6climb Pro</p>
           <h1>Climb all six.<br>Nothing locked.</h1>
+          ${q.pro ? '' : EXAMPLE}
           <p>Start free. Go Pro when your test date gets close: every set, every test, the whole course and AI checks with no weekly limit.</p>
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
             : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
               <span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
-              <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews.</p>`}
+              <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews. The checkout may show the price in your currency.</p>`}
         </div>
         ${raw(MOUNTAIN)}
       </div>
@@ -170,7 +175,9 @@ export default async function proView(outlet, params, query) {
   reveal(outlet);
   if (query.buy) $('#pro-buy', outlet)?.scrollIntoView(); // from "Pro ended" on Home: straight to the payment form
 
-  outlet.querySelectorAll('.js-jump').forEach((b) => b.addEventListener('click', () => $('#pro-buy', outlet).scrollIntoView({ behavior: 'smooth' })));
+  // Every Get Pro opens the checkout: a button that only scrolled to the form looked broken (Dec 2026).
+  const lock = (off) => outlet.querySelectorAll('button.pro-cta').forEach((b) => { b.disabled = off; });
+  outlet.querySelectorAll('.js-jump').forEach((b) => b.addEventListener('click', () => $('.js-buy button', outlet).click()));
   $('.js-save-pro', outlet)?.addEventListener('click', () => signIn('#/pro').catch((err) => toast(err.message, 'error')));
   $('.js-buy', outlet)?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -190,7 +197,7 @@ export default async function proView(outlet, params, query) {
     if (/^pay_\w{4,60}$/i.test(code)) { location.href = `/api/pro?payment_id=pay_${code.slice(4)}`; return; }
     code = code.toUpperCase();
     if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return toast('This promo code is not valid.', 'error');
-    btn.disabled = true;
+    lock(true);
     track('buy_clicked', { signed_in: !!currentUser(), promo: !!code });
     // No sign-in before paying: 4 of 4 buyers left at that step (Dec 2026). Pro
     // comes back as a code on this device and can be saved to an account after.
@@ -200,11 +207,11 @@ export default async function proView(outlet, params, query) {
         rememberCheckout(session);
         track('checkout_opened', { signed_in: !!currentUser() });
       }
-      window.addEventListener('pageshow', () => { btn.disabled = false; }, { once: true }); // Back from the checkout
-      if (url.startsWith('/')) btn.disabled = false;
+      window.addEventListener('pageshow', () => lock(false), { once: true }); // Back from the checkout
+      if (url.startsWith('/')) lock(false);
       location.href = url;
     } catch {
-      btn.disabled = false;
+      lock(false);
       toast('Could not open the checkout. Please try again in a minute.', 'error');
     }
   });

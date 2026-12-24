@@ -79,6 +79,8 @@ export function stem(w) {
   return w.replace(/(ing|ed|es|s|ly|ment|ion|ions|er|ers)$/, '');
 }
 
+const SIGN_OFF = /^((best|kind|kindest|warm|warmest) (regards|wishes)|regards|(yours )?(sincerely|truly|faithfully)|all the best|best|many thanks|thanks|thank you|cheers|take care|see you soon|love)\b[,\s]*/i;
+
 function mechanics(text) {
   const issues = [];
   const add = (type, sample, hint) => issues.push({ type, sample, hint });
@@ -92,9 +94,9 @@ function mechanics(text) {
     add('spelling', m[0], `Check “${m[0]}”.`);
   }
   for (const s of sentences(t)) if (words(s).length > 45) add('length', s.slice(0, 40) + '…', 'Very long sentence: split it to keep control.');
-  // A signature line ("Talia", "Ben Carter") needs no final punctuation.
+  // A signature ("Talia", "Best regards, Alex") needs no final punctuation, on its own line or after the last sentence.
   const last = (t.trim().split('\n').filter((l) => l.trim()).slice(-1)[0] || '').trim();
-  if (last && !/[.!?]["’”)]?$/.test(last) && !/^([A-Z][\w’'-]*\s?){1,3}$/.test(last)) {
+  if (last && !/[.!?]["’”)]?$/.test(last) && !/^([A-Z][\w’'-]*\s?){0,3}$/.test(last.split(/[.!?]["’”)]?\s+/).pop().replace(SIGN_OFF, ''))) {
     add('punctuation', t.trim().slice(-20), 'End your last sentence with punctuation.');
   }
   issues.push(...grammarIssues(t));
