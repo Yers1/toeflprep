@@ -1,6 +1,6 @@
 // Rubric-based AI feedback from /api/evaluate. The key stays on the server.
 
-import { settings, attempts, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
+import { settings, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
 import { track } from './track.js';
 import { normalizeResult } from '../shared/prompt.js';
 
@@ -60,9 +60,6 @@ export async function findPaidCheckout() {
     if (/[?&]pro=TP-/.test(url || '')) location.hash = url.slice(url.indexOf('#'));
   } catch { /* offline: the next visit asks again */ }
 }
-
-// The first check of all runs by itself (4 of 6 people who wrote a text never pressed the button, Dec 2026).
-export const firstCheck = () => aiQuota().left > 0 && !JSON.stringify(attempts()).includes('"method":"ai"');
 
 // payload: { task, item, response, metrics, local }; auto: started by the app, not by the button
 export async function evaluate(payload, auto = false) {

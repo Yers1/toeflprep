@@ -3,7 +3,7 @@
 import { html, raw, mount, $, uid, toast, wordCount, confirmDialog, listRow } from '../core/ui.js';
 import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, attempts, updateAttempt, seenCount, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
-import { aiReady, evaluate, firstCheck, PRO_OFFER } from '../core/ai.js';
+import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { isPro, setLocked, lockScreen } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
@@ -369,11 +369,11 @@ export default function practiceTask(outlet, { task }, query) {
       if (text.trim()) localStorage.setItem(draftKey, JSON.stringify({ id: item.id, text })); else localStorage.removeItem(draftKey);
     } catch { /* storage full or blocked */ }
   });
-  if (RUBRICS[task] && $('.js-text', body) && firstCheck()) {
+  if (RUBRICS[task] && $('.js-text', body) && aiQuota().left > 0) {
     aiReady().then((ok) => {
       if (!ok || !$('.js-text', body)) return; // no AI, or already submitted
       auto = true;
-      $('.js-submit', body).parentElement.insertAdjacentHTML('beforebegin', `<p class="small muted auto-note">Write ${AUTO_WORDS}+ words and submit: the AI rater checks your text at once, free.</p>`);
+      $('.js-submit', body).parentElement.insertAdjacentHTML('beforebegin', `<p class="small muted auto-note">Write ${AUTO_WORDS}+ words and submit: the AI rater checks your text at once.${aiQuota().pro ? '' : ` Free checks left this week: ${aiQuota().left}.`}</p>`);
     });
   }
   // $pageview is sent before the task loads, so these two tell "never saw it" from "saw it and left".
