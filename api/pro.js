@@ -63,8 +63,9 @@ export default async function handler(req, res) {
     if (!/^pay_\w{4,60}$/.test(id)) return res.redirect(303, '/#pricing');
     const r = await dodo(`/payments/${id}`);
     const p = await r.json().catch(() => ({}));
-    const paid = r.ok && p.status === 'succeeded' && (p.product_cart || []).some((i) => i.product_id === PRODUCT);
-    const state = r.status === 404 ? 'unknown' : ['failed', 'cancelled'].includes(p.status) ? 'failed' : 'pending';
+    const refunded = p.refund_status === 'full'; // Dodo keeps the refund apart from the payment status
+    const paid = r.ok && p.status === 'succeeded' && !refunded && (p.product_cart || []).some((i) => i.product_id === PRODUCT);
+    const state = r.status === 404 ? 'unknown' : refunded ? 'refunded' : ['failed', 'cancelled'].includes(p.status) ? 'failed' : 'pending';
     if (!paid) return go(`/app#/pro?pro=${state}&pid=${encodeURIComponent(id)}`);
     // Same payment -> same code: the term starts at the payment date.
     const code = makeProCode(PRO_DAYS, id.slice(4, 24), process.env.PRO_SECRET, new Date(p.created_at || Date.now()));

@@ -70,6 +70,7 @@ export default async function proView(outlet, params, query) {
   let on = query.on; // the code that has just turned Pro on: typed in the form below, or brought by the link
   if (query.promo === 'invalid') note = html`<p class="notice">This promo code was not found or has expired. Check the spelling, or buy without a code.</p>`;
   else if (query.pro === 'failed') note = html`<p class="notice">The payment did not go through, so Pro is not on. Your bank may have declined it, or it was cancelled. Try again or use another card.</p>`;
+  else if (query.pro === 'refunded') note = html`<p class="notice">This payment was refunded, so it no longer gives Pro. If that is a mistake, write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
   else if (query.pro === 'unknown') note = html`<p class="notice">We could not find this payment ID. Copy it from your invoice exactly as it is written there, or write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.</p>`;
   else if (query.pro === 'pending') {
     const pid = /^pay_\w{4,60}$/.test(query.pid || '') ? query.pid : '';

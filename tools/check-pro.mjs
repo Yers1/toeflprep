@@ -18,6 +18,9 @@ const DODO = {
   '/payments/pay_good': { status: 'succeeded', product_cart: cart, created_at: new Date().toISOString() },
   '/payments/pay_other': { status: 'succeeded', product_cart: [{ product_id: 'pdt_y' }] },
   '/payments/pay_bad1': { status: 'failed', product_cart: cart },
+  '/checkouts/cks_back': { payment_id: 'pay_back', payment_status: 'succeeded' },
+  '/payments/pay_back': { status: 'succeeded', refund_status: 'full', product_cart: cart, created_at: new Date().toISOString() },
+  '/payments/pay_part': { status: 'succeeded', refund_status: 'partial', product_cart: cart, created_at: new Date().toISOString() },
   '/payments/pay_wait': { status: 'processing', product_cart: cart },
 };
 globalThis.fetch = async (url) => {
@@ -43,6 +46,9 @@ assert.match((await call({ payment_id: 'pay_other' })).url, /pro=pending/, 'anot
 assert.match((await call({ payment_id: 'pay_bad1' })).url, /pro=failed/);
 assert.match((await call({ payment_id: 'pay_wait' })).url, /pro=pending/);
 assert.match((await call({ payment_id: 'pay_nope' })).url, /pro=unknown/);
+assert.match((await call({ payment_id: 'pay_back' })).url, /pro=refunded/, 'a fully refunded payment gives no Pro');
+assert.match((await call({ session: 'cks_back', json: '1' })).url, /pro=refunded/);
+assert.match((await call({ payment_id: 'pay_part' })).url, PRO, 'a partial refund keeps Pro');
 
 const realNow = Date.now;
 Date.now = () => Date.parse('2026-12-25T23:59:00+05:00');
