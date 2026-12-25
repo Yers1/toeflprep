@@ -14,6 +14,7 @@ const PUBLISHED = '2026-12-06';
 const UPDATED = '2026-12-06';
 const NEW_PATTERN = '2026-12-22'; // the format hub and Write an Email
 const CHECKER = '2026-12-23'; // the email checker, the ETS answer sheet and two retitled guides
+const SECTION_PAGES = '2026-12-25'; // Speaking practice and the Writing practice test
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
 const RU_TASKS = '2026-12-21'; // the 12 Russian task guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -430,7 +431,7 @@ const HUB_FAQ = [
   const bySec = Object.entries(SECTIONS).map(([k, s]) => `<h2>${s.name}</h2><p class="small">${s.meta}</p><ul class="grid">${TASKS.filter((t) => t.section === k).map((t) => `<li><a href="/toefl-2026/${t.slug}">${t.name}<span>${t.format[0][1]}</span></a></li>`).join('')}</ul>`).join('\n');
   const body = `<h1>The new TOEFL iBT 2026: format, tasks and scoring</h1>
 <p class="lead">Since January 21, 2026 the TOEFL iBT is shorter (about 90 minutes of timed sections; ETS says to allow about two hours in total), Reading and Listening are adaptive, Writing and Speaking have new tasks, and scores are reported on a 1–6 scale. Here is every part of the test, with a guide and free practice for each of the 12 task types.</p>
-<p class="small"><a href="/ru/toefl-2026" hreflang="ru" lang="ru">Этот гайд на русском</a> · <a href="/toefl-2026/practice-test">Free full practice test in this format</a></p>
+<p class="small"><a href="/ru/toefl-2026" hreflang="ru" lang="ru">Этот гайд на русском</a> · <a href="/toefl-2026/practice-test">Free full practice test in this format</a> · <a href="/toefl-2026/writing-practice-test">Writing practice test</a> · <a href="/toefl-2026/speaking-practice">Speaking practice</a></p>
 <h2>What changed in 2026</h2>
 <table><thead><tr><th></th><th>Before 2026</th><th>From January 21, 2026</th></tr></thead><tbody>
 <tr><th>Length</th><td>Just under 2 hours</td><td>About 90 minutes of timed sections (allow about 2 hours with directions)</td></tr>
@@ -915,7 +916,7 @@ ${r.example(p)}
 <h2>How it works</h2>
 <ol><li>Reading and Listening come in two modules. Your module 1 result decides whether module 2 is harder or easier, as on the real test.</li><li>Writing answers are typed; Speaking answers are recorded in your browser.</li><li>At the end you get a report: a band from 1 to 6 for each section and the overall band, the average of the four rounded to the nearest half band. See the <a href="/toefl-2026/score-scale">score scale</a> for CEFR levels and the old 0–120 equivalents.</li><li>Every mistake goes to your list of repeating errors, with the rule behind it.</li></ol>
 <p>Did you take the free ETS practice test on paper? <a href="/toefl-2026/ets-practice-test-score">Check your answers and see an estimated band</a>.</p>
-<p>Short on time? Take one section at a time from the <a href="/app#/tests">tests page</a>, or practise a single task type from the <a href="/toefl-2026">format guide</a>.</p>`;
+<p>Short on time? Take one section at a time from the <a href="/app#/tests">tests page</a>, or practise a single task type from the <a href="/toefl-2026">format guide</a>. Only one skill today: <a href="/toefl-2026/writing-practice-test">23-minute Writing test</a> or <a href="/toefl-2026/speaking-practice">Speaking practice</a>.</p>`;
   writeFileSync('toefl-2026/practice-test.html', page({ path: PT, slug: 'practice-test', title: 'Free TOEFL iBT 2026 Practice Test: Full, Adaptive, Scored 1–6 | 6climb', desc: 'Take a full TOEFL iBT 2026 practice test free, no signup: all 12 task types, adaptive Reading and Listening, Writing and Speaking feedback, and a score report on the 1–6 scale.', crumbs: [['6climb', '/'], HUB, ['Free practice test', PT]], body, faq, published: '2026-12-21', updated: CHECKER, alt: TEST, sources: [ETS.content, ETS.scores, ETS.spec] }));
   out.unshift(PT);
 }
@@ -1014,6 +1015,86 @@ document.getElementById('go').addEventListener('click', () => {
   out.splice(1, 0, EP);
 }
 
+// Practice pages for one section, on the model of the practice test page: a task in one tap on the first screen.
+// Facts read again on 2026-12-25 in the ETS specification, the scoring guide and Practice Test 1. The example is scored by our own scoreRepeat.
+{
+  const SP = '/toefl-2026/speaking-practice';
+  const go = (hash) => `/app?from=speaking-practice#${hash}`;
+  const faq = [
+    ['Is there preparation time in TOEFL 2026 Speaking?', 'No. In both tasks you start right after the beep. Listen and Repeat gives you a few seconds for each sentence, and Take an Interview gives you 45 seconds for each answer.'],
+    ['Can I practise on my phone?', 'Yes, if you allow the microphone. The score needs a browser that turns speech into text, and some phone browsers do this badly or not at all. If yours does not hear you, open 6climb in Chrome or Edge on a computer.'],
+    ['Is AI feedback free?', 'You get 3 AI checks a week without an account. One interview answer uses one check. Listen and Repeat is scored in your browser and uses no checks.'],
+    ['Will I see the sentences?', 'Not before you answer. You hear each sentence once, as on the test. In practice the text appears after your answer, with the words you missed marked.'],
+    ['Is the score an official TOEFL score?', 'No. It is a practice estimate based on the ETS scoring guide. A browser can also mishear a word, so play your recording back when one is available. Only ETS issues official scores.'],
+  ];
+  const body = `<h1>TOEFL 2026 Speaking practice, out loud</h1>
+<p class="lead">The new Speaking section has two tasks: repeat 7 sentences, then answer 4 interview questions for 45 seconds each. Do the first one now. You hear a sentence once, repeat it, and see which words you missed.</p>
+<p><a class="btn" href="${go('/practice/speaking_repeat?set=lr-library')}">Repeat 7 sentences now</a></p>
+<p><a href="${go('/practice/speaking_interview')}">Or answer 4 interview questions</a></p>
+<p class="small">Free, no signup. You need a microphone and a quiet place.</p>
+<h2>What you see after a sentence</h2>
+<style>.said del{color:#a3262a;background:#fdeaea;border-radius:4px;padding:0 .2rem}</style>
+<div class="passage said"><p><b>You heard:</b> “Printers are located next to the stairs on every floor.”</p><p><b>You said:</b> “Printers are next to the stairs on every floor.”</p><p><b>You see:</b> Printers are <del>located</del> next to the stairs on every floor. <b>3 of 5</b></p></div>
+<p>The meaning is almost the same, but a content word is missing. If you drop only <i>the</i> before <i>stairs</i>, the same sentence gets 4. All words in place: 5.</p>
+<h2>How each task is scored</h2>
+<div class="wide"><table><thead><tr><th>Score</th><th>Listen and Repeat</th><th>Take an Interview</th></tr></thead><tbody>
+<tr><td><b>5</b></td><td>An exact repetition, easy to understand</td><td>On topic and well developed, natural pace, accurate and varied language</td></tr>
+<tr><td><b>4</b></td><td>The meaning is kept, with a small change such as a missing article or ending</td><td>On topic and developed, some pauses, ideas may lack connections</td></tr>
+<tr><td><b>3</b></td><td>A full sentence, but the meaning is not exact</td><td>Limited detail, many pauses and fillers, sometimes hard to understand</td></tr>
+<tr><td><b>2</b></td><td>A large part is missing</td><td>Little detail, or mostly words from the question</td></tr>
+<tr><td><b>1</b></td><td>Only a few words</td><td>Isolated words, mostly unintelligible</td></tr>
+<tr><td><b>0</b></td><td colspan="2">No answer, no English, or only “I don’t know”</td></tr>
+</tbody></table></div>
+<p class="small">Paraphrased from the <a href="${ETS.speaking}">ETS Speaking Scoring Guide (PDF)</a>.</p>
+<h2>When long sentences fall apart</h2>
+<p>The seven sentences get longer. If you lose the end of the last two or three, try this:</p>
+<ol><li><b>Listen for groups, not single words.</b> “Books that are returned late / will result in a small fine / for each day they are overdue.” Three ideas are easier to hold than seventeen words.</li><li><b>Start right after the beep.</b> The longer you wait, the more of the ending you lose.</li><li><b>Finish the sentence.</b> If one word is gone, say a close one and go on. A full sentence with one change scores higher than a perfect first half.</li><li><b>Say it again.</b> In practice you can repeat any sentence until it comes out whole.</li></ol>
+<h2>Free Speaking tasks</h2>
+<ul class="grid"><li><a href="${go('/practice/speaking_repeat?set=lr-library')}">Library tour<span>Listen and Repeat, 7 sentences</span></a></li><li><a href="${go('/practice/speaking_repeat?set=lr-lab')}">Chemistry lab safety<span>Listen and Repeat, 7 sentences</span></a></li><li><a href="${go('/practice/speaking_interview?set=iv-technology-learning')}">Technology and learning<span>Take an Interview, 4 questions</span></a></li><li><a href="${go('/practice/speaking_interview?set=iv-work-life')}">Work and part-time jobs<span>Take an Interview, 4 questions</span></a></li><li><a href="${go('/test/pt1?section=speaking')}">Full Speaking section<span>Both tasks in a row, as on test day</span></a></li></ul>
+<p>More about each task: <a href="/toefl-2026/listen-and-repeat">Listen and Repeat</a>, <a href="/toefl-2026/take-an-interview">Take an Interview</a>. Other skills: the <a href="/toefl-2026/writing-practice-test">Writing practice test</a> or all four sections in the <a href="/toefl-2026/practice-test">free practice test</a>.</p>`;
+  writeFileSync('toefl-2026/speaking-practice.html', page({ path: SP, slug: 'speaking-practice', title: 'TOEFL Speaking Practice 2026: Free Online Tasks | 6climb', desc: 'Free TOEFL 2026 Speaking practice in your browser: repeat 7 sentences and see the words you missed, then answer 4 interview questions. Scored 0–5, no signup.', crumbs: [['6climb', '/'], HUB, ['Speaking practice', SP]], body, faq, published: SECTION_PAGES, updated: SECTION_PAGES, sources: [ETS.speaking, ETS.overview, ETS.spec, ETS.content] }));
+  out.splice(1, 0, SP);
+}
+
+// The Writing section of Practice Test 1. Its questions are ours; the free single sets follow ETS situations, so they are not offered here.
+{
+  const WP = '/toefl-2026/writing-practice-test';
+  const start = '<a class="btn" href="/app?from=writing-practice-test#/test/pt1?section=writing">Start the Writing test</a>';
+  const [paper] = OFFICIAL_TESTS;
+  const faq = [
+    ['Is this TOEFL Writing practice test free?', 'Yes. The full Writing section of Practice Test 1 is free and needs no account. You also get 3 free AI checks a week. The email and the discussion post use one check each. Pro (US$2.99 for 30 days, one payment, no subscription) removes the limit.'],
+    ['How long is the TOEFL Writing section in 2026?', 'About 23 minutes for 12 items, according to ETS: 10 Build a Sentence items, one email and one discussion post. You have 7 minutes for the email and 10 minutes for the post. Directions are not included in the 23 minutes.'],
+    ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate based on the ETS scoring guide, and it can be wrong. Only ETS gives TOEFL scores. Use the corrections to find mistakes you repeat.'],
+    ['How many words should I write?', 'For the discussion post, ETS says an effective response has at least 100 words. For the email, the ETS practice test gives no word count: it asks you to write as much as you can in complete sentences. Answer all three points first.'],
+    ['Are these real TOEFL questions?', `No. We wrote the questions in this Writing test ourselves in the 2026 format. For questions made by ETS, use the <a href="${paper.pdf}">free practice test from ETS</a>.`],
+  ];
+  const body = `<h1>TOEFL 2026 Writing practice test with AI feedback</h1>
+<p class="lead">Take the whole Writing section now: build 10 sentences, write one email and write one discussion post in about 23 minutes. Then the AI rater marks the mistakes in your email and your post and gives the reason for each one.</p>
+<p>${start}</p>
+<p class="small">Free, no signup. You get 3 AI checks a week, and this test uses two. The score is our practice estimate, not an ETS score.</p>
+<h2>What is in the test</h2>
+<style>@media (max-width:640px){.tight td,.tight th{padding:.55rem .4rem}}</style>
+<div class="wide tight"><table><thead><tr><th>Task</th><th>What you do</th><th>Time</th><th>How ETS scores it</th></tr></thead><tbody>
+<tr><td><a href="/toefl-2026/build-a-sentence">Build a Sentence</a></td><td>Put words in order to answer a short message, 10 items</td><td>About 6 minutes*</td><td>By machine, 1 point each</td></tr>
+<tr><td><a href="/toefl-2026/write-an-email">Write an Email</a></td><td>Write to one person and cover three points</td><td>7 minutes</td><td>By AI, 0–5</td></tr>
+<tr><td><a href="/toefl-2026/academic-discussion">Academic Discussion</a></td><td>Answer a professor’s question and support your opinion</td><td>10 minutes</td><td>By AI, 0–5</td></tr>
+<tr><td><b>Whole section</b></td><td><b>12 items</b></td><td><b>About 23 minutes</b></td><td><b>Band from 1 to 6</b></td></tr>
+</tbody></table></div>
+<p class="small">*ETS gives the time for the whole section. Six minutes is what is left after the email and the post.</p>
+<h2>What the feedback looks like</h2>
+<p>We wrote this example to show one correction.</p>
+<style>.fix del{color:#a3262a;background:#fdeaea;border-radius:4px;padding:0 .2rem}</style>
+<div class="passage fix"><p><b>In the email:</b> I am looking forward to <del>hear</del> from you.</p><p><b>Better:</b> I am looking forward to <b>hearing</b> from you.</p><p><b>Why:</b> In <i>look forward to</i>, the word <i>to</i> is a preposition. After it, use a noun or a verb with <i>-ing</i>: <i>I look forward to your reply</i> or <i>I look forward to hearing from you</i>.</p></div>
+<p class="small">Rule: <a href="https://dictionary.cambridge.org/grammar/british-grammar/look-forward-to">Cambridge Dictionary, “Look forward to”</a></p>
+<p>You also get a score from 0 to 5 for each criterion and a stronger version of your answer to compare with yours.</p>
+<h2>Before you start</h2>
+<ol><li>Use a computer if you can. On test day you type on a computer keyboard.</li><li>In the email, answer all three points and give each one a detail.</li><li>In the discussion, state your opinion first, then support it with one clear example.</li><li>Keep the last minute to reread verbs, articles and word endings.</li></ol>
+<p>${start}</p>
+<p>Need the other skills? Try <a href="/toefl-2026/speaking-practice">Speaking practice</a> or the full <a href="/toefl-2026/practice-test">free practice test</a>.</p>`;
+  writeFileSync('toefl-2026/writing-practice-test.html', page({ path: WP, slug: 'writing-practice-test', title: 'TOEFL 2026 Writing Practice Test: Free AI Feedback | 6climb', desc: 'Take a full TOEFL 2026 Writing practice test: 10 sentences, one email and one discussion post in 23 minutes. Free, no signup, with AI feedback.', crumbs: [['6climb', '/'], HUB, ['Writing practice test', WP]], body, faq, published: SECTION_PAGES, updated: SECTION_PAGES, sources: [ETS.content, 'https://www.ets.org/toefl/test-takers/ibt/about/content/writing.html', ETS.spec, ETS.writing, paper.pdf, ETS.scores] }));
+  out.splice(1, 0, WP);
+}
+
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
 const guideLine = (t) => `- [TOEFL 2026 ${t.name}](${SITE}/toefl-2026/${t.slug}): ${t.desc.replace(/^TOEFL 2026 [^:]+: /, '')}`;
 writeFileSync('llms.txt', `# 6climb
@@ -1029,6 +1110,8 @@ Key facts (checked against ETS on ${UPDATED}):
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
 - [Free TOEFL iBT 2026 practice test in Russian](${SITE}${TEST.ru}): the same test for Russian speakers, with advice on using the result.
+- [TOEFL 2026 Writing practice test](${SITE}/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
+- [TOEFL 2026 Speaking practice](${SITE}/toefl-2026/speaking-practice): repeat 7 sentences and see the missed words, then answer 4 interview questions; free, no signup, needs a microphone.
 - [TOEFL 2026 email checker](${SITE}/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
 - [Score an official ETS TOEFL 2026 practice test](${SITE}/toefl-2026/ets-practice-test-score): an answer sheet for the free ETS PDF; paste the ETS key to see missed questions and an estimated Reading and Listening band.
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](${SITE}/toefl-2026): what changed in 2026, sections at a glance, FAQ.
@@ -1080,7 +1163,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${/^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${/^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);

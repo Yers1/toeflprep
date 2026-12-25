@@ -11,6 +11,8 @@ Key facts (checked against ETS on 2026-12-06):
 ## Guides
 - [Free TOEFL iBT 2026 practice test](https://6climb.com/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
 - [Free TOEFL iBT 2026 practice test in Russian](https://6climb.com/ru/toefl-2026/practice-test): the same test for Russian speakers, with advice on using the result.
+- [TOEFL 2026 Writing practice test](https://6climb.com/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
+- [TOEFL 2026 Speaking practice](https://6climb.com/toefl-2026/speaking-practice): repeat 7 sentences and see the missed words, then answer 4 interview questions; free, no signup, needs a microphone.
 - [TOEFL 2026 email checker](https://6climb.com/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
 - [Score an official ETS TOEFL 2026 practice test](https://6climb.com/toefl-2026/ets-practice-test-score): an answer sheet for the free ETS PDF; paste the ETS key to see missed questions and an estimated Reading and Listening band.
 - [TOEFL iBT 2026 format: all 12 tasks, timing and scoring](https://6climb.com/toefl-2026): what changed in 2026, sections at a glance, FAQ.
