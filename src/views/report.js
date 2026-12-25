@@ -17,6 +17,7 @@ import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estim
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
 
 const NAMES = { writing_email: 'email', writing_discussion: 'discussion post' };
+let autoChecked = null; // the report whose first check the app has started
 
 // What stands behind a section band, in one line.
 function detailLine(section, s) {
@@ -44,7 +45,7 @@ export default async function report(outlet, { id }) {
     return r;
   }
 
-  let walled = false, seen = false;
+  let walled = false, seen = false, busy = false;
 
   // What the AI can check, in the order of the test: texts long enough, then the interview answers that were heard.
   // One entry is one check; its result lies in detail.assess[ref], for an interview in .items[i].
@@ -202,12 +203,12 @@ export default async function report(outlet, { id }) {
   }
 
   // Checks one answer and saves it. False: the check failed or the free ones are used up.
-  async function check(x) {
+  async function check(x, auto) {
     const old = resultOf(x);
     try {
       if (x.i == null) {
         const text = detail.responses[x.ref] || '';
-        const r = await evaluate({ task: x.task, item: x.item, response: text, metrics: { words: text.split(/\s+/).filter(Boolean).length } });
+        const r = await evaluate({ task: x.task, item: x.item, response: text, metrics: { words: text.split(/\s+/).filter(Boolean).length } }, auto);
         detail.assess[x.ref] = { ...r, notes: old?.notes || [] };
       } else {
         const res = detail.assess[x.ref];
@@ -220,13 +221,24 @@ export default async function report(outlet, { id }) {
     } catch (err) { toast(err.message, 'error'); return false; }
   }
 
-  async function press(btn, list) {
+  async function press(btn, list, auto) {
+    if (busy) return; // one check at a time: each one costs a free check
+    busy = true;
     btn.disabled = true;
     btn.textContent = 'Scoring…';
-    for (const x of list) if (!await check(x)) break; // what is left keeps its button
+    for (const x of list) if (!await check(x, auto)) break; // what is left keeps its button
+    busy = false;
     updateHero();
   }
 
   save(); // an old report picks up the current formula, so History and the dashboard agree with it
   draw();
+
+  // Right after a test the first text is checked by itself: 7 of 16 people left the report within a minute (Dec 2026).
+  // The recordings live only until a reload, so an old report never spends a check.
+  const first = $('.js-ai-first', outlet);
+  if (first && texts[0].sec === 'writing' && !checked(texts[0]) && sessionAudio.has(id) && autoChecked !== id) {
+    autoChecked = id;
+    press(first, [texts[0]], true);
+  }
 }
