@@ -40,6 +40,8 @@ function marked(text, word) {
 }
 
 const moduleOf = (id) => COURSE.find((m) => m.id === id);
+// The lock page is in English, so it names the module by its number on the course map (the first one is 0).
+const lockedModule = (m) => lockScreen(`Module ${COURSE.indexOf(m)} of the writing course (in Russian)`, '#/course');
 const deckId = (m) => `course-${m.id}`;
 const examId = (m) => `exam-${m.id}`;
 const hasExam = (m) => m.id !== 'diagnostic' && m.lessons.reduce((s, l) => s + l.exercises.length, 0) >= EXAM_SIZE;
@@ -63,12 +65,12 @@ export default function course(outlet, params) {
   if (id.startsWith('exam-')) {
     const m = moduleOf(id.slice(5));
     if (!m) return showMap(outlet);
-    if (moduleLocked(COURSE.indexOf(m))) return mount(outlet, lockScreen(`Модуль «${m.title}»`, '#/course'));
+    if (moduleLocked(COURSE.indexOf(m))) return mount(outlet, lockedModule(m));
     const pool = m.lessons.flatMap(exercises);
     return showRun(outlet, { title: `Контрольная: ${m.title}`, module: m, saveAs: id, list: shuffle(pool).slice(0, EXAM_SIZE) });
   }
   const lesson = lessonById(id);
-  if (lesson && moduleLocked(COURSE.indexOf(moduleOf(lesson.module)))) return mount(outlet, lockScreen(`Модуль «${moduleOf(lesson.module).title}»`, '#/course'));
+  if (lesson && moduleLocked(COURSE.indexOf(moduleOf(lesson.module)))) return mount(outlet, lockedModule(moduleOf(lesson.module)));
   return lesson ? showLesson(outlet, lesson) : showMap(outlet);
 }
 

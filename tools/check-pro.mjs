@@ -110,4 +110,15 @@ assert.match(wall, /Set 3 is part of Pro/);
 assert.match(wall, /href="#\/pro">Get Pro</);
 assert.doesNotMatch(wall, /buy=1|ready for you/);
 assert.equal(testLocked(1), false, 'no lock with Pro on');
+
+// A locked course module is named in English, by the number it has on the course map.
+other.ai.proUntil = 0;
+box['tp3:data'] = JSON.stringify(other);
+window.dispatchEvent(new Event('storage'));
+const { default: course } = await import('../src/views/course.js');
+const { COURSE } = await import('../content/course/index.js');
+const show = (lesson) => { const el = {}; course(el, { lesson }); return el.innerHTML; };
+const n = COURSE.findIndex((m) => m.id === 'punctuation');
+assert.ok(show().includes(`<h2>${n}. ${COURSE[n].title}`), 'the number on the course map');
+for (const id of ['exam-punctuation', COURSE[n].lessons[0].id]) assert.ok(show(id).includes(`<h1>Module ${n} of the writing course (in Russian) is part of Pro</h1>`), id);
 console.log('Pro checks OK');
