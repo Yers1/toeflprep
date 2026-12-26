@@ -896,7 +896,7 @@ ${r.example(p)}
   const PT = TEST.en;
   const faq = [
     ['Is there a free TOEFL iBT 2026 practice test?', 'Yes. 6climb has a full practice test in the 2026 format that is free and needs no signup: Reading and Listening with adaptive second modules, then Writing and Speaking, with a report on the 1–6 scale. ETS also publishes its own free practice tests.'],
-    ['How long is the practice test?', 'About 90 minutes on 6climb. The real TOEFL iBT takes about 2 hours with directions, according to ETS.'],
+    ['How long is the practice test?', 'About 75 minutes on 6climb. The real TOEFL iBT takes about 2 hours with directions, according to ETS.'],
     ['Is the practice test adaptive like the real one?', 'Yes. In Reading and Listening, how you do in module 1 decides whether module 2 is harder or easier, as on test day.'],
     ['Can I take only one section?', 'Yes. Each section can be taken on its own as a section test, so you can check Reading or Speaking without sitting the whole test.'],
     ['How accurate is the score?', 'It is a practice estimate on the same 1–6 scale. Writing and Speaking are rated by the ETS scoring criteria and rounded down when unsure. Only ETS issues official scores.'],
@@ -905,7 +905,7 @@ ${r.example(p)}
   const body = `<h1>Free TOEFL iBT 2026 practice test</h1>
 <p class="lead">A full practice test in the new TOEFL iBT format, given since January 21, 2026: all four sections, all 12 task types, adaptive Reading and Listening, and a score report on the 1–6 scale. Free, no signup, in your browser.</p>
 <p><a class="btn" href="/app?from=practice-test#/practice/writing_sentence">Try one task now: 10 sentences, about 6 minutes</a></p>
-<div class="cta"><p><b>Take the full practice test now, free.</b> About 90 minutes. You can stop after any section.</p><a class="btn" href="/app#/test/pt1">Start the free test</a></div>
+<div class="cta"><p><b>Take the full practice test now, free.</b> About 75 minutes. You can stop after any section.</p><a class="btn" href="/app#/test/pt1">Start the free test</a></div>
 <h2>What is in the test</h2>
 <table><thead><tr><th>Section</th><th>On test day (ETS)</th><th>Tasks</th></tr></thead><tbody>
 <tr><td><b>Reading</b></td><td>${SECTIONS.reading.meta}</td><td><a href="/toefl-2026/complete-the-words">Complete the Words</a>, <a href="/toefl-2026/read-in-daily-life">Read in Daily Life</a>, <a href="/toefl-2026/read-an-academic-passage">Read an Academic Passage</a></td></tr>
@@ -916,7 +916,7 @@ ${r.example(p)}
 <h2>How it works</h2>
 <ol><li>Reading and Listening come in two modules. Your module 1 result decides whether module 2 is harder or easier, as on the real test.</li><li>Writing answers are typed; Speaking answers are recorded in your browser.</li><li>At the end you get a report: a band from 1 to 6 for each section and the overall band, the average of the four rounded to the nearest half band. See the <a href="/toefl-2026/score-scale">score scale</a> for CEFR levels and the old 0–120 equivalents.</li><li>Every mistake goes to your list of repeating errors, with the rule behind it.</li></ol>
 <p>Did you take the free ETS practice test on paper? <a href="/toefl-2026/ets-practice-test-score">Check your answers and see an estimated band</a>.</p>
-<p>Short on time? Take one section at a time from the <a href="/app#/tests">tests page</a>, or practise a single task type from the <a href="/toefl-2026">format guide</a>. Only one skill today: <a href="/toefl-2026/writing-practice-test">23-minute Writing test</a> or <a href="/toefl-2026/speaking-practice">Speaking practice</a>.</p>`;
+<p>Short on time? Take one section at a time from the <a href="/app#/tests">tests page</a>, or practise a single task type from the <a href="/toefl-2026">format guide</a>. Only one skill today: <a href="/app#/test/pt1?section=reading">Reading</a>, <a href="/app#/test/pt1?section=listening">Listening</a>, <a href="/toefl-2026/writing-practice-test">23-minute Writing test</a> or <a href="/toefl-2026/speaking-practice">Speaking practice</a>.</p>`;
   writeFileSync('toefl-2026/practice-test.html', page({ path: PT, slug: 'practice-test', title: 'Free TOEFL iBT 2026 Practice Test: Full, Adaptive, Scored 1–6 | 6climb', desc: 'Take a full TOEFL iBT 2026 practice test free, no signup: all 12 task types, adaptive Reading and Listening, Writing and Speaking feedback, and a score report on the 1–6 scale.', crumbs: [['6climb', '/'], HUB, ['Free practice test', PT]], body, faq, published: '2026-12-21', updated: CHECKER, alt: TEST, sources: [ETS.content, ETS.scores, ETS.spec] }));
   out.unshift(PT);
 }
@@ -959,7 +959,7 @@ document.getElementById('go').addEventListener('click', () => {
   const g = (slug, name) => `<a href="/ru/toefl-2026/${slug}">${name}</a>`;
   const faq = [
     ['Где пройти пробный TOEFL 2026 бесплатно?', 'На 6climb есть полный пробный тест в формате 2026 года: бесплатно и без регистрации. Свои бесплатные пробные тесты публикует и ETS, их тоже обязательно реши.'],
-    ['Сколько длится пробный тест?', 'На 6climb около 90 минут. На настоящий экзамен вместе с инструкциями ETS советует закладывать около двух часов.'],
+    ['Сколько длится пробный тест?', 'На 6climb около 75 минут. На настоящий экзамен вместе с инструкциями ETS советует закладывать около двух часов.'],
     ['Можно пройти только одну секцию?', 'Да. Reading, Listening, Writing и Speaking можно пройти по отдельности на <a href="/app#/tests">странице тестов</a>.'],
     ['Пробный тест адаптивный, как настоящий?', 'Да. В Reading и Listening по два модуля, и от первого зависит, будет второй легче или сложнее.'],
     ['Насколько точный балл?', 'Это тренировочная оценка по той же шкале 1–6. Writing и Speaking оцениваются по критериям ETS, а в спорных случаях балл округляется вниз. Официальный балл ставит только ETS.'],
@@ -969,7 +969,7 @@ document.getElementById('go').addEventListener('click', () => {
 <p class="lead">Полный пробный тест в новом формате, который действует с 21 января 2026 года: четыре секции, все 12 типов заданий, адаптивные Reading и Listening и балл по шкале 1–6. Бесплатно, без регистрации, прямо в браузере.</p>
 <p class="small"><a href="${TEST.en}" hreflang="en" lang="en">This page in English</a></p>
 <p><a class="btn" href="/app?from=ru-practice-test#/practice/writing_sentence">Попробуй одно задание: 10 предложений, около 6 минут</a></p>
-<div class="cta"><p><b>Пройди полный тест сейчас, бесплатно.</b> Около 90 минут, остановиться можно после любой секции. Задания на английском, как на экзамене.</p><a class="btn" href="/app#/test/pt1">Начать тест</a></div>
+<div class="cta"><p><b>Пройди полный тест сейчас, бесплатно.</b> Около 75 минут, остановиться можно после любой секции. Задания на английском, как на экзамене.</p><a class="btn" href="/app#/test/pt1">Начать тест</a></div>
 <h2>Что внутри</h2>
 <div class="wide"><table><thead><tr><th>Секция</th><th>На экзамене</th><th>Задания</th></tr></thead><tbody>
 <tr><td><b>Reading</b></td><td>${SEC_RU.reading}</td><td>${g('complete-the-words', 'Complete the Words')}, ${g('read-in-daily-life', 'Read in Daily Life')}, ${g('read-an-academic-passage', 'Read an Academic Passage')}</td></tr>
@@ -983,7 +983,7 @@ document.getElementById('go').addEventListener('click', () => {
 <p>В конце будет балл от 1 до 6 за каждую секцию и общий: среднее четырёх, округлённое до половины балла. Перевести его в старые 0–120 можно в <a href="${SCALE.ru}">калькуляторе баллов</a>.</p>
 <ul><li><b>Начни с самой слабой секции.</b> Общий балл это среднее, поэтому рост в любой секции весит одинаково, а в слабой ошибок больше.</li><li><b>Посмотри на тип задания, а не только на секцию.</b> Письмо и дискуссия входят в одну секцию Writing, но ошибки в них разные.</li><li><b>Разбери каждую ошибку.</b> Они попадут в список, и ты увидишь, какие повторяются.</li><li><b>Не проходи тот же тест на следующий день.</b> Ты вспомнишь ответы, и балл ничего не покажет. Сначала потренируй отдельные задания.</li></ul>
 <p>Не знаешь, что это за задания? Сначала прочитай <a href="${FORMAT.ru}">гид по новому формату</a>.</p>`;
-  writeFileSync('ru/toefl-2026/practice-test.html', page({ path: TEST.ru, slug: 'ru-practice-test', lang: 'ru', published: '2026-12-22', updated: '2026-12-22', alt: TEST, title: 'Пробный тест TOEFL 2026 бесплатно онлайн, без регистрации | 6climb', desc: 'Пройди полный пробный TOEFL iBT 2026 бесплатно и без регистрации: все 12 типов заданий, адаптивные Reading и Listening, балл по шкале 1–6. Около 90 минут.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru], ['Пробный тест', TEST.ru]], body, faq, sources: [ETS.content, ETS.scores, ETS.spec] }));
+  writeFileSync('ru/toefl-2026/practice-test.html', page({ path: TEST.ru, slug: 'ru-practice-test', lang: 'ru', published: '2026-12-22', updated: '2026-12-22', alt: TEST, title: 'Пробный тест TOEFL 2026 бесплатно онлайн, без регистрации | 6climb', desc: 'Пройди полный пробный TOEFL iBT 2026 бесплатно и без регистрации: все 12 типов заданий, адаптивные Reading и Listening, балл по шкале 1–6. Около 75 минут.', crumbs: [['6climb', '/ru'], ['Формат TOEFL 2026', FORMAT.ru], ['Пробный тест', TEST.ru]], body, faq, sources: [ETS.content, ETS.scores, ETS.spec] }));
   ruOut.unshift(TEST.ru);
 }
 

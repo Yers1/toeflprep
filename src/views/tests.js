@@ -2,6 +2,7 @@ import { html, mount, $, on, fmtDate, toast } from '../core/ui.js';
 import { attempts, externalTests, addExternalTest, deleteExternalTest } from '../core/store.js';
 import { SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
+import { sectionMinutes } from '../core/testmodel.js';
 import { testLocked } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { summary } from './official.js';
@@ -35,7 +36,7 @@ export default function tests(outlet, params, query = {}) {
             ${SECS.map((s) => html`
               <article class="sp-card">
                 <h3><span class="sec-dot sec-${s}"></span>${SECTIONS[s].name}</h3>
-                <p class="muted small">${SECTIONS[s].minutes} min · ${SECTIONS[s].blurb}</p>
+                <p class="muted small">${sectionMinutes(TESTS[0], s)} min · ${SECTIONS[s].blurb}</p>
                 <ul class="sec-tests">${TESTS.map((t, k) => {
                   const best = done.filter((a) => a.setId === t.id && a.section === s).map((a) => a.score?.band).filter((b) => b != null);
                   return html`<li><a href="#/test/${t.id}?section=${s}">${SECTIONS[s].name} Test ${k + 1}${testLocked(k) ? ' 🔒' : ''}</a>${best.length ? html`<span class="chip chip-good">${fmtBand(Math.max(...best))}</span>` : html`<span class="muted small">new</span>`}</li>`;
@@ -56,9 +57,9 @@ export default function tests(outlet, params, query = {}) {
                   ${testLocked(k) ? html`<span class="chip">Pro</span>` : best.length ? html`<span class="chip chip-good">Best ${fmtBand(Math.max(...best))}</span>` : html`<span class="chip">New</span>`}
                 </div>
                 <p class="muted">${t.description}</p>
-                <ul class="test-sections">${SECS.map((s) => html`<li><span class="sec-dot sec-${s}"></span>${SECTIONS[s].name} <span class="muted small">${SECTIONS[s].minutes} min</span></li>`)}</ul>
+                <ul class="test-sections">${SECS.map((s) => html`<li><span class="sec-dot sec-${s}"></span>${SECTIONS[s].name} <span class="muted small">${sectionMinutes(t, s)} min</span></li>`)}</ul>
                 <div class="row gap-s wrap">
-                  <a class="btn btn-primary" href="#/test/${t.id}">Start full test (~90 min)</a>
+                  <a class="btn btn-primary" href="#/test/${t.id}">Start full test (~${SECS.reduce((n, s) => n + sectionMinutes(t, s), 0)} min)</a>
                   ${mine[0] ? html`<a class="btn btn-ghost" href="#/report/${mine[0].id}">Last report</a>` : ''}
                 </div>
               </article>`;

@@ -3,7 +3,7 @@
 // Blocks are addressed by refs like "reading.m1.2" or "listening.hard.0.3"
 // (the last number selects one prompt inside a Listen-and-Choose set).
 
-import { TASKS } from '../tasks/index.js';
+import { TASKS, SECTIONS } from '../tasks/index.js';
 import { objectiveSectionBand, writingBand, rubricToBand, overallBand, roundHalf } from './scoring.js';
 
 export const SECTION_ORDER = ['reading', 'listening', 'writing', 'speaking'];
@@ -28,6 +28,16 @@ export function readingBlockTime(block) {
 export function moduleTime(test, section, key) {
   if (section !== 'reading') return MODULE_TIME[section][key];
   return moduleBlocks(test, section, key).reduce((s, b) => s + readingBlockTime(b), 0);
+}
+
+// The most minutes a section of THIS test can take. Reading runs on its own clock. In Listening the clock stops
+// while audio plays, so the recordings are added: 2.5 words a second, measured on our clips with their pauses.
+export function sectionMinutes(test, section) {
+  if (section !== 'reading' && section !== 'listening') return SECTIONS[section].minutes;
+  const words = (b) => (b.item.lines || b.item.items || []).reduce((n, l) => n + (l.text || l.prompt).split(/\s+/).length, 0);
+  const secs = (key) => moduleTime(test, section, key)
+    + (section === 'listening' ? moduleBlocks(test, section, key).reduce((n, b) => n + words(b), 0) / 2.5 : 0);
+  return Math.ceil((secs('m1') + Math.max(secs('easy'), secs('hard'))) / 60);
 }
 
 export function moduleBlocks(test, section, key) {

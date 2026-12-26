@@ -35,7 +35,7 @@ export function lockScreen(what, back, isTest = false) {
         <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <h1>${what} is ${isTest ? 'ready for you' : 'part of Pro'}</h1>
         ${proEnded()}
-        ${isTest ? html`<p>New questions in all 4 sections, about 90 minutes, with a band for each section.</p>
+        ${isTest ? html`<p>New questions in all 4 sections, about 75 minutes, with a band for each section.</p>
         <p>Pro opens it now, plus every practice set and unlimited AI checks: ${PRO_OFFER.price}, one payment, nothing renews.</p>` : html`<p>The free plan opens the first ${FREE_SETS} sets of every task type, mock test 1, all ETS practice tests and the start of the course. Pro opens everything and removes the AI check limit — ${PRO_OFFER.price}, one payment.</p>`}
         <p class="row gap-s wrap">
           <a class="btn btn-primary" href="${pro}">Get Pro${isTest ? ' · $2.99' : ''}</a>

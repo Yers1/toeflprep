@@ -203,6 +203,8 @@ export default async function proView(outlet, params, query) {
     // comes back as a code on this device and can be saved to an account after.
     try {
       const { url, session } = await (await fetch(`/api/pro?buy=1&json=1${code ? `&code=${code}` : ''}`)).json();
+      // The page may already be at ?promo=invalid: going there again changes nothing, so say it here.
+      if (url.endsWith('?promo=invalid')) { lock(false); return toast('This promo code was not found or has expired. Check the spelling, or buy without a code.', 'error'); }
       if (url.startsWith('https:')) { // a real checkout, not FREE14 or a wrong promo code
         rememberCheckout(session);
         track('checkout_opened', { signed_in: !!currentUser() });

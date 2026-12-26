@@ -102,7 +102,7 @@ const { SECTIONS } = await import('../src/tasks/index.js');
 const testWall = mount({}, lockScreen('Practice Test 2', '#/tests', true)).innerHTML;
 assert.match(testWall, /Practice Test 2 is ready for you/);
 assert.match(testWall, /href="#\/pro\?buy=1&amp;keepScroll=1">Get Pro · \$2\.99</);
-assert.match(testWall, /all 4 sections, about 90 minutes/);
+assert.match(testWall, /all 4 sections, about 75 minutes/);
 const mins = Object.values(SECTIONS).map((s) => s.minutes);
 assert.deepEqual([mins.length, mins.reduce((a, b) => a + b)], [4, 90], 'the numbers on the locked test page');
 const wall = mount({}, lockScreen('Set 3', '#/practice')).innerHTML;

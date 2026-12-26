@@ -81,7 +81,7 @@ function latest(all) {
 }
 
 const testCard = (done) => html`<section class="card plan-card b-test" data-block="test">${icon('tests')}<p><strong>${done ? 'Practice tests' : 'Practice Test 1'}</strong>
-  <span>${done ? 'Full tests or one section at a time' : 'All four sections and a score report, about 90 minutes'}</span></p><a class="btn btn-ghost" href="${done ? '#/tests' : '#/test/pt1'}">${done ? 'Open' : 'Start free'}</a></section>`;
+  <span>${done ? 'Full tests or one section at a time' : 'All four sections and a score report, about 75 minutes'}</span></p><a class="btn btn-ghost" href="${done ? '#/tests' : '#/test/pt1'}">${done ? 'Open' : 'Start free'}</a></section>`;
 
 // Phones only: on a computer all of these are in the menu on the left.
 const TOOLS = [['drill', 'Listening Drill', 'Hear a sentence, type it'], ['practice', 'All tasks', 'All 12 task types of the test'], ['flashcards', 'Flashcards', 'Words for the test'], ['official', 'ETS tests', 'Official tests, checked here']];

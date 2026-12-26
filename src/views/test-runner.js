@@ -10,10 +10,13 @@ import { TESTS } from '../../content/index.js';
 import { testLocked, lockScreen } from '../core/access.js';
 import { track } from '../core/track.js';
 import {
-  SECTION_ORDER, moduleTime, readingBlockTime, ROUTE_THRESHOLD, moduleBlocks, productiveBlocks,
+  SECTION_ORDER, moduleTime, sectionMinutes, readingBlockTime, ROUTE_THRESHOLD, moduleBlocks, productiveBlocks,
   questionCount, gradeObjective, scoreTest, testSummaryBand,
 } from '../core/testmodel.js';
 import { sessionAudio } from './session-audio.js';
+
+// Some Firefox versions list speech recognition but never start it, so the feature check alone is not enough (Dec 2026).
+const DEAF = !support.asr || /firefox/i.test(navigator.userAgent);
 
 const DIRECTIONS = {
   reading: 'In this section you will read texts from academic and daily-life contexts and answer questions. The section has two modules. The second module is chosen based on your performance in the first.',
@@ -135,10 +138,7 @@ export default function testRunner(outlet, { id }, query) {
 
   // ------------------------------------------------------------ intro ---
   async function intro() {
-    // Reading runs on this test's own clock, shorter than the 30 minutes of the exam.
-    const mins = (s) => (s === 'reading'
-      ? Math.ceil((moduleTime(test, s, 'm1') + Math.max(...['easy', 'hard'].map((k) => moduleTime(test, s, k)))) / 60)
-      : SECTIONS[s].minutes);
+    const mins = (s) => sectionMinutes(test, s); // this test's own time: Reading and Listening are shorter than on the exam
     const minutes = sections.reduce((sum, s) => sum + mins(s), 0);
     const old = saved();
     const next = old && sections.find((s) => !sectionDone(old, s));
@@ -150,7 +150,7 @@ export default function testRunner(outlet, { id }, query) {
           ${sections.includes('speaking') ? html`<li>${full ? 'Speaking comes last and needs' : 'You need'} a microphone.</li>` : ''}
           ${sections.includes('reading') ? html`<li>Reading: you can go back inside a module, but not to Module 1 from Module 2.</li>` : ''}
           ${sections.some((s) => s !== 'reading') ? html`<li>${full ? 'Other sections: you' : 'You'} cannot go back, as on the real test.</li>` : ''}
-          ${sections.includes('speaking') && !support.asr ? html`<li class="warn">This browser cannot turn speech into text, so Speaking gets no score here. Use Chrome or Edge.</li>` : ''}
+          ${sections.includes('speaking') && DEAF ? html`<li class="warn">Speaking may get no score in this browser: it often cannot turn speech into text. Use Chrome or Edge.</li>` : ''}
         </ul>
       </div>`;
     await screen(html`
@@ -344,7 +344,14 @@ export default function testRunner(outlet, { id }, query) {
 
   async function runLinear(section) {
     if (sectionDone(detail, section)) return;
-    await screen(html`<p class="eyebrow">Section</p><h2>${SECTIONS[section].name}</h2><p>${DIRECTIONS[section]}</p>`, { button: 'Continue' });
+    const deaf = section === 'speaking' && DEAF;
+    const go = await screen(html`<p class="eyebrow">Section</p><h2>${SECTIONS[section].name}</h2><p>${DIRECTIONS[section]}</p>
+      ${deaf ? html`<p class="notice"><b>You may get no score here.</b> This browser often cannot turn speech into text. For a score, open 6climb.com in Chrome or Edge and take Speaking there${full ? ' as a separate section' : ''}.</p>` : ''}`, {
+      button: 'Continue',
+      after: deaf && full ? html`<p><button class="link-btn js-skip" type="button">Finish without Speaking</button></p>` : '',
+      setup: (done) => $('.js-skip', stage)?.addEventListener('click', () => done('skip')),
+    });
+    if (go === 'skip') { detail.sections = detail.sections.filter((s) => s !== section); return; }
     if (section === 'speaking' && !aborted) {
       for (let ok = false; !ok && !aborted;) {
         try { await getMic(); ok = true; } catch (err) {
