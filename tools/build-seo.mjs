@@ -13,6 +13,7 @@ const PUBLISHED = '2026-12-06';
 // Change by hand, only after the guides' text changes and the facts are checked against ETS again.
 const UPDATED = '2026-12-06';
 const NEW_PATTERN = '2026-12-22'; // the format hub and Write an Email
+const RETITLED = '2026-12-27'; // the 12 English task guides and the score scale: titles and questions from Google suggestions
 const CHECKER = '2026-12-23'; // the email checker, the ETS answer sheet and two retitled guides
 const SECTION_PAGES = '2026-12-25'; // Speaking practice and the Writing practice test
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
@@ -50,6 +51,7 @@ const TASKS = [
   // ── Reading ─────────────────────────────────────────────────────────
   {
     slug: 'complete-the-words', id: 'reading_ctw', section: 'reading', name: 'Complete the Words',
+    ask: [['How much time do you get for Complete the Words?', `ETS doesn't publish a separate time for this task. It gives about 30 minutes for the whole Reading section, and the test adapts, so the time can vary.`]],
     desc: 'TOEFL 2026 Complete the Words: a short academic paragraph with the second half of about 10 words missing. Format, how it works, an example with answers and tips.',
     intro: 'Complete the Words is the first Reading task of the new TOEFL iBT. You see a short academic paragraph. The first sentence is complete; after that, about ten words have their second half removed, and you type the missing letters. It checks vocabulary, spelling and grammar in context at the same time.',
     format: [['Text', 'Academic paragraph of 70–100 words'], ['Gaps', 'About 10 words, second half of each word missing'], ['Answer', 'Type the missing letters'], ['Scoring', 'Machine-scored']],
@@ -99,6 +101,7 @@ ${mcq('What can be inferred about white roofs?', ['They work equally well in eve
   // ── Listening ───────────────────────────────────────────────────────
   {
     slug: 'listen-and-choose-a-response', id: 'listening_response', section: 'listening', name: 'Listen and Choose a Response',
+    ask: [['Can you hear the audio again in Listen and Choose a Response?', `ETS says recordings are played once, so you can't replay them on the test. You can take notes while you listen.`]],
     desc: 'TOEFL 2026 Listen and Choose a Response: hear one line and pick the most natural reply. How indirect answers work, an example with explanation, and tips.',
     intro: 'In Listen and Choose a Response you hear one short line, a question or a comment, and choose the reply that fits best. It sounds easy, but the correct answer is often indirect, the way people really talk: “I’m on the last chapter” instead of “No, not yet”.',
     format: [['Audio', 'One spoken line, heard once'], ['Answer', 'Choose the most natural reply'], ['Skills', 'Indirect answers, tone, speaker’s intent'], ['Scoring', 'Machine-scored']],
@@ -114,6 +117,7 @@ ${mcq('Choose the best response.', ['The seminar room is on the third floor.', '
   },
   {
     slug: 'listen-to-a-conversation', id: 'listening_conversation', section: 'listening', name: 'Listen to a Conversation',
+    ask: [['Can you replay the audio in Listen to a Conversation?', `ETS says recordings are played once, so you can't replay them on the test. You can take notes while you listen.`]],
     desc: 'TOEFL 2026 Listen to a Conversation: a short campus or daily-life dialogue with 2 questions. Format, an example transcript with questions, and note-taking tips.',
     intro: 'Listen to a Conversation plays a short dialogue, about ten turns, between two people on campus or in daily life: a student and a professor, two classmates, a customer and an employee. You then answer two questions, usually about why they are talking and what happens next.',
     format: [['Audio', 'Conversation of about 10 turns'], ['Questions', '2, multiple choice'], ['Skills', 'Purpose, key details, speaker attitude'], ['Scoring', 'Machine-scored']],
@@ -130,6 +134,7 @@ ${mcq('What will the student most likely do on Thursday?', ['Hand in the report'
   },
   {
     slug: 'listen-to-an-announcement', id: 'listening_announcement', section: 'listening', name: 'Listen to an Announcement',
+    ask: [['Can you replay the audio in Listen to an Announcement?', `ETS says recordings are played once, so you can't replay them on the test. You can take notes while you listen.`]],
     desc: 'TOEFL 2026 Listen to an Announcement: a campus or classroom announcement with 2 questions about key information and changes. Example and tips.',
     intro: 'Listen to an Announcement plays one speaker making a campus or classroom announcement: a schedule change, a new rule, an event. You answer two questions about the key information and what listeners need to do.',
     format: [['Audio', 'One speaker, campus or classroom announcement'], ['Questions', '2, multiple choice'], ['Skills', 'Key information, changes, instructions'], ['Scoring', 'Machine-scored']],
@@ -146,6 +151,7 @@ ${mcq('What are students asked to do?', ['Sign up again online', 'Bring their st
   },
   {
     slug: 'listen-to-an-academic-talk', id: 'listening_academic', section: 'listening', name: 'Listen to an Academic Talk',
+    ask: [['Can you replay the audio in Listen to an Academic Talk?', `ETS says recordings are played once, so you can't replay them on the test. You can take notes while you listen.`]],
     desc: 'TOEFL 2026 Listen to an Academic Talk: a short lecture with 4 questions on main idea, examples and organization. Example transcript, questions and tips.',
     intro: 'Listen to an Academic Talk is a short lecture by a professor on a university topic, much shorter than the lectures on the old TOEFL. You answer four questions about the main idea, the examples the speaker uses, how the talk is organized and what can be inferred.',
     format: [['Audio', 'Short academic lecture, one speaker'], ['Questions', '4, multiple choice'], ['Skills', 'Main idea, examples, organization, inference'], ['Scoring', 'Machine-scored']],
@@ -163,6 +169,7 @@ ${mcq('Why does the professor mention warblers?', ['To give an example of the th
   // ── Writing ─────────────────────────────────────────────────────────
   {
     slug: 'build-a-sentence', id: 'writing_sentence', section: 'writing', name: 'Build a Sentence',
+    ask: [['What is the time limit for Build a Sentence?', `ETS gives a time for the whole Writing section, about 23 minutes, and not for this task alone. The email takes 7 minutes and the discussion post 10, so about 6 minutes are left for the 10 sentences.`]],
     desc: 'TOEFL 2026 Build a Sentence: put word tiles in order to answer a short message. 10 items in about 6 minutes. Format, worked examples, the grammar it tests and tips.',
     intro: 'Build a Sentence is the first Writing task. Someone writes you a short message, and you answer it by putting word tiles in the right order. Some items contain an extra tile that does not belong. It mostly tests word order: questions, embedded questions (“Do you know where…”), negatives and tenses.',
     format: [['Items', '10'], ['Time', 'About 6 minutes for all 10 (an estimate: ETS gives only the section total)'], ['Answer', 'Drag word tiles into order; some items have an extra tile'], ['Scoring', 'Machine-scored, right or wrong per item']],
@@ -179,7 +186,8 @@ ${mcq('Why does the professor mention warblers?', ['To give an example of the th
   },
   {
     slug: 'write-an-email', id: 'writing_email', section: 'writing', name: 'Write an Email',
-    title: 'TOEFL 2026 Write an Email: 4 Samples, Template & Tips | 6climb', updated: NEW_PATTERN,
+    ask: [['How many words should a TOEFL email have?', `The ETS practice test gives no word count. It asks you to write as much as you can in complete sentences. Cover all three points first, then add detail.`]],
+    title: 'TOEFL 2026 Write an Email: 4 Samples, Template & Tips | 6climb',
     desc: 'Four TOEFL 2026 Write an Email samples with notes, a simple template, the scoring criteria in plain words and free practice. 7 minutes, three points, scored 0–5.',
     intro: 'In Write an Email you get a short situation from university or daily life and three points your email must cover: explain something, ask for something, suggest something. You have 7 minutes. The email is scored on a 0–5 scale for how well it achieves its purpose, its language and its tone.',
     format: [['Items', '1 email'], ['Time', '7 minutes'], ['Task', 'A situation plus 3 points you must cover'], ['Scoring', '0–5 by the ETS rubric']],
@@ -215,6 +223,8 @@ ${rubric([['5', 'Fully successful: clear, effective, consistent control of langu
   },
   {
     slug: 'academic-discussion', id: 'writing_discussion', section: 'writing', name: 'Academic Discussion',
+    title: 'TOEFL Academic Discussion 2026: Sample Answer & Practice | 6climb',
+    ask: [['How many words should an Academic Discussion post have?', `ETS says an effective response has at least 100 words. You have 10 minutes to write it.`]],
     desc: 'TOEFL 2026 Writing for an Academic Discussion: 10 minutes, 100+ words, scored 0–5. The scoring criteria explained, a model answer and a simple structure.',
     intro: 'Writing for an Academic Discussion shows you an online class discussion: a professor asks a question and two students reply. You write your own post in 10 minutes, giving your opinion and supporting it. ETS recommends at least 100 words.',
     format: [['Items', '1 post'], ['Time', '10 minutes'], ['Length', '100+ words recommended'], ['Scoring', '0–5 by the ETS rubric']],
@@ -233,7 +243,8 @@ ${rubric([['5', 'Relevant, very clear contribution; well-developed explanations 
   },
   // ── Speaking ────────────────────────────────────────────────────────
   {
-    slug: 'listen-and-repeat', id: 'speaking_repeat', section: 'speaking', name: 'Listen and Repeat', updated: CHECKER,
+    slug: 'listen-and-repeat', id: 'speaking_repeat', section: 'speaking', name: 'Listen and Repeat',
+    ask: [['What is the rubric for Listen and Repeat?', `Each of the 7 sentences is scored from 0 to 5. ETS looks at how accurately and how clearly you repeat the sentence.`]],
     title: 'TOEFL 2026 Listen and Repeat Practice: Free Audio, Scoring & Tips | 6climb',
     desc: 'TOEFL 2026 Listen and Repeat: hear 7 sentences and repeat each one exactly, no preparation time. How it is scored 0–5, examples and tips to remember long sentences.',
     intro: 'Listen and Repeat is the first Speaking task. You are in one setting, for example a campus library, and hear seven sentences, one at a time, that get gradually longer. After each one you repeat it as exactly as you can. There is no preparation time.',
@@ -251,7 +262,8 @@ ${rubric([['5', 'Exact repetition, fully intelligible'], ['4', 'Meaning kept wit
     ],
   },
   {
-    slug: 'take-an-interview', id: 'speaking_interview', section: 'speaking', name: 'Take an Interview', updated: CHECKER,
+    slug: 'take-an-interview', id: 'speaking_interview', section: 'speaking', name: 'Take an Interview',
+    ask: [['How long do you have to answer in Take an Interview?', `You have 45 seconds for each of the 4 questions, and no preparation time.`]],
     title: 'TOEFL 2026 Take an Interview: Practice Questions, Sample Answer & Tips | 6climb',
     desc: 'TOEFL 2026 Take an Interview: 4 questions on one topic, 45 seconds each, no preparation. The four scoring criteria, a sample answer structure and tips.',
     intro: 'In Take an Interview an interviewer asks you four questions on one topic. The questions move from personal (“How do you usually study?”) to more abstract (“Should schools ban phones?”). You answer each one for 45 seconds with no preparation time.',
@@ -383,8 +395,9 @@ const out = [];
 for (const t of TASKS) {
   const sec = SECTIONS[t.section];
   const siblings = TASKS.filter((x) => x !== t);
-  const body = `<h1>TOEFL 2026 ${t.name}: format, example and tips</h1>
+  const body = `<h1>TOEFL 2026 ${t.name}: practice, example and tips</h1>
 <p class="lead">${t.intro}</p>
+<p><a class="btn" href="/app?from=${t.slug}#/practice/${t.id}">Start free ${t.name} practice</a></p>
 <p class="small"><a href="/ru/toefl-2026/${t.slug}" hreflang="ru" lang="ru">Этот гайд на русском</a></p>
 <h2>Format</h2>
 <table><tbody><tr><th>Section</th><td>${sec.name} (${sec.meta})</td></tr>${t.format.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
@@ -403,10 +416,11 @@ ${cta(t)}
   const faq = [
     [`What is ${t.name} on the TOEFL iBT 2026?`, t.intro],
     [`What is the format of ${t.name}?`, `${t.name} is part of the ${sec.name} section (${sec.meta}). ${t.format.map(([k, v]) => `${k}: ${v}`).join('. ')}.`],
+    ...(t.ask || []),
     [`How is ${t.name} scored?`, (t.scoring.match(/<p>(.*?)<\/p>/s) || [, t.scoring])[1].replace(/\s*In short:\s*$/, '').replace(/:\s*$/, '.')],
-    [`Where can I practise ${t.name} for free?`, `On 6climb: free ${t.name} sets in the real test format, no signup. <a href="/app#/practice/${t.id}">Start practising</a>.`],
+    [`Where can I practice ${t.name} for free?`, `On 6climb: free ${t.name} sets in the real test format, no signup. <a href="/app#/practice/${t.id}">Start practising</a>.`],
   ];
-  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, updated: t.updated, title: t.title || `TOEFL 2026 ${t.name}: Format, Example & Tips | 6climb`, desc: t.desc, crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, updated: RETITLED, title: t.title || `Free TOEFL ${t.name} Practice 2026: Example & Tips | 6climb`, desc: /practice/.test(t.desc) ? t.desc : t.desc.replace(/^TOEFL 2026 [^:]+:/, `Free TOEFL ${t.name} practice, no signup:`), crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
   out.push(path);
 }
 
@@ -504,7 +518,12 @@ function calc() {
 for (const id of ['r', 'l', 'w', 's']) $(id).addEventListener('change', calc);
 calc();
 </script>`;
-  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', title: 'TOEFL 2026 Score Scale 1–6: CEFR, Old 0–120 Conversion & Calculator | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body, alt: SCALE, sources: [ETS.scores, ETS.content] }));
+  writeFileSync('toefl-2026/score-scale.html', page({ path: '/toefl-2026/score-scale', slug: 'score-scale', updated: RETITLED, title: 'TOEFL Score Conversion 2026: 1–6 to 0–120 & CEFR | 6climb', desc: 'The TOEFL iBT 2026 band scale explained: what 1–6 means, CEFR levels, comparable old 0–120 and section 0–30 scores, and a calculator for your overall band.', crumbs: [['6climb', '/'], HUB, ['Score scale', '/toefl-2026/score-scale']], body, alt: SCALE, sources: [ETS.scores, ETS.content], faq: [
+    ['How do I convert an old TOEFL score to the new 1–6 scale?', 'Find your old total in the last column of the table and read the band on the left. For example, a total of 95 to 106 matches band 5, and 86 to 94 matches band 4.5. These are comparable scores published by ETS.'],
+    ['What is a TOEFL score of 100 on the new scale?', 'A total of 100 on the old scale is comparable to band 5, which is CEFR level C1.'],
+    ['Which TOEFL score is C1?', 'Bands 5 and 5.5 match CEFR level C1. On the old scale that is a total of 95 to 113.'],
+    ['How is the overall TOEFL score calculated?', 'It is the average of the four section bands, rounded to the nearest 0.5. For example, 5.5, 5, 5 and 4 average 4.875, which rounds to 5.'],
+  ] }));
   out.splice(1, 0, '/toefl-2026/score-scale');
 }
 
@@ -1165,7 +1184,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${/^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);
