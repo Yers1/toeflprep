@@ -2,6 +2,7 @@
 import { html, mount, $, toast, confirmDialog } from '../core/ui.js';
 import { settings, updateSettings, resetAll, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { explainLang } from '../core/ai.js';
+import { EXPLAIN } from '../shared/prompt.js';
 import { loadVoices, speak, support } from '../core/audio.js';
 import { ready, currentUser, signOut, deleteCloud } from '../core/account.js';
 import { googleButton, goGoogle } from './sign-in.js';
@@ -51,7 +52,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
       <form class="card set-rows js-prefs" autocomplete="off">
         <h2>Preferences</h2>
         <div class="pref"><p><strong>Explain my mistakes in</strong><span>The rule under each correction</span></p>
-          ${choice('explainLang', 'Explain my mistakes in', [['ru', 'Русский'], ['en', 'English']], explainLang())}</div>
+          ${choice('explainLang', 'Explain my mistakes in', [['en', 'English'], ...Object.entries(EXPLAIN).map(([id, [name]]) => [id, name])], explainLang())}</div>
         <div class="pref"><p><strong>Theme</strong></p>
           ${choice('theme', 'Theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'Auto']], st.theme)}</div>
         <div class="pref"><p><strong>Audio speed</strong><span>1.00 is the original recording</span></p>

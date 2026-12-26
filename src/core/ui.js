@@ -7,6 +7,9 @@ export function raw(value) {
   return { [RAW]: String(value ?? '') };
 }
 
+// For <bdi dir>: an Arabic rule often opens with an English word, and dir="auto" would then read it left to right.
+export const dirOf = (s) => (/[\u0600-\u06ff]/.test(s) ? 'rtl' : 'ltr');
+
 export function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

@@ -7,6 +7,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { OFFICIAL_TESTS } from '../src/data/official.js';
 import etsWriting from '../content/bank/ets_writing.js';
+import { TEST_PAGES } from './test-pages.mjs';
 
 const SITE = 'https://6climb.com';
 const PUBLISHED = '2026-12-06';
@@ -301,10 +302,10 @@ const BANDS = [
 const CSS = `:root{--bg:#f5f7fb;--card:#fff;--ink:#031f42;--text:#3a4a63;--muted:#556377;--line:#e3e8f1;--blue:#1f5fb0;--soft:#dbe7f8;--mint:#00e2c5;--mint-ink:#00695a;--ok:#e3f8f2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.65 Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--blue);text-underline-offset:.2em}h1,h2,h3{color:var(--ink);line-height:1.2;text-wrap:balance}h1{font-size:clamp(1.9rem,1.3rem + 2.4vw,2.8rem);letter-spacing:-.03em;margin:.3rem 0 1rem}h2{font-size:1.45rem;letter-spacing:-.02em;margin:2.4rem 0 .8rem}
-html{scroll-padding-top:84px}.top{position:sticky;top:0;z-index:5;padding:10px 0;pointer-events:none}.row{width:min(828px,100% - 32px);margin:0 auto;padding:5px 5px 5px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:32px;background:var(--card);pointer-events:auto;box-shadow:0 14px 34px -18px rgba(0,0,0,.35)}.logo,.row nav{display:flex;align-items:center;min-height:48px}.logo{gap:8px;font-weight:800;color:var(--ink);text-decoration:none;font-size:1.15rem;letter-spacing:-.03em}.row nav{font-size:.95rem;font-weight:600}.row nav a{color:var(--text);text-decoration:none;line-height:40px;padding:0 1rem;border-radius:20px}.row nav a:hover,.row nav .btn{color:var(--ink)}.row nav .btn{line-height:48px;border-radius:24px;padding:0 1.3rem}
+html{scroll-padding-top:84px}.top{position:sticky;top:0;z-index:5;padding:10px 0;pointer-events:none}.row{width:min(828px,100% - 32px);margin:0 auto;padding:5px;padding-inline-start:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:32px;background:var(--card);pointer-events:auto;box-shadow:0 14px 34px -18px rgba(0,0,0,.35)}.logo,.row nav{display:flex;align-items:center;min-height:48px}.logo{gap:8px;font-weight:800;color:var(--ink);text-decoration:none;font-size:1.15rem;letter-spacing:-.03em}.row nav{font-size:.95rem;font-weight:600}.row nav a{color:var(--text);text-decoration:none;line-height:40px;padding:0 1rem;border-radius:20px}.row nav a:hover,.row nav .btn{color:var(--ink)}.row nav .btn{line-height:48px;border-radius:24px;padding:0 1.3rem}
 .btn{display:inline-block;background:var(--mint);color:var(--ink);font-weight:800;text-decoration:none;padding:.7rem 1.2rem;border-radius:12px}.btn:hover{filter:brightness(.95)}
 main{max-width:860px;margin:0 auto;padding:24px 16px 64px}.crumbs{font-size:.88rem;color:var(--muted)}.crumbs a{color:var(--muted)}.lead{font-size:1.15rem;color:var(--ink)}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem;margin:.6rem 0}th,td{text-align:left;padding:.55rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);color:var(--ink)}.wide{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem;margin:.6rem 0}th,td{text-align:start;padding:.55rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);color:var(--ink)}.wide{overflow-x:auto}
 .passage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}.passage u{text-decoration:none;letter-spacing:.1em;color:var(--blue)}.model{background:var(--ok);border-color:#bfeee2}
 .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}.q ol{margin:.4rem 0}.q li.ok{font-weight:700;color:var(--mint-ink)}.why{color:var(--text);font-size:.97rem;margin:.5rem 0 0}
 .tile{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:.05rem .5rem;margin:.1rem;font-weight:600;color:var(--ink)}
@@ -312,19 +313,25 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:0;list-style:none}.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;text-decoration:none;color:var(--ink);font-weight:700}.grid a span{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
 .small{font-size:.88rem;color:var(--muted)}.calc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.calc label{display:inline-flex;flex-direction:column;margin:0 12px 12px 0;font-weight:700;color:var(--ink);font-size:.92rem}.calc select,.calc input{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:8px;margin-top:4px}.out{font-size:1.2rem;color:var(--ink);margin-top:.4rem}
 footer{max-width:860px;margin:0 auto;padding:0 16px 32px;display:grid;gap:12px;font-size:.92rem}footer>div{border-radius:26px;padding:1.5rem 1.6rem}.contact{background:var(--mint);color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem}.contact p{margin:0;font-weight:700}.contact p a{display:block;color:inherit;font-size:1.35rem;font-weight:800;letter-spacing:-.03em}.contact div{display:flex;flex-wrap:wrap;gap:.45rem}.contact div a{background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;line-height:40px;padding:0 1rem;border-radius:20px}.guides{background:var(--card);display:grid;grid-template-columns:repeat(auto-fit,minmax(8.3rem,1fr));gap:1.2rem 1rem}.guides b{color:var(--ink)}.guides a{display:block;color:var(--text);text-decoration:none;padding:.22rem 0;line-height:1.35}.guides a:hover{color:var(--blue);text-decoration:underline}.legal{margin:0;padding:.4rem 1.6rem 0;font-size:.82rem;color:var(--muted)}.legal a{color:var(--muted)}
+[dir=rtl] :is(h1,h2){letter-spacing:0}
 @media (max-width:640px){.row nav a.hide{display:none}.cta{padding:1.2rem}}`;
 
 const LOGO = '<svg viewBox="12.65 1.70 248.05 108.85" width="91" height="40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M56 2.1L59.7 2.7L63.4 4L66.6 5.8L69.8 8.2L72.4 10.9L74.8 14.5L76.3 17.8L77.3 21.2L77.4 21.9L77.1 22.5L76.5 22.9L61.1 27.2L60.5 27L60.1 26.5L59.3 24L58.6 22.6L57.7 21.5L56.8 20.9L55.5 20.3L54.2 20L49.5 20.1L47.8 20.5L46.2 21L44.9 21.7L43.8 22.5L41.7 24.6L40.1 27.2L39.5 29L31.6 58.3L31 61.3L31 64.2L31.5 67.2L32.6 70.2L34 72.8L35.5 74.5L37.7 76.6L39.5 77.8L42.2 78.9L44.5 79.7L45 80.1L45.2 84.5L45.7 86.8L46.3 89.2L47.7 92.7L48.7 94.3L50.3 96.7L50.5 97.2L50.2 97.8L49.6 98L44 97.8L40.2 97.2L36.6 96.2L31.6 94L29 92.5L25.5 89.9L22.7 87.3L20.3 84.6L18 81.2L16.7 78.9L15.3 75.8L14.2 72.4L13.5 69.4L13 65.4L12.9 61.5L13.2 58.5L14.2 53.5L22.6 22.4L23.9 19.4L24.8 17.5L26.2 15.2L27.8 13.1L30.7 9.9L33.6 7.6L36.3 5.8L40.2 4.1L44.4 2.7L48 2.1L50.5 2zM257.7 48.5L260.4 87.6L260.3 89.7L260 91.2L259.4 92.9L258.3 94.8L257 96.4L256.1 97.2L254.3 98.5L252.4 99.4L250.6 99.9L104.2 110.2L98.9 110.2L94.6 109.8L90.7 109L62.5 101.3L60 100.3L56.5 98L55 96.8L52.9 94.5L51.4 92.3L49.7 88.7L48.9 86L48.5 82.7L48.6 79.1L49.3 75.6L50.2 73L51.1 71.3L53.2 68.2L55.8 65.5L57.6 64.2L59.3 63.1L60.6 62.7L61.6 62.7L62.5 63L63.4 63.9L63.8 65.2L63.8 66.5L63.5 67.2L62 69.1L61.2 71.3L59.5 73.2L58.3 74.9L57.1 77.4L56.6 79.6L56.5 82.4L56.7 83.7L57.1 85.5L58.3 88.1L59.9 90.3L62.1 92.2L64.5 93.5L66.8 94.2L68.5 94.5L70.4 94.5L72.7 94.1L75.2 93.2L77.6 91.7L79.1 90.3L80.1 89L82.9 84.6L84.1 81.8L85.1 79L86 75L86.4 71.8L86.2 70.1L85.8 69L84.5 67.2L84.1 66.3L84.1 65.3L84.6 63.3L84.6 61.2L84.2 58.3L83.3 55.2L83.3 54.2L83.4 53.6L83.9 52.9L84.6 52.3L87.1 51.2L91.2 49.8L95.4 48.8L99.9 48.3L244.8 38.1L247.1 38.2L249.2 38.6L251.6 39.6L253.4 40.9L255.1 42.5L256.1 44L257 46zM214.1 46.7L217.1 90.1L217.6 90.2L227.3 89.4L227.4 89.2L227 84.4L227.2 84.1L227.4 84.2L228.7 86.1L230.2 87.5L231.8 88.4L234.1 89.2L236.2 89.3L238.6 89.1L240.4 88.6L241.9 87.9L243.1 87.1L245.2 85.2L247 82.6L248.3 79.2L248.8 75.8L248.8 71.7L248.3 67.6L247.6 65.2L247 63.5L245.3 60.7L243.4 58.6L242 57.6L240.8 56.9L237.9 55.9L236.4 55.7L234.6 55.7L232.8 56L231.4 56.4L229.2 57.6L227.4 59.5L226.6 60.8L225.9 62.2L225.7 62.4L224.4 46zM153.6 48L151.6 48.5L150.5 49.1L149.6 49.9L149 50.8L148.6 51.6L148.4 52.5L148.4 53.5L148.9 55.2L149.4 56L150.2 56.8L152 57.8L154 58L155.9 57.6L156.9 57.1L157.7 56.3L158.4 55.5L158.9 54.5L159.1 52.8L158.7 50.9L157.6 49.5L156.9 48.9L155.7 48.3zM145.1 51.5L135.1 52.2L134.9 52.3L137.9 95.3L138.1 95.7L148.2 95L148.4 94.8L145.4 51.9zM210.5 62.2L209.5 61L208.6 60.1L207.3 59.3L206.1 58.8L203.4 58.1L200.5 58.1L198 58.7L196.6 59.3L195.1 60.3L193.3 62L192.4 63.5L191.9 65.1L191.6 65.2L190.8 63.5L189.8 62.2L188.7 61.2L187.7 60.5L186.1 59.8L183.7 59.4L181.4 59.5L178.6 60.2L176.5 61.5L174.9 63.2L173.9 64.9L173.4 66.3L173.1 66.5L173 66.3L172.5 60.5L162.8 61.2L165.1 93.7L166.1 93.8L175.4 93L174 73.4L174.1 72.3L174.5 70.8L175.5 69.4L176.9 68.5L178.3 68.2L179.6 68.2L181.2 68.9L182.2 69.9L182.9 71.3L183.2 73.2L184.5 92.4L194.4 91.7L193.1 71L193.6 69.3L194.6 67.9L195.8 67.2L197.5 66.8L199.1 67L200.4 67.7L201.4 68.8L202 70.2L202.3 72.1L203.6 91.1L213.9 90.4L212.4 67.9L211.8 64.8zM159.5 61.4L149.6 62.1L149.2 62.2L151.4 94.1L151.6 94.8L161.8 94.1L161.9 93.9L159.7 62.2zM123.8 64.5L120.6 63.9L117.3 63.9L113.7 64.5L110.8 65.5L108.6 66.8L107.1 67.9L106 69L104.4 71.2L103.1 74L102.2 77.6L102.1 81.2L102.4 84.2L103.3 87.6L104.6 90.5L106.5 93L108.9 95L111.8 96.6L114.1 97.2L117.3 97.7L120.9 97.5L123 97.2L125.1 96.6L127.7 95.4L129.9 93.7L131 92.6L131.9 91.2L133.1 88.8L133.8 86.1L134 83.3L133.9 83.2L124.4 83.8L123.8 86.3L123.4 87.2L122.8 88.1L121.2 89.2L120.3 89.5L119.1 89.7L117.1 89.4L115.8 88.7L114.6 87.4L113.5 85.3L112.9 83.2L112.7 81.1L112.6 79.2L112.9 76.8L113.4 75.2L114.1 74.1L114.8 73.2L116.2 72.3L117.6 71.9L118.9 71.8L120.2 72.1L120.9 72.4L121.8 73L122.7 74L123.9 76.8L133.1 76.2L133.4 76L133 73.3L132.3 71.6L131.4 69.9L130.5 68.7L129.4 67.6L127.4 66L125.4 65zM231.5 64.1L233 64.1L234.1 64.5L235.3 65.2L236.1 66.2L237.1 67.7L237.6 69.1L238 70.9L238.2 73.1L238.1 74.9L237.9 76.3L237.6 77.6L236.8 79.2L235.9 80.2L235 80.8L233.7 81.3L232.4 81.5L231.1 81.3L229.9 80.9L228.9 80.2L228 79.2L227.2 77.8L226.6 76.2L226.3 74.6L226.1 72.4L226.1 70.6L226.4 68.9L226.9 67.6L227.5 66.3L228.4 65.3L229.1 64.8L230.2 64.3zM82.2 71.9L82.7 72.8L82.7 74.1L82.3 76.6L81.1 80.3L79.8 83.1L78.8 84.8L77 87.4L75.6 88.9L73.9 90L72.3 90.7L70.3 91.1L68.7 91.1L66.8 90.7L65 90L63.5 89L62 87.5L61 86L60.3 84.2L59.9 82.3L60 79.8L60.6 78.4L62.3 76.8L63.6 75.1L64.2 73.9L64.8 71.9L65.5 71.2L66.4 70.7L67.4 70.6L71.1 72.2L73.4 72.6L75.3 72.6L76.4 72.4L79.9 71.1L81.1 71.1z"/><path fill="#00c9ae" fill-rule="evenodd" d="M40.5 38.7L40.8 38.3L41.3 38.2L46.3 37.5L51.8 37.4L56.6 37.8L60 38.5L63.7 39.6L67.1 41.1L70.4 43.1L73.5 45.7L76.1 48.6L77.7 51L79.4 54.7L80.5 57.6L81.2 61.2L81.2 62.8L81 64L80.6 65.1L79.9 66.2L79.1 67.2L77.9 68.1L77 68.6L75.4 69.1L74 69.2L72.6 69.1L71.5 68.8L70.2 68.2L68.8 67.1L67.5 65.3L67 63.9L66.2 60.8L65.7 59.4L64.6 57.6L63.8 56.6L62.4 55.3L61 54.4L57.8 53L55.7 52.4L53.2 52L49 51.9L43.8 52.5L38 54L37.1 53.8L36.7 53.3L36.7 52.6z"/></svg>';
 
-const TEST = { en: '/toefl-2026/practice-test', ru: '/ru/toefl-2026/practice-test' };
+const TEST = { en: '/toefl-2026/practice-test', ru: '/ru/toefl-2026/practice-test', ar: '/ar/toefl-2026/practice-test', tr: '/tr/toefl-2026/practice-test' };
 const SCALE = { en: '/toefl-2026/score-scale', ru: '/ru/toefl-2026/score-scale' };
 const taskLinks = (lang) => ['reading', 'listening', 'writing', 'speaking'].map((s) => `<div><b>${s[0].toUpperCase()}${s.slice(1)}</b>${TASKS.filter((t) => t.section === s).map((t) => `<a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026/${t.slug}">${t.name}</a>`).join('')}</div>`).join('\n');
 
 const ORG = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '6climb', url: `${SITE}/`, sameAs: ['https://www.tiktok.com/@6climb', 'https://www.instagram.com/6climb.toefl/', 'https://www.youtube.com/@6climb', 'https://t.me/sixclimb'] };
 
+const RU_LINK = '<a href="/ru" hreflang="ru" lang="ru">На русском</a>';
+const EN_LINK = '<a href="/" hreflang="en" lang="en">In English</a>';
+const MORE = `<a href="${TEST.ar}" hreflang="ar" lang="ar">العربية</a><a href="${TEST.tr}" hreflang="tr" lang="tr">Türkçe</a>`;
 const UI = {
-  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', format: 'Test format', scale: 'Score scale', test: 'Free practice test', ask: 'Question, mistake or idea?', form: 'Feedback form', other: '<a href="/ru" hreflang="ru" lang="ru">На русском</a>', privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
-  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', format: 'Формат теста', scale: 'Калькулятор баллов', test: 'Пробный тест', ask: 'Вопрос, ошибка или идея?', form: 'Форма на сайте', other: '<a href="/" hreflang="en" lang="en">In English</a>', privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
+  en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', format: 'Test format', scale: 'Score scale', test: 'Free practice test', ask: 'Question, mistake or idea?', form: 'Feedback form', other: RU_LINK + MORE, privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
+  ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', format: 'Формат теста', scale: 'Калькулятор баллов', test: 'Пробный тест', ask: 'Вопрос, ошибка или идея?', form: 'Форма на сайте', other: EN_LINK + MORE, privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
+  ar: { updated: 'آخر تحديث', checked: 'المعلومات مطابقة لوثائق ETS الرسمية (الروابط في نهاية الصفحة)', faq: 'أسئلة شائعة', sources: 'المصادر', nav: '<a class="btn" href="/app?from=ar-practice-test">ابدأ مجانًا</a>', home: '/', format: 'نظام الاختبار (بالإنجليزية)', scale: 'حاسبة الدرجات (بالإنجليزية)', test: 'اختبار تجريبي', ask: 'سؤال أو خطأ أو فكرة؟', form: 'نموذج التواصل', other: EN_LINK + RU_LINK + MORE, privacy: 'الخصوصية', legal: '6climb أداة تدريب مستقلة، غير تابعة لـ ETS ولا معتمدة منها. TOEFL وTOEFL iBT علامتان تجاريتان مسجلتان لـ ETS. آخر تحديث' },
+  tr: { updated: 'Güncellendi', checked: 'bilgiler resmî ETS belgeleriyle karşılaştırıldı, bağlantılar sayfanın sonunda', faq: 'Sık sorulan sorular', sources: 'Kaynaklar', nav: '<a class="btn" href="/app?from=tr-practice-test">Ücretsiz başla</a>', home: '/', format: 'Sınav formatı (İngilizce)', scale: 'Puan hesaplayıcı (İngilizce)', test: 'Deneme sınavı', ask: 'Soru, hata veya fikir?', form: 'İletişim formu', other: EN_LINK + RU_LINK + MORE, privacy: 'Gizlilik', legal: '6climb bağımsız bir çalışma aracıdır; ETS ile bağlantılı değildir ve ETS tarafından onaylanmamıştır. TOEFL ve TOEFL iBT, ETS’nin tescilli ticari markalarıdır. Güncellendi' },
 };
 
 // alt: { en, ru } paths of the same guide in both languages.
@@ -340,15 +347,14 @@ function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.
   const faqHtml = faq.length ? `<h2>${ui.faq}</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}` : '';
   const srcHtml = sources.map((u) => `<a href="${u}">${u.replace('https://www.ets.org', 'ets.org').replace(/\.html$/, '')}</a>`).join(' · ');
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${alt ? `
-<link rel="alternate" hreflang="en" href="${SITE}${alt.en}">
-<link rel="alternate" hreflang="ru" href="${SITE}${alt.ru}">` : ''}
+${Object.entries(alt).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${p}">`).join('\n')}` : ''}
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
@@ -376,7 +382,7 @@ ${faqHtml}
 <footer>
 <div class="contact"><p>${ui.ask} <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
 <div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
-<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a><a href="${SCALE[lang]}">${ui.scale}</a>${ui.other}</div>
+<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a><a href="${SCALE[lang] || SCALE.en}">${ui.scale}</a>${ui.other}</div>
 ${taskLinks(lang)}</div>
 <p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
 </footer>
@@ -1008,6 +1014,32 @@ document.getElementById('go').addEventListener('click', () => {
   ruOut.unshift(TEST.ru);
 }
 
+// The same test in Arabic and Turkish. Task guides, the app and the test itself are in English.
+const LANG_PAGES = '2026-12-27';
+for (const [lang, t] of Object.entries(TEST_PAGES)) {
+  const path = TEST[lang];
+  const go = (hash) => `/app?from=${lang}-practice-test#${hash}`;
+  const rows = Object.entries(SECTIONS).map(([id, s]) => `<tr><td><b lang="en">${s.name}</b></td><td>${t.meta[id]}</td><td lang="en" dir="ltr">${TASKS.filter((x) => x.section === id).map((x) => `<a href="/toefl-2026/${x.slug}" hreflang="en">${x.name}</a>`).join(', ')}</td></tr>`).join('\n');
+  const body = `<h1>${t.h1}</h1>
+<p class="lead">${t.lead}</p>
+<p><a class="btn" href="${go('/test/pt1')}">${t.start}</a></p>
+<p>${t.stop} <a href="${go('/practice/writing_sentence')}">${t.one}</a>.</p>
+<p>${t.english}</p>
+<h2>${t.inside}</h2>
+<div class="wide"><table><thead><tr>${t.head.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>
+${rows}
+</tbody></table></div>
+<p>${t.sections} ${Object.entries(SECTIONS).map(([id, s]) => `<a href="${go(`/test/pt1?section=${id}`)}" lang="en">${s.name}</a>`).join(' · ')}</p>
+<h2>${t.how}</h2>
+<ol>${t.tips.map((x) => `<li>${x}</li>`).join('')}</ol>
+<h2>${t.after}</h2>
+<p>${t.result(SCALE.en)}</p>
+<ul>${t.next.map((x) => `<li>${x}</li>`).join('')}</ul>
+<p><a class="btn" href="${go('/test/pt1')}">${t.start}</a></p>`;
+  mkdirSync(`${lang}/toefl-2026`, { recursive: true });
+  writeFileSync(`${path.slice(1)}.html`, page({ path, slug: `${lang}-practice-test`, lang, published: LANG_PAGES, updated: LANG_PAGES, alt: TEST, title: t.title, desc: t.desc, crumbs: [['6climb', '/'], [t.crumb, path]], body, faq: t.faq, sources: [ETS.content, ETS.scores, ETS.spec] }));
+}
+
 // Answer sheet for the official ETS paper test. The PDFs and keys belong to ETS: links only, nothing copied.
 // Facts read in the PDF of Practice Test 1 on 2026-12-23: cover note, keys after each section, no table that turns correct answers into a band.
 {
@@ -1131,6 +1163,8 @@ Key facts (checked against ETS on ${UPDATED}):
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
 - [Free TOEFL iBT 2026 practice test in Russian](${SITE}${TEST.ru}): the same test for Russian speakers, with advice on using the result.
+- [Free TOEFL iBT 2026 practice test in Arabic (اختبار توفل تجريبي مجاني)](${SITE}${TEST.ar}): the same free test for Arabic speakers; AI corrections of Writing come with the rules in Arabic.
+- [Free TOEFL iBT 2026 practice test in Turkish (ücretsiz TOEFL deneme sınavı)](${SITE}${TEST.tr}): the same free test for Turkish speakers; AI corrections of Writing come with the rules in Turkish.
 - [TOEFL 2026 Writing practice test](${SITE}/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
 - [TOEFL 2026 Speaking practice](${SITE}/toefl-2026/speaking-practice): repeat 7 sentences and see the missed words, then answer 4 interview questions; free, no signup, needs a microphone.
 - [TOEFL 2026 email checker](${SITE}/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
@@ -1181,10 +1215,10 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 `);
 
 // Sitemap
-const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, '/app', ...out, '/privacy'];
+const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, TEST.ar, TEST.tr, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length + ruOut.length + 2} pages + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + ruOut.length + 4} pages + sitemap.xml (${urls.length} urls)`);

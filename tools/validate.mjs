@@ -234,7 +234,11 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
 
 // ---- AI feedback must not quote words the learner never wrote --------------
 {
-  const { normalizeResult } = await import('../src/shared/prompt.js');
+  const { normalizeResult, buildPrompt, EXPLAIN } = await import('../src/shared/prompt.js');
+  // The rule under each correction: named in the system text and twice in the schema; an unknown language means plain English.
+  const inLang = (lang) => { const p = buildPrompt({ task: 'writing_email', item: { scenario: '', to: '', goals: [] }, response: 'Hi', lang }); return p.system + p.user; };
+  for (const [id, [, , tongue]] of Object.entries(EXPLAIN)) check(inLang(id).split(tongue).length === 4, `ai: explanations in ${id}`);
+  check(inLang('constructor') === inLang('en') && !/learner is an? \w+ speaker/.test(inLang('en')), 'ai: unknown language stays English');
   const response = 'Hi Kevin,\nThe restaurant very expensive, and I don’t like it. What you think about it?';
   const raw = {
     score: 3, level_summary: "Basic. 'Yesterday was very expensive' is vague.",

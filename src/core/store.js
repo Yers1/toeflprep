@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
   theme: 'light',         // system | light | dark (ETS Classic is a light design)
   targetBand: 5,
   testDate: '',
-  explainLang: '',        // ru | en; empty = from the browser language
+  explainLang: '',        // ru | ar | tr | en; empty = from the browser language
 };
 
 function blank() {

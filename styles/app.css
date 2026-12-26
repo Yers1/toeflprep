@@ -768,6 +768,8 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .seg span { display: block; padding: 0 1.05rem; border-radius: 18px; color: var(--muted); font-weight: 650; font-size: .92rem; line-height: 36px; transition: background .2s, color .2s; }
+@media (max-width: 400px) { .seg span { padding: 0 .72rem; } }
+@media (max-width: 350px) { .seg span { padding: 0 .42rem; } }
 .seg :checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(3, 31, 66, .18); }
 .seg :focus-visible + span { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); }
 .set-speed { display: flex; align-items: center; gap: .8rem; }

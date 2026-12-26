@@ -1,7 +1,7 @@
 // "My repeating errors": groups AI corrections by type and shows whether each
 // type is falling, as errors per 100 words, this week vs. the week before.
 
-import { html, mount, fmtDate } from '../core/ui.js';
+import { html, mount, fmtDate, dirOf } from '../core/ui.js';
 import { attempts } from '../core/store.js';
 import { changes } from '../shared/prompt.js';
 
@@ -68,7 +68,7 @@ export default function errorsView(outlet) {
           <article class="card">
             <h2>${ERROR_LABELS[g.type]} <span class="muted small">${g.total} in 30 days</span></h2>
             <p>${g.rateNow != null ? html`This week: <strong>${g.rateNow}</strong> per 100 words` : 'No checked writing this week'}${g.ratePrev != null ? html` · last week: ${g.ratePrev} <strong>${trend(g)}</strong>` : ''}</p>
-            <ul class="corrections">${g.examples.map((c) => html`<li><del>${c.original}</del> → <ins>${c.corrected}</ins>${c.why ? html` <span class="muted small">(${c.why})</span>` : ''} <span class="muted small">${fmtDate(c.ts)}</span></li>`)}</ul>
+            <ul class="corrections">${g.examples.map((c) => html`<li><del>${c.original}</del> → <ins>${c.corrected}</ins>${c.why ? html` <span class="muted small">(<bdi dir="${dirOf(c.why)}">${c.why}</bdi>)</span>` : ''} <span class="muted small">${fmtDate(c.ts)}</span></li>`)}</ul>
           </article>`)}`}
     </section>`);
 }

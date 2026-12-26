@@ -2,7 +2,7 @@
 
 import { settings, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
 import { track } from './track.js';
-import { normalizeResult } from '../shared/prompt.js';
+import { normalizeResult, EXPLAIN } from '../shared/prompt.js';
 
 let up = false;
 export async function aiReady() {
@@ -16,7 +16,8 @@ export async function aiReady() {
 
 // Language for correction rules ("why") and fix instructions.
 export function explainLang() {
-  return settings().explainLang || (/^(ru|kk)/i.test(navigator.language || '') ? 'ru' : 'en');
+  const own = (navigator.language || '').slice(0, 2).toLowerCase().replace('kk', 'ru');
+  return settings().explainLang || (Object.hasOwn(EXPLAIN, own) ? own : 'en');
 }
 
 // Pro offer shown when the free checks run out; checkout is /api/pro?buy=1.

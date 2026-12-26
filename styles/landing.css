@@ -363,3 +363,5 @@ b { color: var(--ink); }
 }
 /* Narrow phones: "Sign in" moves into the menu, or the menu button hangs outside the bar. */
 @media (max-width: 420px) { .top-row:not(.is-open) .top-in { display: none; } }
+/* Four languages do not fit beside Sign in: in the open menu they sit in its free lower right corner. */
+@media (max-width: 620px) { .top-row { position: relative; } .is-open .lang-switch { position: absolute; right: 14px; bottom: 14px; } }

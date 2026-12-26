@@ -1,7 +1,7 @@
 // Shared pieces for task engines: seeded shuffling, multiple-choice questions,
 // objective review, rubric result rendering.
 
-import { html, raw, esc, $$ } from '../core/ui.js';
+import { html, raw, esc, dirOf, $$ } from '../core/ui.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { photoOf } from '../data/photos.js';
 
@@ -144,9 +144,9 @@ export function rubricResult(task, result, { title = '' } = {}) {
       </div>
       ${result.nextLevel ? html`<p class="next-level"><strong>To reach ${Math.min(5, result.overall + 1)}:</strong> ${result.nextLevel}</p>` : ''}
       ${result.strengths?.length ? html`<div class="fb-block"><h4>Strengths</h4><ul class="list-good">${result.strengths.map((s) => html`<li>${s}</li>`)}</ul></div>` : ''}
-      ${result.fixes?.length ? html`<div class="fb-block"><h4>Highest-impact fixes</h4><ol class="list-fix">${result.fixes.map((f) => html`<li><strong>${f.issue}</strong>${f.how ? html`<br><span class="muted">${f.how}</span>` : ''}</li>`)}</ol></div>` : ''}
+      ${result.fixes?.length ? html`<div class="fb-block"><h4>Highest-impact fixes</h4><ol class="list-fix">${result.fixes.map((f) => html`<li><strong>${f.issue}</strong>${f.how ? html`<br><bdi class="muted" dir="${dirOf(f.how)}">${f.how}</bdi>` : ''}</li>`)}</ol></div>` : ''}
       ${result.notes?.length ? html`<div class="fb-block"><h4>Checks</h4><ul class="notes">${result.notes.map((n) => html`<li class="note-${n.tone}"><span class="note-crit">${critName(task, n.criterion)}</span>${n.text}</li>`)}</ul></div>` : ''}
-      ${result.corrections?.length ? html`<div class="fb-block"><h4>Corrections</h4><ul class="corrections">${result.corrections.map((c) => html`<li><del>${c.original}</del> → <ins>${c.corrected}</ins>${c.why ? html` <span class="muted small">(${c.why})</span>` : ''}</li>`)}</ul></div>` : ''}
+      ${result.corrections?.length ? html`<div class="fb-block"><h4>Corrections</h4><ul class="corrections">${result.corrections.map((c) => html`<li><del>${c.original}</del> → <ins>${c.corrected}</ins>${c.why ? html` <span class="muted small">(<bdi dir="${dirOf(c.why)}">${c.why}</bdi>)</span>` : ''}</li>`)}</ul></div>` : ''}
       ${result.improved ? html`<details class="fb-block improved"><summary>Improved version</summary><div class="prose">${raw(esc(result.improved).replace(/\n/g, '<br>'))}</div></details>` : ''}
     </section>`;
 }
