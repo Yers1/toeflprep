@@ -103,8 +103,8 @@ export default async function report(outlet, { id }) {
           <div class="duo-left">
             ${done.length ? done.map((x, i) => checkedCard(x, i === done.length - 1 ? html`${button}${used}${pro && rest.length ? html`<button class="btn btn-primary js-ai-all" type="button">Check my other answers</button>` : ''}` : ''))
               : texts.length ? html`<div class="pc-only"><h2>Your ${list[0].sec}</h2><div class="card list">${list.map((x) => html`<button class="li sec-${x.sec} js-ai-more" data-n="${texts.indexOf(x)}" type="button">${icon(x.sec)}<span class="li-in"><span class="li-text">${x.title}<small>Not checked yet</small></span>${icon('go')}</span></button>`)}</div></div>` : ''}
-            ${wall ? html`<div class="card list">${listRow({ href: '#/pro', ic: 'star', title: 'Check every answer with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`
-              : pro || texts.length ? '' : html`<div class="card list">${listRow({ href: '#/pro', ic: 'star', title: 'More full tests with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`}
+            ${wall ? html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: 'Check every answer with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`
+              : pro || texts.length ? '' : html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: 'More full tests with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`}
           </div>
           ${only ? '' : sectionDials(bands, secs, () => `#/report/${id}`, 'No score')}
           <div class="duo-right">

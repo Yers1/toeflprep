@@ -121,4 +121,18 @@ const show = (lesson) => { const el = {}; course(el, { lesson }); return el.inne
 const n = COURSE.findIndex((m) => m.id === 'punctuation');
 assert.ok(show().includes(`<h2>${n}. ${COURSE[n].title}`), 'the number on the course map');
 for (const id of ['exam-punctuation', COURSE[n].lessons[0].id]) assert.ok(show(id).includes(`<h1>Module ${n} of the writing course (in Russian) is part of Pro</h1>`), id);
+
+// The Pro page names the sets of the task the visitor came from; anything else gives the usual page.
+const { taskOffer } = await import('../src/views/pro.js');
+const { TASKS } = await import('../src/tasks/index.js');
+const { BANK } = await import('../content/index.js');
+for (const id of Object.keys(TASKS)) {
+  const o = await taskOffer(id);
+  assert.deepEqual([o.name, o.more, o.next], [TASKS[id].name, BANK[id].length - 2, BANK[id][2].id], id);
+  assert.equal(o.more + o.others, Object.values(BANK).reduce((n, x) => n + x.length - 2, 0), id);
+  assert.ok(o.names.length !== 1 && o.names.length <= 4 && o.names.every((t) => !/^ETS|^[a-z]+-|\d$/.test(t)), `${id}: ${o.names}`);
+  assert.ok(BANK[id].length > 3, `${id}: "more sets" needs at least two`);
+}
+for (const bad of [undefined, '', 'constructor', '__proto__', 'reading_ctw ', '<img src=x>', ['x']]) assert.equal(await taskOffer(bad), null, `bad task: ${String(bad)}`);
+assert.match(mount({}, lockScreen('Set 3', '#/practice', false, 'reading_ctw')).innerHTML, /href="#\/pro\?task=reading_ctw&amp;from=locked_set">Get Pro</);
 console.log('Pro checks OK');

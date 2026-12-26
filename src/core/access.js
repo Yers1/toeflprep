@@ -26,9 +26,9 @@ export function proEnded() {
 
 // Full-page lock shown instead of locked content. A test says what is inside: 6 of 8 people
 // who saw this page came for Practice Test 2 and turned back (Dec 2026).
-export function lockScreen(what, back, isTest = false) {
+export function lockScreen(what, back, isTest = false, task = '') {
   track('paywall_shown', { where: what });
-  const pro = isTest ? '#/pro?buy=1&keepScroll=1' : '#/pro'; // the first one opens at the payment form
+  const pro = isTest ? '#/pro?buy=1&keepScroll=1' : task ? `#/pro?task=${task}&from=locked_set` : '#/pro'; // the first one opens at the payment form
   return html`
     <section class="page narrow">
       <div class="card lock-card">

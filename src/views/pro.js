@@ -9,6 +9,7 @@ import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
 import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
+import { TASKS } from '../tasks/index.js';
 
 const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" aria-label="A path climbing six ledges, from band 1 to a flag on band 6">
   ${[[40, 60], [110, 28], [180, 82], [250, 40], [350, 26], [500, 64], [70, 140], [215, 128], [390, 70]].map(([x, y], i) => `<circle class="pm-star" style="--i:${i}" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 1.9}" fill="#fff"/>`).join('')}
@@ -68,6 +69,25 @@ const YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12"
 const NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--surface-2)"/><rect x="8" y="11" width="8" height="6" rx="1.5" fill="none" stroke="var(--muted)" stroke-width="1.8"/><path d="M9.8 11V9.5a2.2 2.2 0 0 1 4.4 0V11" fill="none" stroke="var(--muted)" stroke-width="1.8"/></svg>';
 const PRO_YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#00e2c5"/><path d="M7.5 12.5l3 3 6-7" fill="none" stroke="#031f42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+// #/pro?task=…: what Pro opens for the task the visitor came from. Any other value gives the usual page.
+// 5 people came from "You have done every free set" and left in 3–12 seconds: the page never named their sets (Dec 2026).
+export async function taskOffer(task) {
+  if (!Object.hasOwn(TASKS, String(task))) return null;
+  try {
+    const { BANK } = await import('../../content/index.js');
+    const locked = BANK[task].slice(FREE_SETS);
+    const all = Object.values(BANK).reduce((n, sets) => n + sets.length - FREE_SETS, 0);
+    // Real names only: "ETS exact 3" or "Everyday responses 1" say nothing about what is inside.
+    const names = [...new Set(locked.map((s) => s.title || s.topic || s.scene || '').map((t) => t.replace(/^ETS-style: /, '')))]
+      .filter((t) => t && !/^ETS |\d$/.test(t)).slice(0, 4);
+    return { name: TASKS[task].name, more: locked.length, others: all - locked.length, next: locked[0].id, names: names.length > 2 ? names : [] };
+  } catch { return null; } // the sets did not load: the page must still sell
+}
+const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report']; // the links that lead here
+const LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const WANTED = 'tp3:wanted'; // the task whose sets the buyer came for: the checkout forgets it
+const wanted = (task) => { try { if (task !== undefined) localStorage.setItem(WANTED, task); return localStorage.getItem(WANTED) || ''; } catch { return ''; } };
+
 export default async function proView(outlet, params, query) {
   // Return from the Dodo checkout: /api/pro sends the buyer here with ?pro=<code>.
   let note = '';
@@ -96,13 +116,16 @@ export default async function proView(outlet, params, query) {
   // Pro is new here: one next step instead of the price page. On a phone the old message sat under
   // the bottom menu, and none of the 3 browsers with a code did a task after it (Dec 2026).
   if (on) {
+    const task = wanted();
+    const bought = await taskOffer(task);
     mount(outlet, html`
       <section class="page narrow">
         <div class="card pro-on" role="status">
           <h1>Pro is on</h1>
           <p>Every set and test is open until ${new Date(q.proUntil).toLocaleDateString()}.</p>
-          <p><strong>Start with one email.</strong> The AI rater scores it and explains your mistakes. 7 minutes.</p>
-          <a class="btn btn-primary" href="#/practice/writing_email">Write an email</a>
+          ${bought ? html`<p><strong>${bought.more} more ${bought.name} sets are open.</strong></p>
+          <a class="btn btn-primary" href="#/practice/${task}?set=${encodeURIComponent(bought.next)}">Start the next set</a>` : html`<p><strong>Start with one email.</strong> The AI rater scores it and explains your mistakes. 7 minutes.</p>
+          <a class="btn btn-primary" href="#/practice/writing_email">Write an email</a>`}
           <div class="pro-on-code small">
             <p>${saved ? 'Saved to your Google account: sign in with it on your phone to use Pro there. Backup code:' : IN_APP ? 'Copy this code. To use Pro outside this app, open 6climb.com/app#/pro in Safari or Chrome and type it in the promo field:' : 'Keep this code, it turns Pro on in any browser:'} <code>${on}</code></p>
             ${user || IN_APP ? '' : html`<button class="btn btn-ghost btn-sm js-save-pro" type="button">Save Pro to my Google account</button>`}
@@ -113,6 +136,9 @@ export default async function proView(outlet, params, query) {
     $('.js-save-pro', outlet)?.addEventListener('click', () => signIn('#/pro').catch((err) => toast(err.message, 'error')));
     return;
   }
+  const offer = q.pro ? null : await taskOffer(query.task);
+  const from = FROM.includes(query.from) ? query.from : '';
+  if (!q.pro) track('pro_shown', { from, task: offer ? query.task : '' });
   const free = [
     [`First ${FREE_SETS} sets of each of the 12 task types`, true],
     [`Mock test ${FREE_TESTS} and answer sheets for all ${OFFICIAL_TESTS.length} ETS tests`, true],
@@ -130,28 +156,33 @@ export default async function proView(outlet, params, query) {
     'Nothing renews: it ends after 30 days',
   ];
 
+  const freeCol = html`<article class="pro-col pro-free">
+          <header><h2>Free</h2><span class="pro-price">$0</span></header>
+          <ul>${free.map(([t, on]) => html`<li class="${on ? '' : 'is-off'}">${raw(on ? YES : NO)}<span>${t}</span></li>`)}</ul>
+          <a class="${q.pro ? 'btn btn-ghost' : 'pro-keep'}" href="#/practice">Keep practising free</a>
+        </article>`;
+
   mount(outlet, html`
     <section class="pro-page">
       ${note}
-      <div class="pro-hero">
+      <div class="pro-hero ${offer ? 'has-sets' : ''}">
         <div class="pro-hero-text">
           <p class="pro-kicker">6climb Pro</p>
-          <h1>Climb all six.<br>Nothing locked.</h1>
+          ${offer ? html`<h1 class="pro-sets">${offer.more} more ${offer.name} sets</h1>
+          <p>Pro opens them now, plus ${offer.others} other sets and unlimited AI checks.</p>` : html`<h1>Climb all six.<br>Nothing locked.</h1>
           ${q.pro ? '' : EXAMPLE}
-          <p>Start free. Go Pro when your test date gets close: every set, every test, the whole course and AI checks with no weekly limit.</p>
+          <p>Every set, every test, the whole course and AI checks with no weekly limit.</p>`}
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
             : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
-              <span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
-              <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews. The checkout may show the price in your currency.</p>`}
+              ${offer ? html`<span class="pro-terms">30 days, one payment, nothing renews</span></div>
+              <p class="pro-anchor">The checkout may show the price in your currency.</p>
+              ${/^writing_(email|discussion)$/.test(query.task) ? EXAMPLE : offer.names.length ? html`<div class="pro-next"><p>Some of the sets inside</p><ul>${offer.names.map((t) => html`<li>${raw(LOCKED)}<span>${t}</span></li>`)}</ul><p>+${offer.more - offer.names.length} more</p></div>` : ''}` : html`<span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
+              <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews. The checkout may show the price in your currency.</p>`}`}
         </div>
         ${raw(MOUNTAIN)}
       </div>
       <div class="pro-duel">
-        <article class="pro-col pro-free">
-          <header><h2>Free</h2><span class="pro-price">$0</span></header>
-          <ul>${free.map(([t, on]) => html`<li class="${on ? '' : 'is-off'}">${raw(on ? YES : NO)}<span>${t}</span></li>`)}</ul>
-          <a class="btn btn-ghost" href="#/practice">Keep practising free</a>
-        </article>
+        ${q.pro ? freeCol : ''}
         <article class="pro-col pro-paid" id="pro-buy">
           <span class="pro-badge">Before your test</span>
           <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="2.99">$2.99</span> <small>/ 30 days</small></span></header>
@@ -165,6 +196,7 @@ export default async function proView(outlet, params, query) {
             <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
           </form>`}
         </article>
+        ${q.pro ? '' : freeCol}
       </div>
       <section class="pro-faq">
         <h2>Questions</h2>
@@ -186,6 +218,7 @@ export default async function proView(outlet, params, query) {
     if (/^tp-/i.test(code)) { // Pro code: its signature is case-sensitive, so keep it as typed
       code = `TP-${code.slice(3)}`;
       btn.disabled = true;
+      wanted(offer ? query.task : ''); // not the task of an earlier, unpaid checkout
       try {
         proView(outlet, params, { on: await redeemPro(code) });
       } catch (err) {
@@ -198,7 +231,8 @@ export default async function proView(outlet, params, query) {
     code = code.toUpperCase();
     if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return toast('This promo code is not valid.', 'error');
     lock(true);
-    track('buy_clicked', { signed_in: !!currentUser(), promo: !!code });
+    track('buy_clicked', { signed_in: !!currentUser(), promo: !!code, from });
+    wanted(offer ? query.task : '');
     // No sign-in before paying: 4 of 4 buyers left at that step (Dec 2026). Pro
     // comes back as a code on this device and can be saved to an account after.
     try {

@@ -985,6 +985,14 @@ details.card[open] > summary { margin-bottom: 1rem; }
 .pro-cta-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .pro-doodle { display: inline-flex; align-items: center; gap: .35rem; color: #00e2c5; font: italic 700 1.05rem/1 var(--font); transform: rotate(-4deg); }
 .pro-doodle svg { width: 46px; height: 24px; }
+.pro-terms { font-weight: 600; color: #fff; }
+.pro-sets { text-wrap: balance; }
+.pro-next ul { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; color: #fff; font-weight: 600; }
+.pro-next li { display: flex; align-items: center; gap: .6rem; }
+.pro-next svg { width: 18px; height: 18px; flex: none; color: #00e2c5; }
+.pro-next p { font-size: .92rem; color: #9fb3cf; }
+@media (max-width: 760px) { .has-sets .pro-mountain { display: none; } }
+.pro-keep { margin-top: auto; align-self: center; padding: .5rem; color: var(--muted); font-size: .95rem; }
 .pro-anchor { font-size: .92rem !important; color: #9fb3cf; margin: 0 !important; }
 .pro-pay { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0; }
 .pro-pay span { font-size: .72rem; font-weight: 700; color: #c9d6e8; border: 1px solid #2b4a73; border-radius: 6px; padding: .2rem .5rem; }

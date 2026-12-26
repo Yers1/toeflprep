@@ -57,7 +57,7 @@ function setPicker(task, sets, item, base) {
       <div class="set-menu">
         <p class="set-group">${pro.length ? 'Free' : 'Sets'}</p>
         ${free.map((i) => row(sets[i], i))}
-        ${pro.length ? html`<div class="set-group set-group-pro"><span>Pro · ${pro.length} more sets</span><a href="#/pro">Unlock</a></div>${pro.map((i) => row(sets[i], i))}` : ''}
+        ${pro.length ? html`<div class="set-group set-group-pro"><span>Pro · ${pro.length} more sets</span><a href="#/pro?task=${task}&from=unlock">Unlock</a></div>${pro.map((i) => row(sets[i], i))}` : ''}
       </div>
     </details>`;
 }
@@ -74,7 +74,7 @@ export default function practiceTask(outlet, { task }, query) {
   const open = sets.filter((_, i) => !setLocked(i));
   const wanted = query.set ? sets.findIndex((s) => s.id === query.set) : -1;
   if (wanted >= 0 && setLocked(wanted)) {
-    mount(outlet, lockScreen(`${meta.name}, set ${wanted + 1}`, `#/practice/${task}`));
+    mount(outlet, lockScreen(`${meta.name}, set ${wanted + 1}`, `#/practice/${task}`, false, task));
     return;
   }
   // A text in progress survives a reload, a closed tab and a look at the criteria.
@@ -175,7 +175,7 @@ export default function practiceTask(outlet, { task }, query) {
       ${n > 1 && type !== 'other' ? html`<p>Your most common mistake here: <strong>${label[0].toLowerCase() + label.slice(1)}</strong>, ${n} of ${list.length}.</p>` : ''}
       <div class="card list">
         ${listRow({ href: `${base}${encodeURIComponent(item.id)}&r=${Date.now()}`, ic: written ? 'writing' : 'speaking', cls: 'js-again', title: !written ? 'Try this interview again' : task === 'writing_email' ? 'Fix your email' : 'Fix your post', sub: left ? `${left} free AI check${left === 1 ? '' : 's'} left this week` : `${FREE_AI_PER_WEEK} new free checks on Monday` })}
-        ${listRow({ href: '#/pro', ic: 'star', cls: 'js-pro', title: 'Pro: unlimited AI checks', sub: `${PRO_OFFER.price}, one payment` })}
+        ${listRow({ href: '#/pro?from=after_ai', ic: 'star', cls: 'js-pro', title: 'Pro: unlimited AI checks', sub: `${PRO_OFFER.price}, one payment` })}
       </div>
     </section>`;
   }
@@ -205,7 +205,7 @@ export default function practiceTask(outlet, { task }, query) {
     const offer = ai && !isPro();
     mount(feedback, html`${done && !offer ? html`<div class="card sets-done">
       <p><strong>You have done every free ${meta.name} set.</strong> Pro opens ${sets.length - open.length} more, all sets of the other tasks and unlimited AI checks: ${PRO_OFFER.price}, one payment.</p>
-      <a class="btn btn-primary" href="#/pro">See Pro</a></div>` : ''}${nextSetLink(done)}${ai ? estimateNote : ''}`);
+      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">See Pro</a></div>` : ''}${nextSetLink(done)}${ai ? estimateNote : ''}`);
     if (offer) showAfterAi(ai);
     const card = $('.sets-done', feedback);
     if (card) whenSeen(card, () => track('paywall_shown', { task, where: 'free_sets_done' }));
@@ -289,7 +289,7 @@ export default function practiceTask(outlet, { task }, query) {
           mount(btn.parentElement, html`<div class="card">
             <p><strong>${err.message}</strong></p>
             <p>Pro: unlimited AI checks, ${PRO_OFFER.price}, one payment. Your free checks come back on Monday.</p>
-            <p class="row gap-s"><a class="btn btn-primary" href="#/pro">Get Pro</a><a class="btn btn-ghost" href="#/pro">I have a promo code</a></p>
+            <p class="row gap-s"><a class="btn btn-primary" href="#/pro?from=ai_limit">Get Pro</a><a class="btn btn-ghost" href="#/pro?from=ai_limit">I have a promo code</a></p>
           </div>`);
           return;
         }
