@@ -1231,6 +1231,10 @@ input.me-name:hover { border-color: var(--line-strong); }
 .li-text { flex: 1; min-width: 0; }
 .li-text small { display: block; margin-top: 1px; color: var(--muted); font-size: .875rem; }
 .li-val { color: var(--muted); }
+.save-row { display: flex; align-items: center; margin-block: 16px; }
+.save-row .li { flex: 1; min-width: 0; }
+.save-row .li-in { border-bottom: 0; }
+.save-x { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-right: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .li.is-done .li-text { color: var(--muted); }
 .plan-card { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 20px; }
 .plan-card > svg { flex: none; width: 23px; height: 23px; color: var(--text); }

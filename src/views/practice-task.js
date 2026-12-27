@@ -7,11 +7,12 @@ import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
 import { isPro, setLocked, lockScreen } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
-import { bindInterviewReview } from '../tasks/speaking.js';
+import { bindInterviewReview, heard } from '../tasks/speaking.js';
 import { estimateNote } from '../tasks/common.js';
 import { BANK } from '../../content/index.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { shareButton, afterTask } from './after-task.js';
+import { saveRow } from './save-result.js';
 import { ERROR_LABELS } from './errors.js';
 
 const AUTO_WORDS = 20; // a shorter text is a trial tap: it must not spend a free check
@@ -200,13 +201,14 @@ export default function practiceTask(outlet, { task }, query) {
   }
   // Both free sets are done: say so and name Pro. Before, "Next set" silently gave the same sets again.
   const freeDone = () => !isPro() && open.length < sets.length && open.every((s) => seenCount(task, s.id));
-  function showNext(ai) { // ai: { corrections, text } after an AI check
+  function showNext(ai) { // ai: { corrections, text, save } after an AI check; save: the attempt to keep in an account
     const done = freeDone();
     const offer = ai && !isPro();
     mount(feedback, html`${done && !offer ? html`<div class="card sets-done">
       <p><strong>You have done every free ${meta.name} set.</strong> Pro opens ${sets.length - open.length} more, all sets of the other tasks and unlimited AI checks: ${PRO_OFFER.price}, one payment.</p>
-      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">See Pro</a></div>` : ''}${nextSetLink(done)}${ai ? estimateNote : ''}`);
+      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">See Pro</a></div>` : ''}<div class="js-save-place"></div>${nextSetLink(done)}${ai ? estimateNote : ''}`);
     if (offer) showAfterAi(ai);
+    if (ai?.save) saveRow($('.js-save-place', feedback), ai.save, 'task');
     const card = $('.sets-done', feedback);
     if (card) whenSeen(card, () => track('paywall_shown', { task, where: 'free_sets_done' }));
   }
@@ -281,7 +283,7 @@ export default function practiceTask(outlet, { task }, query) {
         updateAttempt(attempt.id, { score: { rubric: ai.overall }, detail: { response: text, words: local.stats.words, result: slim(result) } });
         top.replaceChildren();
         mount(body, engine.review(item, text, result));
-        showNext({ corrections: result.corrections, text });
+        showNext({ corrections: result.corrections, text, save: attempt.id });
         $('.rubric-result', body)?.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
         if (err.quota) {
@@ -330,7 +332,9 @@ export default function practiceTask(outlet, { task }, query) {
     bindInterviewReview(body, item, response, result, (r) => {
       $('.js-avg', body).textContent = r.overall == null ? 'no score' : `${r.overall} / 5`;
       updateAttempt(attempt.id, { score: { rubric: r.overall }, detail: interviewDetail(response, r) });
-      showNext({ corrections: r.items.flatMap((x) => (x?.method === 'ai' && x.corrections) || []) });
+      // The saved page cannot check answers, so the offer to leave for Google waits until none is left to check.
+      const all = !aiQuota().left || r.items.every((x) => x?.method === 'ai' || !heard(x));
+      showNext({ corrections: r.items.flatMap((x) => (x?.method === 'ai' && x.corrections) || []), save: all && attempt.id });
     });
     showNext();
     wordOfMouth();

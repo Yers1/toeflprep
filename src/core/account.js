@@ -5,6 +5,7 @@
 // The library loads only for people who have signed in (or are signing in).
 import { load, mergeData } from './store.js';
 import { toast } from './ui.js';
+import { track } from './track.js';
 
 const SB_URL = 'https://skkhnxkgxcvthacmubjf.supabase.co';
 const SB_KEY = 'sb_publishable__IlLb_NZtyd5wn2uh1Jzcg_Fy1Q55ep'; // publishable: safe in the page, RLS guards the data
@@ -58,6 +59,7 @@ export const ready = (async () => {
   } catch (err) {
     console.warn('Account:', err.message);
   }
+  if (google !== null) track('sign_in_done', { ok: !!user }); // back from Google; the address tells from where
   if (google !== null) toast(user ? `Signed in as ${user.email}` : 'Sign-in did not finish. Please try again.', user ? 'info' : 'error');
   return user;
 })();

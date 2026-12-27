@@ -14,6 +14,7 @@ import { sessionAudio } from './session-audio.js';
 import { estimateNote } from '../tasks/common.js';
 import { testShareButton, shareTest } from './after-task.js';
 import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
+import { saveRow } from './save-result.js';
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
 
 const NAMES = { writing_email: 'email', writing_discussion: 'discussion post' };
@@ -116,6 +117,7 @@ export default async function report(outlet, { id }) {
           </div>
         </div>
 
+        <div class="js-save-place"></div>
         ${detail.sections.map((sec) => html`
           <details class="report-section" ${sec === 'writing' || sec === 'speaking' ? 'open' : ''} data-review="${sec}">
             <summary><h2>${SECTIONS[sec].name} review</h2><span class="small muted">${detailLine(sec, result.sections[sec])}</span></summary>
@@ -129,6 +131,7 @@ export default async function report(outlet, { id }) {
       if (sec === 'reading' || sec === 'listening') drawObjective(el, sec);
       else drawProductive(el, sec);
     });
+    if (done.length) saveRow($('.js-save-place', outlet), id, 'test');
     const show = (el) => { el.closest('details').open = true; el.scrollIntoView({ behavior: 'smooth' }); };
     const main = $('.js-ai-all, .js-ai-first', outlet);
     const what = { task: pro ? 'all' : next?.task, plan: pro ? 'pro' : 'free' };
