@@ -24,6 +24,9 @@ const routes = [
   { path: /^\/official\/?$/, view: () => import('./views/official.js'), nav: 'official', title: 'ETS practice tests' },
   { path: /^\/official\/([\w-]+)\/?$/, view: () => import('./views/official.js'), nav: 'official', title: 'ETS practice test', keys: ['id'] },
   { path: /^\/test\/([\w-]+)\/?$/, view: () => import('./views/test-runner.js'), nav: 'tests', title: 'Test', keys: ['id'], focus: true },
+  { path: /^\/itp\/?$/, view: () => import('./views/itp.js'), nav: 'tests', title: 'TOEFL ITP practice' },
+  { path: /^\/itp\/report\/([\w-]+)\/?$/, view: () => import('./views/itp.js'), nav: 'tests', title: 'TOEFL ITP result', keys: ['report'] },
+  { path: /^\/itp\/([\w-]+)\/?$/, view: () => import('./views/itp.js'), nav: 'tests', title: 'TOEFL ITP test', keys: ['id'], focus: true },
   { path: /^\/report\/([\w-]+)\/?$/, view: () => import('./views/report.js'), nav: 'tests', title: 'Score report', keys: ['id'] },
   { path: /^\/criteria\/?$/, view: () => import('./views/criteria.js'), nav: 'criteria', title: 'Scoring criteria' },
   { path: /^\/plan\/?$/, view: () => import('./views/plan.js'), nav: 'plan', title: 'Study plan' },
@@ -113,7 +116,7 @@ async function render() {
 function awardsAllowed() {
   const { path } = parseHash();
   const route = routes.find((r) => r.path.test(path));
-  return !!route && !route.focus && route.nav !== 'pro' && !/^\/(practice|report)\/./.test(path);
+  return !!route && !route.focus && route.nav !== 'pro' && !/^\/(practice|report|itp)\/./.test(path);
 }
 let dailyBusy = false;
 async function daily() {

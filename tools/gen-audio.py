@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "audio"
-VOICES = {"A": "af_heart", "B": "am_michael"}  # A = usually female, B = usually male
+VOICES = {"A": "af_heart", "B": "am_michael", "N": "bm_george"}  # A = usually female, B = usually male, N = ITP narrator
 MODEL_DIR = Path(os.environ.get("KOKORO_DIR", Path.home() / "tts-models"))
 
 

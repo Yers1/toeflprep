@@ -319,6 +319,9 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   };
   walk('src/main.js'); walk('src/views/home.js');
   const listed = [...readFileSync('app.html', 'utf8').matchAll(/rel="modulepreload" href="(?:\/v\/\w+\/)?([^"]+)"/g)].map((m) => m[1]);
+  // A tab from before 22 Dec 2026 gets the reload file instead of a new screen; the app itself must never use that address.
+  check(JSON.parse(readFileSync('vercel.json', 'utf8')).redirects.some((r) => r.source === '/src/views/:path*' && r.destination === '/src/old-tab.js'), 'vercel.json: old tabs are sent to src/old-tab.js');
+  check(!/["']\/?src\//.test(readFileSync('app.html', 'utf8')), 'app.html: every app file is under /v/<hash>/');
   check((await import('./stamp.mjs')).stamped() === readFileSync('app.html', 'utf8'), 'app.html: app files changed, run: npm run stamp');
   check([...graph].sort().join() === [...listed].sort().join(), `app.html: modulepreload list must be:\n${[...graph].sort().join('\n')}`);
   check(![...graph].some((f) => f.startsWith('content/')), 'the dashboard must not load study content at start');
@@ -340,6 +343,41 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   check([22, 30, 34, 36, 39, 41, 43].map(own).join() === '3.5,4,4,4.5,5,5.5,6', 'scoring: own Reading bands changed');
   for (let n = 1; n <= 43; n++) check(own(n) >= own(n - 1), `scoring: Reading band drops at ${n}/43`);
   check(objectiveSectionBand('reading', 43, 43, 'easy') === 4, 'scoring: easier Reading route is capped at 4.0');
+}
+
+// ---- TOEFL ITP Level 1 (its own sections, no iBT bands) ---------------------
+{
+  const { ITP_SETS, scoreItp, spoken, ROLE } = await import('../src/core/itp.js');
+  const { clipKey } = await import('../src/core/audio.js');
+  const recorded = new Set(JSON.parse(readFileSync('audio/manifest.json', 'utf8')).clips);
+  const full = ITP_SETS[0].sections.map((s) => `${s.id} ${s.total}/${s.minutes}`).join();
+  check(full === 'listening 50/35,structure 40/25,reading 50/55', `ITP: the full test must match the ETS format, got ${full}`);
+  const seen = new Set();
+  for (const set of ITP_SETS) {
+    const right = {};
+    for (const s of set.sections) {
+      const qs = s.screens.flatMap((x) => x.questions);
+      right[s.id] = qs.map((q) => q.answer);
+      const letters = [0, 0, 0, 0];
+      qs.forEach((q, i) => {
+        const at = `ITP ${set.id} ${s.id} ${i + 1}`;
+        const text = q.sentence || `${q.q} ${q.choices.join()}`;
+        check(!seen.has(text), `${at}: repeated question`);
+        seen.add(text);
+        check(q.choices.length === 4 && q.choices.every(Boolean), `${at}: needs four choices`);
+        check(q.sentence || new Set(q.choices).size === 4, `${at}: two equal choices`);
+        check(q.choices[q.answer] && q.skill && q.explanation && !/undefined/.test(q.explanation), `${at}: no answer, skill or explanation`);
+        check(s.id !== 'structure' || q.sentence || q.q.split('___').length === 2, `${at}: needs one gap`);
+        letters[q.answer]++;
+      });
+      check(Math.max(...letters) <= qs.length * 0.4, `ITP ${set.id} ${s.id}: one letter is right too often (${letters})`);
+      for (const x of s.screens) for (const l of x.say ? spoken(x) : []) check(recorded.has(clipKey(ROLE[l.speaker], l.text)), `ITP audio: no recording of "${l.text.slice(0, 60)}", run: npm run audio`);
+    }
+    const all = scoreItp(set, right);
+    check(all.sections.every((s) => s.correct === s.total) && !all.weak.length, `ITP ${set.id}: right answers must give a full result`);
+    const none = scoreItp(set, Object.fromEntries(set.sections.map((s) => [s.id, Array(s.total).fill(null)])));
+    check(none.sections.every((s) => s.correct === 0) && none.weak.length > 0, `ITP ${set.id}: empty answers must give 0`);
+  }
 }
 
 // ---- scoring calibration --------------------------------------------------

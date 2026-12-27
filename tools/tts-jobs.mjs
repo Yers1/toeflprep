@@ -5,6 +5,7 @@
 import { BANK, TESTS } from '../content/index.js';
 import { VOCAB } from '../content/vocab.js';
 import { HARD } from '../content/bank/hard_repeat.js';
+import { ITP_SETS, ROLE, spoken } from '../src/core/itp.js';
 import { clipKey } from '../src/core/audio.js';
 
 const jobs = new Map();
@@ -28,6 +29,7 @@ function walk(o) {
 walk(BANK);
 walk(HARD);
 walk(TESTS);
+ITP_SETS.forEach((t) => t.sections.forEach((s) => s.screens.forEach((x) => { if (x.say) spoken(x).forEach((l) => add(ROLE[l.speaker], l.text)); })));
 VOCAB.forEach((c) => add('A', c.word));
 // Settings → Audio → Play sample
 add('A', 'Welcome to the listening section. You will hear a conversation between a student and a librarian.');

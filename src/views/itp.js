@@ -1,0 +1,236 @@
+// TOEFL ITP Level 1: list of sets, the test itself, and the result with every answer explained.
+import { html, mount, $, on, fmtDate, confirmDialog, uid, pct } from '../core/ui.js';
+import { speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
+import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
+import { mcqTemplate, mcqReview, collectMcq } from '../tasks/common.js';
+import { track } from '../core/track.js';
+import { ITP_SETS, itpSet, itpData, saveRun, runKey, scoreItp, spoken, ROLE } from '../core/itp.js';
+
+const LETTERS = 'ABCD';
+const total = (set) => set.sections.reduce((n, s) => n + s.total, 0);
+const minutes = (list) => list.reduce((n, s) => n + s.minutes, 0);
+
+// "The planet Saturn [[have]] ..." with the four parts underlined and lettered.
+const marked = (sentence) => {
+  let k = 0;
+  return html`${sentence.split(/\[\[(.+?)\]\]/).map((p, i) => (i % 2 ? html`<span class="itp-part"><u>${p}</u><b>${LETTERS[k++]}</b></span>` : p))}`;
+};
+const shown = (questions, blind) => questions.map((q) => ({ ...q, q: blind ? 'Choose the best answer to the question you heard.' : q.sentence ? marked(q.sentence) : q.q }));
+
+export default function itp(outlet, params, query = {}) {
+  if (params.report) return report(outlet, params.report);
+  if (params.id) return run(outlet, itpSet(params.id), query);
+  return hub(outlet);
+}
+
+function hub(outlet) {
+  const { runs, done } = itpData();
+  const [test, ...sets] = ITP_SETS;
+  const last = (id) => done.find((d) => d.setId === id);
+  const open = Object.values(runs).filter((r) => itpSet(r.setId));
+  mount(outlet, html`
+    <section class="page">
+      <header class="page-head">
+        <h1>TOEFL ITP practice</h1>
+        <p class="lead">For the TOEFL ITP Level 1, the test that universities and schools give to their own students. It is a different exam from the TOEFL iBT: no Writing or Speaking tasks here, and a grammar section called Structure and Written Expression. Our own questions, not from ETS.</p>
+      </header>
+      ${open.map((r) => html`<div class="card first-step"><p><strong>You have an unfinished test.</strong> ${itpSet(r.setId).title}${r.only ? `, ${itpSet(r.setId).sections.find((s) => s.id === r.only)?.name}` : ''}. Your answers and your time are saved.</p>
+        <a class="btn btn-primary" href="#/itp/${r.setId}${r.only ? `?section=${r.only}` : ''}">Continue</a></div>`)}
+      <article class="test-card itp-main">
+        <div class="test-card-head"><h2>${test.title}</h2><span class="chip">${total(test)} questions</span></div>
+        <p class="muted">The full test with the real number of questions and the real time limits. You can also take one section.</p>
+        <ul class="sec-tests">${test.sections.map((s) => html`<li><a href="#/itp/${test.id}?section=${s.id}">${s.name}</a><span class="muted small">${s.total} questions, ${s.minutes} min</span></li>`)}</ul>
+        <div class="row gap-s wrap"><a class="btn btn-primary" href="#/itp/${test.id}">Start the full test (${minutes(test.sections)} min)</a>
+          ${last(test.id) ? html`<a class="btn btn-ghost" href="#/itp/report/${last(test.id).id}">Last result</a>` : ''}</div>
+      </article>
+      <section class="section-block">
+        <div class="section-title"><h2>Short grammar sets</h2><span class="muted small">Every answer comes with the rule</span></div>
+        <div class="test-grid">${sets.map((s) => html`<article class="test-card"><h3>${s.title}</h3>
+          <p class="muted">${total(s)} questions, ${minutes(s.sections)} minutes</p>
+          <div class="row gap-s wrap"><a class="btn btn-primary" href="#/itp/${s.id}">Start</a>${last(s.id) ? html`<a class="btn btn-ghost" href="#/itp/report/${last(s.id).id}">Last result</a>` : ''}</div></article>`)}</div>
+      </section>
+      ${done.length ? html`<section class="section-block"><h2>Your results</h2><ul class="card ets-list">${done.map((d) => {
+        const r = scoreItp(itpSet(d.setId), d.answers);
+        return html`<li><a href="#/itp/report/${d.id}">${itpSet(d.setId).title}</a><span class="muted small">${fmtDate(d.ts)}: ${r.sections.reduce((n, s) => n + s.correct, 0)} of ${r.sections.reduce((n, s) => n + s.total, 0)} correct</span></li>`;
+      })}</ul></section>` : ''}
+      <p class="small muted">Not sure which test you need? Ask the school that wants your score. ETS says that the ITP does not replace the iBT.</p>
+    </section>`);
+}
+
+function run(outlet, set, query) {
+  if (!set) { mount(outlet, html`<section class="page"><h1>Test not found</h1><p><a href="#/itp">Back to TOEFL ITP</a></p></section>`); return undefined; }
+  const only = query.section || '';
+  const key = runKey(set.id, only);
+  const sections = set.sections.filter((s) => !only || s.id === only);
+  if (!sections.length) { location.replace('#/itp'); return undefined; }
+  const st = itpData().runs[key] || { setId: set.id, only, sec: 0, at: 0, heard: -1, left: null, answers: {} };
+  let clock = null;
+  let ctl = null;
+  let over = false;
+
+  const sec = () => sections[st.sec];
+  const first = (i) => sec().screens.slice(0, i).reduce((n, s) => n + s.questions.length, 0);
+  const save = () => {
+    if (over || st.left == null) return; // nothing to keep before the first section starts
+    if (clock) st.left = clock.remaining();
+    saveRun(key, st);
+  };
+  const quiet = () => { ctl?.abort(); ctl = null; stopSpeaking(); };
+
+  function intro() {
+    const s = sec();
+    const parts = [...new Map(s.screens.map((x) => [x.part, x.hint]))];
+    mount(outlet, html`<section class="page narrow"><div class="card itp-intro">
+      <p class="muted small">${sections.length > 1 ? `Section ${st.sec + 1} of ${sections.length}` : set.title}</p>
+      <h1>${s.name}</h1>
+      <p>${s.total} questions, ${s.minutes} minutes. Wrong answers do not take points away, so answer every question.</p>
+      <dl class="itp-parts">${parts.map(([name, hint]) => html`<dt>${name}</dt><dd>${hint}</dd>`)}</dl>
+      ${s.id === 'listening' ? html`<p>You hear everything once. As in the real test, the questions are spoken and not printed. Check that your sound is on.</p>` : ''}
+      <div class="row gap-s wrap"><button class="btn btn-primary js-start" type="button">${st.left == null ? 'Start' : 'Continue'}</button>${st.left != null || st.sec ? html`<button class="btn btn-ghost js-over" type="button">Start over</button>` : ''}<a class="btn btn-ghost" href="#/itp">Not now</a></div>
+      ${st.left != null ? html`<p class="small muted">Your answers are saved. Time left in this section: ${Math.max(1, Math.round(st.left / 60))} min.</p>` : ''}
+    </div></section>`);
+    $('.js-start', outlet).addEventListener('click', () => {
+      unlockAudio();
+      if (st.left == null) { st.left = s.minutes * 60; st.answers[s.id] = Array(s.total).fill(null); track('itp_started', { set: set.id, section: s.id }); }
+      frame();
+      clock = new Countdown(st.left, { onTick: (l) => { const t = $('.js-timer', outlet); if (t) timerPill(t, l, s.minutes * 60); }, onEnd: endSection });
+      clock.start();
+      if (!clock) return; // no time was left: the section has ended
+      save();
+      draw();
+    });
+    $('.js-over', outlet)?.addEventListener('click', async () => {
+      if (!await confirmDialog('Start again? The answers you saved in this test will be deleted.', { okLabel: 'Start over', danger: true }) || over) return;
+      Object.assign(st, { sec: 0, at: 0, heard: -1, left: null, answers: {} });
+      saveRun(key, null);
+      intro();
+    });
+    window.scrollTo({ top: 0 });
+  }
+
+  function frame() {
+    mount(outlet, html`<section class="page"><div class="ets-frame itp-run">
+      <div class="task-bar"><span class="eyebrow"><b>${sec().name}</b> <span class="js-count"></span></span>
+        <span class="bar-tools"><span class="timer-pill js-timer"></span></span></div>
+      <div class="task-body js-body" tabindex="-1"></div>
+      <div class="itp-foot"><button class="btn btn-ghost js-exit" type="button">Save and exit</button><span class="itp-move"><button class="btn js-back" type="button">Back</button><button class="btn btn-primary js-next" type="button">Next</button></span></div>
+    </div></section>`);
+    $('.bar-tools', outlet).insertAdjacentHTML('afterbegin', hideTimeButton);
+  }
+
+  function draw() {
+    quiet();
+    const s = sec();
+    const scr = s.screens[st.at];
+    const from = first(st.at);
+    const heard = !!scr.say;
+    const lastOne = st.at === s.screens.length - 1;
+    $('.js-count', outlet).textContent = `Question${scr.questions.length > 1 ? `s ${from + 1}–${from + scr.questions.length}` : ` ${from + 1}`} of ${s.total}`;
+    const questions = html`<p class="instruction">${scr.hint}</p>${mcqTemplate(shown(scr.questions, heard), 'itp', 'itp', { startIndex: from })}`;
+    const body = $('.js-body', outlet);
+    mount(body, scr.passage
+      ? html`<div class="split"><article class="split-left passage" tabindex="0"><h2 class="passage-title">${scr.passage.title}</h2>${scr.passage.text.split('\n\n').map((p) => html`<p>${p}</p>`)}</article><div class="split-right">${questions}</div></div>`
+      : heard ? html`<div class="itp-listen"><h2>${scr.title || scr.part}</h2>
+          <p class="player-status js-status" aria-live="polite">Listen.</p><button class="btn btn-primary js-play" type="button" hidden>Play the audio</button>
+          <div class="transcript js-script" hidden>${spoken(scr).map((l) => html`<p>${l.text}</p>`)}</div><div class="js-ask" hidden>${questions}</div></div>`
+        : questions);
+    // earlier answers on this screen
+    scr.questions.forEach((_, i) => {
+      const v = st.answers[s.id][from + i];
+      const box = v == null ? null : body.querySelector(`input[name="itp-${i}"][value="${v}"]`);
+      if (box) box.checked = true;
+    });
+    $('.js-back', outlet).hidden = s.id === 'listening' || st.at === 0;
+    const next = $('.js-next', outlet);
+    next.textContent = lastOne ? 'Finish section' : 'Next';
+    next.disabled = heard;
+    body.focus({ preventScroll: true }); // the button that was pressed may be gone
+    window.scrollTo({ top: 0 });
+    if (heard) play(scr, next);
+  }
+
+  // Never ask about audio nobody heard: first a tap, then the transcript.
+  async function play(scr, next) {
+    ctl = new AbortController();
+    const { signal } = ctl;
+    const status = $('.js-status', outlet);
+    const btn = $('.js-play', outlet);
+    const ask = () => { $('.js-ask', outlet).hidden = false; next.disabled = false; st.heard = st.at; save(); };
+    const lines = st.heard === st.at ? spoken(scr).slice(-1) : spoken(scr); // after a return only the question is repeated
+    for (let tries = 0; tries < 2; tries++) {
+      await wait(tries ? 0 : 600, signal);
+      if (signal.aborted) return;
+      status.textContent = 'Listen.';
+      const ok = await speakScript(lines, ROLE, { signal });
+      if (signal.aborted) return;
+      if (ok) { status.textContent = 'Now answer the question.'; ask(); return; }
+      if (tries) break;
+      status.textContent = 'The audio did not play. Check the sound on your device and tap the button.';
+      btn.hidden = false;
+      await new Promise((r) => { btn.addEventListener('click', () => { unlockAudio(); r(); }, { once: true }); signal.addEventListener('abort', r, { once: true }); });
+      btn.hidden = true;
+    }
+    status.textContent = 'This browser does not play the audio, so you can read the text instead.';
+    $('.js-script', outlet).hidden = false;
+    ask();
+  }
+
+  function endSection() {
+    if (over) return;
+    quiet();
+    clock?.stop();
+    clock = null;
+    document.querySelector('dialog.dialog')?.close();
+    if (st.sec < sections.length - 1) { st.sec += 1; st.at = 0; st.heard = -1; st.left = null; saveRun(key, st); intro(); return; }
+    over = true;
+    const entry = { id: uid(), setId: set.id, ts: Date.now(), answers: st.answers };
+    const r = scoreItp(set, st.answers);
+    track('itp_finished', { set: set.id, sections: r.sections.map((x) => x.id).join(), correct: r.sections.reduce((n, x) => n + x.correct, 0), total: r.sections.reduce((n, x) => n + x.total, 0) });
+    saveRun(key, null, { done: [entry, ...itpData().done].slice(0, 50) });
+    location.replace(`#/itp/report/${entry.id}`);
+  }
+
+  on(outlet, 'change', 'input[type="radio"]', () => {
+    const scr = sec().screens[st.at];
+    collectMcq(outlet, scr.questions, 'itp').forEach((v, i) => { st.answers[sec().id][first(st.at) + i] = v; });
+    save();
+  });
+  on(outlet, 'click', '.js-back', () => { st.at -= 1; save(); draw(); });
+  on(outlet, 'click', '.js-next', async () => {
+    if (st.at < sec().screens.length - 1) { st.at += 1; save(); draw(); return; }
+    const here = sec();
+    const empty = st.answers[here.id].filter((v) => v == null).length;
+    const text = empty ? `${empty} question${empty > 1 ? 's have' : ' has'} no answer yet. Finish this section anyway?` : 'Finish this section? You cannot come back to it.';
+    if (await confirmDialog(text, { okLabel: 'Finish section', cancelLabel: 'Go back' }) && sec() === here && clock) endSection();
+  });
+  on(outlet, 'click', '.js-exit', () => { location.hash = '#/itp'; });
+  window.addEventListener('pagehide', save);
+  intro();
+  return () => { save(); over = true; quiet(); clock?.stop(); window.removeEventListener('pagehide', save); };
+}
+
+function report(outlet, id) {
+  const entry = itpData().done.find((d) => d.id === id);
+  const set = entry && itpSet(entry.setId);
+  if (!set) { mount(outlet, html`<section class="page"><h1>Result not found</h1><p>Results are kept only in the browser where you took the test. <a href="#/itp">Back to TOEFL ITP</a></p></section>`); return; }
+  const r = scoreItp(set, entry.answers);
+  const next = ITP_SETS.find((s) => s.id !== set.id && !itpData().done.some((d) => d.setId === s.id));
+  mount(outlet, html`<section class="page">
+    <header class="page-head"><h1>Your result</h1><p class="muted">${set.title}, ${fmtDate(entry.ts)}</p></header>
+    <div class="test-grid">${r.sections.map((s) => html`<article class="test-card itp-score"><h2>${s.name}</h2>
+      <p class="itp-num">${s.correct}<small> of ${s.total}</small></p><div class="meter"><span style="width:${pct(s.correct, s.total)}%"></span></div></article>`)}</div>
+    <p class="small muted">This is the number of correct answers, not an ITP score. ETS turns correct answers into a score from 310 to 677 with its own table. We do not have that table, so we do not guess.</p>
+    ${r.weak.length ? html`<section class="section-block"><h2>What to work on first</h2><ul class="card ets-list">${r.weak.slice(0, 6).map((w) => html`<li><strong>${r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill}</strong><span class="muted small">${w.right} of ${w.total} correct</span></li>`)}</ul></section>` : html`<p><strong>Every answer is correct.</strong></p>`}
+    <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
+    <section class="section-block"><h2>Your answers</h2>${set.sections.filter((s) => entry.answers[s.id]).map((s) => {
+      let n = 0;
+      return html`<details class="card itp-review" ${r.sections.length === 1 ? 'open' : ''}><summary>${s.name}</summary>${s.screens.map((x) => {
+        const from = n; n += x.questions.length;
+        const script = x.script ? (x.lines.length ? x.script : null) : x.lines;
+        return html`${x.passage ? html`<h3>${x.passage.title}</h3><details class="itp-text"><summary>Show the passage</summary>${x.passage.text.split('\n\n').map((p) => html`<p>${p}</p>`)}</details>` : ''}
+          ${script ? html`<details class="itp-text"><summary>${x.title ? `What you heard: ${x.title.toLowerCase()}` : `What you heard in question ${from + 1}`}</summary>${script.map((l) => html`<p><strong>${l.who === 'W' ? 'Woman' : 'Man'}:</strong> ${l.text}</p>`)}</details>` : ''}
+          ${mcqReview(shown(x.questions, false), entry.answers[s.id].slice(from, n), { startIndex: from })}`;
+      })}</details>`;
+    })}</section>
+  </section>`);
+}

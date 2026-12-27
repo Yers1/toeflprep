@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
   theme: 'light',         // system | light | dark (ETS Classic is a light design)
   targetBand: 5,
   testDate: '',
-  explainLang: '',        // ru | ar | tr | en; empty = from the browser language
+  explainLang: '',        // ru | ar | tr | en; empty = from the page or the browser (ai.js)
 };
 
 function blank() {
@@ -251,6 +251,7 @@ export function resetAll() {
   const { ai } = load(); // progress goes, paid Pro stays
   cache = { ...blank(), ...(ai && { ai }) };
   persist();
+  try { localStorage.removeItem('tp3:itp'); } catch { /* blocked */ }
 }
 
 // ---- flashcards (Leitner spaced repetition) --------------------------------

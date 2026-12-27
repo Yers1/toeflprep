@@ -14,10 +14,20 @@ export async function aiReady() {
   return up;
 }
 
-// Language for correction rules ("why") and fix instructions.
+// The Arabic and Turkish practice test pages promise explanations in their language,
+// also to a learner whose browser is in English. Kept for the next visits, which come without the label.
+const PAGE_LANG = 'tp3:page-lang';
+let pageLang = '';
+try {
+  pageLang = new URLSearchParams(location.search).get('from')?.match(/^(ar|tr)-practice-test$/)?.[1] || '';
+  if (pageLang) localStorage.setItem(PAGE_LANG, pageLang);
+  else pageLang = localStorage.getItem(PAGE_LANG) || '';
+} catch { /* storage blocked: the label counts for this visit */ }
+
+// Language for correction rules ("why") and fix instructions: the choice in Settings, that page, the browser.
 export function explainLang() {
   const own = (navigator.language || '').slice(0, 2).toLowerCase().replace('kk', 'ru');
-  return settings().explainLang || (Object.hasOwn(EXPLAIN, own) ? own : 'en');
+  return settings().explainLang || pageLang || (Object.hasOwn(EXPLAIN, own) ? own : 'en');
 }
 
 // Pro offer shown when the free checks run out; checkout is /api/pro?buy=1.

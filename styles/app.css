@@ -1425,3 +1425,26 @@ button.me { cursor: pointer; }
   .js-count:empty + .exam-where { flex-basis: 100%; }
   .exam-where strong { font-size: .82rem; }
 }
+
+/* TOEFL ITP */
+.itp-part { white-space: nowrap; }
+.itp-part u { text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
+.itp-part b { font: 600 .68rem var(--mono); color: var(--muted); vertical-align: -.55em; margin-left: .12em; }
+.itp-run .mcq legend { font-weight: 500; font-size: 1.02rem; line-height: 1.75; }
+.itp-listen { max-width: 720px; margin: 0 auto; }
+.itp-foot { display: flex; justify-content: space-between; gap: .6rem; padding: .8rem 1rem; border-top: 1px solid var(--line); background: var(--surface); position: sticky; bottom: 0; z-index: 5; }
+.itp-move { display: flex; gap: .6rem; }
+.itp-parts dt { font-weight: 650; color: var(--ink); }
+.itp-parts dd { margin: 0 0 .7rem; }
+.itp-main .sec-tests { margin: .8rem 0 1.1rem; }
+.itp-score h2 { font-size: 1.05rem; }
+.itp-num { font-size: 2.4rem; font-weight: 700; color: var(--ink); margin: .2rem 0 .5rem; line-height: 1.1; }
+.itp-num small { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.itp-review { margin-bottom: 1rem; }
+.itp-review > summary { font-weight: 650; font-size: 1.1rem; color: var(--ink); cursor: pointer; min-height: 44px; align-content: center; }
+.itp-text { margin: .8rem 0; }
+.itp-text > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 32px; }
+@media (max-width: 560px) { .itp-part { white-space: normal; } .itp-foot .btn { padding: .7rem .8rem; } }
+@media (min-width: 901px) { .itp-run .split-left { max-height: calc(100vh - 130px); overflow-y: auto; } } /* the whole passage stays readable next to any question */
+
+.itp-run .js-body:focus { outline: none; } /* focused by script on every question, not a control */

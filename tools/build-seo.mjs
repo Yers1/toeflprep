@@ -8,6 +8,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { OFFICIAL_TESTS } from '../src/data/official.js';
 import etsWriting from '../content/bank/ets_writing.js';
 import { TEST_PAGES } from './test-pages.mjs';
+import { itpSet } from '../src/core/itp.js';
 
 const SITE = 'https://6climb.com';
 const PUBLISHED = '2026-12-06';
@@ -340,7 +341,7 @@ function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.
   const url = SITE + path;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
-    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: lang, datePublished: `${published}T12:00:00+05:00`, dateModified: `${updated}T12:00:00+05:00`, image: `${SITE}/assets/landing/${lang === 'ru' ? 'og-share-ru' : 'og-share'}.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: 'TOEFL iBT' }, citation: sources },
+    { '@type': 'Article', headline: title.replace(/ \| 6climb$/, ''), description: desc, url, mainEntityOfPage: url, inLanguage: lang, datePublished: `${published}T12:00:00+05:00`, dateModified: `${updated}T12:00:00+05:00`, image: `${SITE}/assets/landing/${lang === 'ru' ? 'og-share-ru' : 'og-share'}.png`, author: ORG, publisher: ORG, about: { '@type': 'Thing', name: path.startsWith('/toefl-itp') ? 'TOEFL ITP' : 'TOEFL iBT' }, citation: sources },
   ];
   if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
   const ld = { '@context': 'https://schema.org', '@graph': graph };
@@ -382,7 +383,7 @@ ${faqHtml}
 <footer>
 <div class="contact"><p>${ui.ask} <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
 <div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
-<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a><a href="${SCALE[lang] || SCALE.en}">${ui.scale}</a>${ui.other}</div>
+<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a>${lang === 'en' ? `<a href="/toefl-itp/practice-test">TOEFL ITP practice test</a>` : ''}<a href="${SCALE[lang] || SCALE.en}">${ui.scale}</a>${ui.other}</div>
 ${taskLinks(lang)}</div>
 <p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
 </footer>
@@ -1148,6 +1149,45 @@ ${rows}
   out.splice(1, 0, WP);
 }
 
+// TOEFL ITP Level 1: another exam, so it has its own folder. Numbers from ETS "Test Content", samples from content/itp.
+const ITP = '/toefl-itp/practice-test';
+const ITP_DATE = '2026-12-27';
+{
+  const src = ['https://www.ets.org/toefl/itp/test-content.html', 'https://www.ets.org/toefl/itp/scoring.html', 'https://www.ets.org/toefl/itp/about.html', 'https://www.ets.org/toefl/itp/prepare.html'];
+  const app = (hash) => `/app?from=itp-practice-test#${hash}`;
+  const pick = (q) => `<p><b>${q.sentence ? q.sentence.replace(/\[\[(.+?)\]\]/g, (() => { let k = 0; return (m, w) => `<u>${w}</u> (${'ABCD'[k++]})`; })()) : q.q.replace('___', '______')}</b></p>
+${q.sentence ? '' : `<ul>${q.choices.map((c, i) => `<li>${'ABCD'[i]}. ${c}</li>`).join('')}</ul>`}<details><summary>Show the answer</summary><p><b>${'ABCD'[q.answer]}.</b> ${q.explanation}</p></details>`;
+  const screens = itpSet('str1').sections[0].screens.flatMap((x) => x.questions);
+  const samples = [screens[0], screens[1], screens[2], screens[8], screens[10], screens[15]];
+  const faq = [
+    ['Is there a free TOEFL ITP practice test online?', 'Yes. The 6climb test follows the Level 1 format: 140 questions in 115 minutes, with audio in Listening and an explanation for every answer. It is free and needs no signup. ETS also has a page with free sample questions for Level 1 and Level 2.'],
+    ['Does this test give a TOEFL ITP score from 310 to 677?', 'No. You see how many answers are correct in each section and which grammar points or question types to work on. ETS turns correct answers into scaled scores with its own table, and we do not have it, so we do not guess.'],
+    ['What is the difference between TOEFL ITP and TOEFL iBT?', 'The ITP is given by universities, schools and other institutions to their own students, and its Level 1 and Level 2 tests have only multiple-choice questions. The iBT also has Writing and Speaking and is scored from 1 to 6. ETS says that the ITP should not be used as a replacement for the iBT, so ask your school which test it accepts.'],
+    ['Is there a Speaking section in the TOEFL ITP?', 'There is a separate ITP Speaking test of about 15 minutes, available only with the digital version. It is not part of this practice test.'],
+    ['Do wrong answers lower the score?', 'ETS says that section scores are determined by the number of correct answers. So it makes sense to answer every question, even when you are not sure.'],
+  ];
+  const body = `<h1>Free TOEFL ITP practice test (Level 1)</h1>
+<p class="lead">All three sections of the TOEFL ITP Level 1 with the real number of questions and time limits: Listening Comprehension, Structure and Written Expression, Reading Comprehension. Free, no signup, in your browser. The questions are our own, not from ETS.</p>
+<p><a class="btn" href="${app('/itp/l1t1')}">Start the free test: 115 minutes</a></p>
+<p>Not enough time today? <a href="${app('/itp/str1')}">Take 20 grammar questions in about 12 minutes</a>, or one section: <a href="${app('/itp/l1t1?section=listening')}">Listening</a>, <a href="${app('/itp/l1t1?section=structure')}">Structure and Written Expression</a>, <a href="${app('/itp/l1t1?section=reading')}">Reading</a>.</p>
+<h2>TOEFL ITP Level 1 format</h2>
+<table><thead><tr><th>Section</th><th>Questions</th><th>Time</th><th>Score</th></tr></thead><tbody>
+<tr><td><b>Listening</b></td><td>50</td><td>35 min</td><td>31–68</td></tr>
+<tr><td><b>Structure, Written Expression</b></td><td>40</td><td>25 min</td><td>31–68</td></tr>
+<tr><td><b>Reading</b></td><td>50</td><td>55 min</td><td>31–67</td></tr>
+<tr><td><b>Total</b></td><td>140</td><td>115 min</td><td>310–677</td></tr></tbody></table>
+<p>Level 2 is shorter and easier: 95 questions in 70 minutes, scored from 200 to 500. This practice test is for Level 1.</p>
+<h2>Structure and Written Expression: try six questions</h2>
+<p>This is the section that the TOEFL iBT does not have. There are two question types. In Structure you complete a sentence. In Written Expression you find the one underlined part that must be changed.</p>
+${samples.map(pick).join('\n')}
+<p><a class="btn" href="${app('/itp/str1')}">Practise more grammar questions</a></p>
+<h2>How the practice test works</h2>
+<ol><li>Listening is played once. The questions are spoken, and you see only the answer choices.</li><li>In Structure and in Reading you can go back to earlier questions until the time is over.</li><li>You can stop at any time. Your answers and the time left are saved in your browser.</li><li>At the end you see the correct answers in each section, the skills to work on first, and a short reason for every answer.</li></ol>
+<p>Preparing for the TOEFL iBT instead? Take the <a href="/toefl-2026/practice-test">free iBT practice test</a> in the 2026 format.</p>`;
+  mkdirSync('toefl-itp', { recursive: true });
+  writeFileSync(`${ITP.slice(1)}.html`, page({ path: ITP, slug: 'itp-practice-test', title: 'Free TOEFL ITP Practice Test with Answers (Level 1) | 6climb', desc: 'Take a free TOEFL ITP Level 1 practice test online: 140 questions, 115 minutes, Listening with audio, and an explanation for every answer. No signup.', crumbs: [['6climb', '/'], ['TOEFL ITP practice test', ITP]], body, faq, published: ITP_DATE, updated: ITP_DATE, sources: src }));
+}
+
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
 const guideLine = (t) => `- [TOEFL 2026 ${t.name}](${SITE}/toefl-2026/${t.slug}): ${t.desc.replace(/^TOEFL 2026 [^:]+: /, '')}`;
 writeFileSync('llms.txt', `# 6climb
@@ -1165,6 +1205,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - [Free TOEFL iBT 2026 practice test in Russian](${SITE}${TEST.ru}): the same test for Russian speakers, with advice on using the result.
 - [Free TOEFL iBT 2026 practice test in Arabic (اختبار توفل تجريبي مجاني)](${SITE}${TEST.ar}): the same free test for Arabic speakers; AI corrections of Writing come with the rules in Arabic.
 - [Free TOEFL iBT 2026 practice test in Turkish (ücretsiz TOEFL deneme sınavı)](${SITE}${TEST.tr}): the same free test for Turkish speakers; AI corrections of Writing come with the rules in Turkish.
+- [Free TOEFL ITP Level 1 practice test](${SITE}${ITP}): a different exam from the iBT; 140 questions in 115 minutes, Listening with audio, Structure and Written Expression, Reading, every answer explained; free, no signup, gives correct answers and not a 310–677 score.
 - [TOEFL 2026 Writing practice test](${SITE}/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
 - [TOEFL 2026 Speaking practice](${SITE}/toefl-2026/speaking-practice): repeat 7 sentences and see the missed words, then answer 4 interview questions; free, no signup, needs a microphone.
 - [TOEFL 2026 email checker](${SITE}/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
@@ -1215,10 +1256,10 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 `);
 
 // Sitemap
-const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, TEST.ar, TEST.tr, '/app', ...out, '/privacy'];
+const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, TEST.ar, TEST.tr, ITP, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === ITP ? ITP_DATE : u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length + ruOut.length + 4} pages + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + ruOut.length + 5} pages + sitemap.xml (${urls.length} urls)`);

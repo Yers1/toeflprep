@@ -66,6 +66,11 @@ export default function tests(outlet, params, query = {}) {
           })}
         </div>
 
+        <section class="section-block">
+          <div class="section-title"><h2>TOEFL ITP</h2><span class="muted small">A different exam, given by universities and schools</span></div>
+          <ul class="card ets-list"><li><a href="#/itp">TOEFL ITP Level 1 practice test and grammar sets</a><span class="muted small">140 questions, free</span></li></ul>
+        </section>
+
         ${done.length ? html`
           <section class="section-block">
             <h2>Your test attempts</h2>
