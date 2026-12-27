@@ -50,6 +50,19 @@
   <link rel="modulepreload" href="/v/5f9ac040ef/src/views/errors.js">
   <link rel="modulepreload" href="/v/5f9ac040ef/src/views/estimates.js">
   <link rel="modulepreload" href="/v/5f9ac040ef/src/views/home.js">
+  <script>
+    // A browser that forbids site data throws on the very word localStorage, and the app did not open (27 Dec 2026).
+    // There the app keeps everything in memory until the tab is closed.
+    ['localStorage', 'sessionStorage'].forEach(function (k) {
+      try { window[k].length; } catch (e) {
+        var m = new Map();
+        Object.defineProperty(window, k, { configurable: true, value: {
+          get length() { return m.size; }, key: function (i) { return Array.from(m.keys())[i] || null; },
+          getItem: function (n) { return m.has(n) ? m.get(n) : null; }, setItem: function (n, v) { m.set(n, String(v)); },
+          removeItem: function (n) { m.delete(n); }, clear: function () { m.clear(); } } });
+      }
+    });
+  </script>
   <!-- Vercel Web Analytics (first-party /_vercel path, no cookies) -->
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
