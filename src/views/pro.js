@@ -38,7 +38,32 @@ const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" ari
 const EXAMPLE = html`<figure class="pro-example"><figcaption>Example: AI check of an email</figcaption>
   <p class="ai-fix"><del>I took all team to a small cafe</del><ins>I took the whole team to a small cafe</ins></p>
   <p>'Team' needs a determiner; 'all team' is not standard English.</p></figure>`;
-const ARROW = '<svg viewBox="0 0 70 34" aria-hidden="true"><path d="M66 6 C46 26 22 30 6 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 20 L16 12 M6 20 L15 29" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+// One lunch against 30 days. "Burger meal", not "burger": in India or Indonesia one burger costs less than Pro
+// (sources: assets/social/burger-price/README.md, Dec 2026).
+// The styles travel with the markup: a tab opened before this release gets this file but keeps its old app.css.
+const LUNCH = `<style>
+.pro-lunch { flex: 1 1 380px; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; color: #031f42; padding-top: 34px; }
+.pro-lunch p { color: inherit; font-size: 1rem; line-height: 1.35; max-width: none; }
+.pl-half { border-radius: 22px; padding: 18px; display: flex; flex-direction: column; min-height: 330px; }
+.pl-meal { background: #fff; }
+.pl-month { background: #00e2c5; }
+.pl-meal img { width: 118%; max-width: none; height: 200px; object-fit: contain; margin: -50px -9% 0; transform: rotate(-5deg); filter: drop-shadow(0 12px 14px rgba(3, 31, 66, .25)); }
+.pl-dots { height: 150px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-content: center; justify-items: center; }
+.pl-dots i { width: 100%; max-width: 22px; aspect-ratio: 1; border-radius: 50%; background: #031f42; }
+.pro-lunch .pl-big { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.03em; word-spacing: .12em; line-height: 1.1; margin: .2rem 0 .5rem; white-space: nowrap; }
+.pro-lunch .pl-pay { margin-top: auto; font-weight: 700; }
+.pro-lunch .pl-src { grid-column: 1 / -1; font-size: .86rem; color: #9fb3cf; }
+@media (max-width: 760px) {
+  .pro-lunch { flex-basis: 100%; gap: 10px; padding-top: 14px; margin-top: -8px; }
+  .pl-half { padding: 14px; min-height: 240px; }
+  .pl-meal img { height: 140px; margin-top: -28px; }
+  .pl-dots { height: 112px; gap: 6px; }
+}
+</style><div class="pro-lunch">
+  <div class="pl-half pl-meal"><img src="/assets/pro-burger.webp" width="520" height="415" alt=""><p>Burger meal</p><p class="pl-big">1 lunch</p><p class="pl-pay">Usually more than $2.99</p></div>
+  <div class="pl-half pl-month"><div class="pl-dots" aria-hidden="true">${'<i></i>'.repeat(30)}</div><p>6climb Pro</p><p class="pl-big">30 days</p><p class="pl-pay">$2.99,<br>paid once</p></div>
+  <p class="pl-src">Burger meal: burger, fries and a drink. Prices from Numbeo, December 2026.</p>
+</div>`;
 const FAQ = [
   ['Will it charge me again?', 'No. One payment for 30 days. Nothing renews; when it ends, the free plan stays.'],
   ['Which cards work?', 'Visa and Mastercard from most banks, plus Apple Pay and Google Pay. Cards issued in Russia are not accepted by our payment provider.'],
@@ -169,17 +194,17 @@ export default async function proView(outlet, params, query) {
         <div class="pro-hero-text">
           <p class="pro-kicker">6climb Pro</p>
           ${offer ? html`<h1 class="pro-sets">${offer.more} more ${offer.name} sets</h1>
-          <p>Pro opens them now, plus ${offer.others} other sets and unlimited AI checks.</p>` : html`<h1>Climb all six.<br>Nothing locked.</h1>
-          ${q.pro ? '' : EXAMPLE}
-          <p>Every set, every test, the whole course and AI checks with no weekly limit.</p>`}
+          <p>Pro opens them now, plus ${offer.others} other sets and unlimited AI checks.</p>` : q.pro ? html`<h1>Climb all six.<br>Nothing locked.</h1>
+          <p>Every set, every test, the whole course and AI checks with no weekly limit.</p>` : html`<h1>One lunch<br>or 30 days?</h1>
+          <p>Pro opens every set, both mock tests and AI checks with no weekly limit.</p>`}
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
             : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
               ${offer ? html`<span class="pro-terms">30 days, one payment, nothing renews</span></div>
               <p class="pro-anchor">The checkout may show the price in your currency.</p>
-              ${/^writing_(email|discussion)$/.test(query.task) ? EXAMPLE : offer.names.length ? html`<div class="pro-next"><p>Some of the sets inside</p><ul>${offer.names.map((t) => html`<li>${raw(LOCKED)}<span>${t}</span></li>`)}</ul><p>+${offer.more - offer.names.length} more</p></div>` : ''}` : html`<span class="pro-doodle">${raw(ARROW)}≈ 10¢ a day</span></div>
-              <p class="pro-anchor">Less than 2% of the $180 TOEFL iBT fee in Kazakhstan. One payment, nothing renews. The checkout may show the price in your currency.</p>`}`}
+              ${/^writing_(email|discussion)$/.test(query.task) ? EXAMPLE : offer.names.length ? html`<div class="pro-next"><p>Some of the sets inside</p><ul>${offer.names.map((t) => html`<li>${raw(LOCKED)}<span>${t}</span></li>`)}</ul><p>+${offer.more - offer.names.length} more</p></div>` : ''}` : html`</div>
+              <p class="pro-anchor">One payment, nothing renews. The checkout may show the price in your currency.</p>`}`}
         </div>
-        ${raw(MOUNTAIN)}
+        ${raw(q.pro || offer ? MOUNTAIN : LUNCH)}
       </div>
       <div class="pro-duel">
         ${q.pro ? freeCol : ''}
@@ -187,6 +212,7 @@ export default async function proView(outlet, params, query) {
           <span class="pro-badge">Before your test</span>
           <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="2.99">$2.99</span> <small>/ 30 days</small></span></header>
           <ul>${pro.map((t) => html`<li>${raw(PRO_YES)}<span>${t}</span></li>`)}</ul>
+          ${q.pro || offer ? '' : EXAMPLE}
           ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString()}.</p>` : html`
           <form class="js-buy" autocomplete="off">
             <label class="field"><span>Promo code (optional)</span>

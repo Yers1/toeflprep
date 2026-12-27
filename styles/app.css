@@ -985,8 +985,6 @@ details.card[open] > summary { margin-bottom: 1rem; }
 
 /* Pro page motion and details. All motion is off for prefers-reduced-motion. */
 .pro-cta-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.pro-doodle { display: inline-flex; align-items: center; gap: .35rem; color: #00e2c5; font: italic 700 1.05rem/1 var(--font); transform: rotate(-4deg); }
-.pro-doodle svg { width: 46px; height: 24px; }
 .pro-terms { font-weight: 600; color: #fff; }
 .pro-sets { text-wrap: balance; }
 .pro-next ul { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; color: #fff; font-weight: 600; }
