@@ -142,6 +142,7 @@ export default function testRunner(outlet, { id }, query) {
     const minutes = sections.reduce((sum, s) => sum + mins(s), 0);
     const old = saved();
     const next = old && sections.find((s) => !sectionDone(old, s));
+    const from = next && `${SECTIONS[next].name}${old.routes[next] ? ', Module 2' : ''}`; // a route is set once Module 1 is done
     const rules = html`
       <div class="checklist">
         <p class="strong">Good to know</p>
@@ -157,9 +158,9 @@ export default function testRunner(outlet, { id }, query) {
       <p class="eyebrow">${full ? 'Full practice test' : `${SECTIONS[sections[0]].name} section test`}</p>
       <h1>${test.title}</h1>
       <p class="lead">${next
-        ? `You stopped before the end. Your finished parts are saved: continue with ${SECTIONS[next].name}.`
+        ? `You stopped before the end. Your finished parts are saved: continue with ${from}.`
         : `${minutes} minutes, and you get your level on the 1–6 scale. Every finished part is saved, so you can stop and come back.`}</p>`, {
-      button: next ? `Continue with ${SECTIONS[next].name}` : `Start ${full ? 'the full test' : SECTIONS[sections[0]].name} · ${minutes} min`,
+      button: next ? `Continue with ${from}` : `Start ${full ? 'the full test' : SECTIONS[sections[0]].name} · ${minutes} min`,
       after: html`
         ${next ? html`<p><button class="link-btn js-over" type="button">Start over from the beginning</button></p>` : ''}
         ${full && !next ? html`
@@ -168,7 +169,11 @@ export default function testRunner(outlet, { id }, query) {
             ${sections.map((s) => html`<li><a href="#/test/${test.id}?section=${s}${query.plan ? `&plan=${encodeURIComponent(query.plan)}` : ''}">${SECTIONS[s].name}</a><span>${mins(s)} min</span></li>`)}
           </ul>` : ''}
         ${rules}`,
-      setup: (go) => $('.js-over', stage)?.addEventListener('click', () => { forget(); go('over'); }),
+      setup: (go) => $('.js-over', stage)?.addEventListener('click', async () => {
+        if (!await confirmDialog('Start again? The finished parts of this test will be deleted.', { okLabel: 'Start over', danger: true }) || aborted) return;
+        forget();
+        go('over');
+      }),
     }).then((how) => { if (next && how !== 'over') { detail = { ...old, plan: query.plan || old.plan }; resumed = true; } });
     started = true;
     window.addEventListener('beforeunload', warnLeave);
