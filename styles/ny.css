@@ -1,0 +1,28 @@
+/* New Year look, 27 Dec to 13 Jan. The class ny is set by one line in <head>. After that: delete this file, assets/ny,
+   the lines with ny in tools/landing.src.html (then npm run landing) and app.html (then npm run stamp). */
+.ny-hi { display: none; }
+@keyframes ny-snow { to { background-position: 0 260px, 0 260px, 0 260px, 0 520px; } }
+
+/* landing: a winter night, the hero's own colours for a dark background */
+.ny .hero { margin-top: -90px; padding-top: calc(90px + 1.2rem); background: linear-gradient(#031f42, #0b3263 75%); --ink: #fff; --text: #d5e2f4; --muted: #b3c6e0; --blue: #7fb0f5; --reading: #7fb0ff; --listening: #bb9dff; --writing: #ffab5c; --speaking: #ff7fab; }
+.ny .hero::before { inset: 0 0 auto; height: 60px; z-index: 0; background: url(/assets/ny/garland.svg) center top repeat-x; }
+.ny .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; animation: ny-snow 16s linear infinite;
+  background: radial-gradient(circle at 40px 60px, #fff 1.8px, transparent 2.6px), radial-gradient(circle at 150px 170px, #fffb 1.3px, transparent 2px), radial-gradient(circle at 90px 225px, #fff8 2.2px, transparent 3px), radial-gradient(circle at 210px 110px, #fff9 1.2px, transparent 1.9px);
+  background-size: 310px 260px, 230px 260px, 370px 260px, 290px 260px;
+  mask-image: linear-gradient(#000 22%, transparent 34%, transparent 66%, #000 78%); } /* no flakes behind the text: next to a word one looks like a quote mark */
+.ny .digit > span > span, .ny .score-dot { background: linear-gradient(#fff 45%, #9cc3f5); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.ny .digit > span > span { padding-right: .06em; margin-right: -.06em; } /* or the gradient ends before the 0 does */
+.ny .hero .score { margin-top: 0; }
+.ny .stairs rect { opacity: .45; } .ny .stairs rect:nth-child(2) { opacity: .65; } .ny .stairs rect:nth-child(3) { opacity: .85; } .ny .stairs rect.top-step { opacity: 1; }
+.ny .hero .btn { --ink: #031f42; --navy: #031f42; }
+.ny .hero .marquee { --ink: #031f42; --text: #3a4a63; --muted: #556377; --reading: #2563eb; --listening: #7c3aed; --writing: #d97706; --speaking: #db2777; border-top: 0; margin-top: 0; mask-image: none; }
+.ny .ny-hi { display: grid; align-items: end; justify-items: center; height: clamp(190px, 21vw, 340px); margin-top: .4rem; padding-bottom: 2px; background: url(/assets/ny/hill.svg) center bottom 26px / cover no-repeat, linear-gradient(#fff, #fff) bottom / 100% 27px no-repeat; color: #031f42; font: 700 1.05rem/1.2 var(--display); letter-spacing: -.03em; }
+
+/* app: only Home, never on a task or a test */
+.ny .home { position: relative; padding-top: 46px; }
+.ny .home::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; background: url(/assets/ny/garland.svg) center top / auto 50px repeat-x; pointer-events: none; }
+.ny .home .ai-card { position: relative; padding-top: 38px; overflow: hidden; }
+.ny .home .ai-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 24px; background: url(/assets/ny/drift.svg) left top / auto 24px repeat-x; }
+
+@media (min-width: 900px) { .ny body:has(.home) .pro-top { transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) { .ny .hero::after { animation: none; } }
