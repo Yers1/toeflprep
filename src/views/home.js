@@ -5,7 +5,7 @@ import { overallBand, fmtBand, attemptBand } from '../core/scoring.js';
 import { itemDone, planItemHref, todayIso, daysBetween, TASK_MINUTES } from '../core/planner.js';
 import { activity, shift } from '../core/streak.js';
 import { track } from '../core/track.js';
-import { proEnded } from '../core/access.js';
+import { proEnded, askUnpaid } from '../core/access.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { estimateSections, sectionDials, mainDial, goalBand, weakest, PRACTICE_FOR } from './estimates.js';
 import { errorStats, ERROR_LABELS } from './errors.js';
@@ -105,6 +105,7 @@ export default function home(outlet) {
       <header class="head"><h1>Home</h1>${examSwitch('ibt')}
         <a class="btn head-pill" href="#/plan">${left >= 0 ? (left ? `${left} day${left === 1 ? '' : 's'} to your test` : 'Your test is today') : 'Set your test date'}</a></header>
       ${ended ? html`<section class="card ended-card">${ended}<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1">Get Pro again</a></section>` : ''}
+      <div class="js-unpaid"></div>
       <div class="duo">
         ${mainDial(bands, nextStep(bands))}
         ${sectionDials(bands, SECS, (s) => (bands[s] == null ? first(s) : '#/practice'), 'Try it')}
@@ -124,6 +125,7 @@ export default function home(outlet) {
         ${tools()}
       </div>
     </section>`);
+  askUnpaid(outlet.querySelector('.js-unpaid'));
   on(outlet, 'click', '[data-block] a, a[data-block]', (e, a) => track('home_clicked', { block: a.closest('[data-block]').dataset.block }));
   if (!all.length) setTimeout(() => import('./practice-task.js').catch(() => {}), 1200); // warm up the exercises while they look
 }

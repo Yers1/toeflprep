@@ -1,4 +1,5 @@
 import { html, mount, examSwitch } from '../core/ui.js';
+import { askUnpaid } from '../core/access.js';
 import { attempts } from '../core/store.js';
 import { SECTIONS, TASKS, tasksIn } from '../tasks/index.js';
 import { BANK } from '../../content/index.js';
@@ -23,6 +24,7 @@ export default function practiceHub(outlet) {
         ${examSwitch('ibt')}
         <p class="lead">Writing and Speaking come first: they are scored by rubric, and each attempt is broken down by the official criteria.</p>
       </header>
+      <div class="js-unpaid"></div>
       ${order.map((sec) => html`
         <section class="section-block" aria-labelledby="sec-${sec}">
           <div class="section-title">
@@ -52,4 +54,5 @@ export default function practiceHub(outlet) {
           </div>
         </section>`)}
     </section>`);
+  askUnpaid(outlet.querySelector('.js-unpaid'));
 }

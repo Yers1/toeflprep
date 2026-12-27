@@ -1,9 +1,9 @@
 // What the free plan opens. Pro (bought, or through a 100% promo code) opens
 // everything. ponytail: checked in the browser like the AI quota; the paid
 // part that costs money (AI checks) is the one the server meters.
-import { html } from './ui.js';
+import { html, mount, on } from './ui.js';
 import { aiQuota } from './store.js';
-import { PRO_OFFER } from './ai.js';
+import { PRO_OFFER, openCheckout } from './ai.js';
 import { track } from './track.js';
 
 export const FREE_SETS = 2;          // first sets of each of the 12 task types
@@ -22,6 +22,31 @@ export const moduleLocked = (index) => !isPro() && index >= FREE_MODULES;
 export function proEnded() {
   const { pro, proUntil } = aiQuota();
   return pro || !proUntil ? '' : html`<p class="pro-ended"><strong>Your Pro ended on ${new Date(proUntil).toLocaleDateString()}.</strong> Your progress is saved.</p>`;
+}
+
+// The checkout was opened, but Pro never came: ask why, once per checkout, and offer the way back.
+// 3 of 3 people left at the payment form in Dec 2026 and we could not tell what stopped them.
+const ASKED = 'tp3:asked';
+const asked = (id) => { try { if (id) localStorage.setItem(ASKED, id); return localStorage.getItem(ASKED); } catch { return ''; } };
+const WHY = {
+  card: ['My card did not work', html`Apple Pay, Google Pay, Visa and Mastercard work at the checkout. Cards issued in Russia do not. Need help? Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.`],
+  price: ['Too expensive', 'Thank you, that helps us. The free sets stay open.'],
+  unsure: ['Not sure what I get', 'Every practice set, both mock tests and unlimited AI checks for 30 days. Nothing renews.'],
+  later: ['Not now', 'No problem. The free sets stay open.'],
+};
+export function askUnpaid(slot) {
+  const id = openCheckout();
+  if (!id || isPro() || asked() === id) return;
+  const buy = html`<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1&from=unpaid">Finish: $2.99 for 30 days</a>`;
+  mount(slot, html`<section class="card unpaid-card"><h2>Pro is not on yet. What stopped you?</h2>
+    <div class="row gap-s wrap">${Object.entries(WHY).map(([k, [label]]) => html`<button class="btn btn-ghost btn-sm" type="button" data-why="${k}">${label}</button>`)}</div>${buy}</section>`);
+  track('unpaid_shown');
+  on(slot, 'click', '[data-why]', (e, b) => {
+    const why = b.dataset.why;
+    track('unpaid_reason', { why });
+    asked(id);
+    mount(slot, html`<section class="card unpaid-card" role="status"><p>${WHY[why][1]}</p>${why === 'card' || why === 'unsure' ? buy : ''}</section>`);
+  });
 }
 
 // Full-page lock shown instead of locked content. A test says what is inside: 6 of 8 people

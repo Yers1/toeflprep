@@ -83,7 +83,7 @@ export async function taskOffer(task) {
     return { name: TASKS[task].name, more: locked.length, others: all - locked.length, next: locked[0].id, names: names.length > 2 ? names : [] };
   } catch { return null; } // the sets did not load: the page must still sell
 }
-const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report']; // the links that lead here
+const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report', 'unpaid']; // the links that lead here
 const LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const WANTED = 'tp3:wanted'; // the task whose sets the buyer came for: the checkout forgets it
 const wanted = (task) => { try { if (task !== undefined) localStorage.setItem(WANTED, task); return localStorage.getItem(WANTED) || ''; } catch { return ''; } };

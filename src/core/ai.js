@@ -62,6 +62,9 @@ const CHECKOUT = 'tp3:checkout';
 export function rememberCheckout(id) {
   try { if (id) localStorage.setItem(CHECKOUT, `${id} ${Date.now()}`); else localStorage.removeItem(CHECKOUT); } catch { /* storage blocked */ }
 }
+export function openCheckout() {
+  try { const [id, at] = (localStorage.getItem(CHECKOUT) || '').split(' '); return id && Date.now() - at < 7 * 864e5 ? id : ''; } catch { return ''; }
+}
 export async function findPaidCheckout() {
   try {
     const [id, at] = (localStorage.getItem(CHECKOUT) || '').split(' ');
