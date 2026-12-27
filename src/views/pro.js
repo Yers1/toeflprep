@@ -7,7 +7,7 @@ import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
-import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES } from '../core/access.js';
+import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES, realName } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { TASKS } from '../tasks/index.js';
 
@@ -102,9 +102,7 @@ export async function taskOffer(task) {
     const { BANK } = await import('../../content/index.js');
     const locked = BANK[task].slice(FREE_SETS);
     const all = Object.values(BANK).reduce((n, sets) => n + sets.length - FREE_SETS, 0);
-    // Real names only: "ETS exact 3" or "Everyday responses 1" say nothing about what is inside.
-    const names = [...new Set(locked.map((s) => s.title || s.topic || s.scene || '').map((t) => t.replace(/^ETS-style: /, '')))]
-      .filter((t) => t && !/^ETS |\d$/.test(t)).slice(0, 4);
+    const names = [...new Set(locked.map(realName))].filter(Boolean).slice(0, 4);
     return { name: TASKS[task].name, more: locked.length, others: all - locked.length, next: locked[0].id, names: names.length > 2 ? names : [] };
   } catch { return null; } // the sets did not load: the page must still sell
 }

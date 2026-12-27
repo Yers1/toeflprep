@@ -5,7 +5,7 @@ import { etsClock, hideTimeButton } from '../core/timer.js';
 import { addAttempt, attempts, updateAttempt, seenCount, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
 import { track } from '../core/track.js';
-import { isPro, setLocked, lockScreen } from '../core/access.js';
+import { isPro, setLocked, lockScreen, realName } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview, heard } from '../tasks/speaking.js';
 import { estimateNote } from '../tasks/common.js';
@@ -199,14 +199,25 @@ export default function practiceTask(outlet, { task }, query) {
       afterSeen = true;
     });
   }
+  // The next set by name, with its first lines where they give no answer away. The old card only counted
+  // the sets: 14 of the first 21 people who saw it never opened Pro (Dec 2026).
+  function setsDone() {
+    const locked = sets.filter((_, i) => setLocked(i));
+    const next = locked.find(realName);
+    const peek = next && (next.text || next.scenario || '').replace(/\s+/g, ' ').slice(0, 190).replace(/ \S*$/, '…');
+    return html`<div class="card sets-done">
+      <h2>${next ? html`Next: ${realName(next)}` : `${locked.length} more ${meta.name} sets`}</h2>
+      ${peek ? html`<p class="peek" aria-hidden="true">${peek}</p>` : ''}
+      <p>You have done both free ${meta.name} sets. Pro opens ${next ? `this one and ${locked.length - 1} more` : 'them all'}, every set of the other tasks and unlimited AI checks.</p>
+      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">Open with Pro · $2.99</a>
+      <p class="small muted">30 days, one payment, nothing renews.</p></div>`;
+  }
   // Both free sets are done: say so and name Pro. Before, "Next set" silently gave the same sets again.
   const freeDone = () => !isPro() && open.length < sets.length && open.every((s) => seenCount(task, s.id));
   function showNext(ai) { // ai: { corrections, text, save } after an AI check; save: the attempt to keep in an account
     const done = freeDone();
     const offer = ai && !isPro();
-    mount(feedback, html`${done && !offer ? html`<div class="card sets-done">
-      <p><strong>You have done every free ${meta.name} set.</strong> Pro opens ${sets.length - open.length} more, all sets of the other tasks and unlimited AI checks: ${PRO_OFFER.price}, one payment.</p>
-      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">See Pro</a></div>` : ''}<div class="js-save-place"></div>${nextSetLink(done)}${ai ? estimateNote : ''}`);
+    mount(feedback, html`${done && !offer ? setsDone() : ''}<div class="js-save-place"></div>${nextSetLink(done)}${ai ? estimateNote : ''}`);
     if (offer) showAfterAi(ai);
     if (ai?.save) saveRow($('.js-save-place', feedback), ai.save, 'task');
     const card = $('.sets-done', feedback);

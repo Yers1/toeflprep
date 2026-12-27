@@ -13,6 +13,12 @@ export const FREE_MODULES = 2;       // course: diagnostic + the first teaching 
 export const ALL_TESTS = 2;
 export const ALL_MODULES = 11;
 
+// The name of a set as a person would say it. "ETS exact 3" or "Everyday responses 1" say nothing about what is inside.
+export const realName = (s) => {
+  const t = (s.title || s.topic || s.scene || '').replace(/^ETS-style: /, '');
+  return /^ETS |\d$/.test(t) ? '' : t;
+};
+
 export const isPro = () => aiQuota().pro;
 export const setLocked = (index) => !isPro() && index >= FREE_SETS;
 export const testLocked = (index) => !isPro() && index >= FREE_TESTS;
