@@ -132,7 +132,14 @@ async function playClip(text, role, rate, signal) {
     const a = clipEl;
     const token = {};
     currentClip = token;
-    const done = (ok) => { if (currentClip === token) currentClip = null; resolve(ok); };
+    // A clip that stops loading fires no event at all: without this the Play button stayed off for good.
+    let guard;
+    const alive = () => {
+      clearTimeout(guard);
+      guard = setTimeout(() => { if (currentClip === token) { a.pause(); done(false); } }, 8000);
+    };
+    const done = (ok) => { clearTimeout(guard); if (currentClip === token) currentClip = null; resolve(ok); };
+    a.ontimeupdate = alive;
     a.onended = () => done(true);
     a.onerror = () => done(false);
     // The player is shared: an old abort must not pause a newer clip.
@@ -140,6 +147,7 @@ async function playClip(text, role, rate, signal) {
     a.src = `audio/${key}.mp3`;
     a.preservesPitch = true;
     a.playbackRate = rate;
+    alive();
     a.play().catch(() => done(false));
   });
 }
