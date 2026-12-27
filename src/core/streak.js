@@ -34,6 +34,7 @@ export function activity() {
   d.attempts.forEach((a) => add(iso(new Date(a.ts))));
   Object.values(d.course.lessons || {}).forEach((l) => { if (l.at) add(iso(new Date(l.at))); });
   Object.keys(d.drill.log || {}).forEach(add);
+  try { JSON.parse(localStorage.getItem('tp3:itp')).done.forEach((x) => add(iso(new Date(x.ts)))); } catch { /* no ITP results (core/itp.js) */ }
   return days;
 }
 
@@ -49,14 +50,16 @@ export function streak(days = activity(), today = iso(new Date())) {
   return { current, longest, total: Object.keys(days).length };
 }
 
-// Counts today. True when the full-screen streak is due: the first visit of the
-// day, except the very first day, when there is nothing to celebrate yet.
+export const workedToday = () => activity()[iso(new Date())] > 0;
+
+// Counts today. True when the full-screen streak is due: once a day, after the first
+// finished task, test or lesson of that day.
 const SHOWN = 'tp3:streak-day';
 export function checkIn() {
   const today = iso(new Date());
   markDay(today);
   try {
-    return localStorage.getItem(SHOWN) !== today && Object.keys(activity()).length > 1;
+    return localStorage.getItem(SHOWN) !== today && workedToday();
   } catch { return false; } // no storage: it would come back on every load
 }
 export function shownToday() {

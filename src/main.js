@@ -6,7 +6,7 @@ import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
 import { track } from './core/track.js';
 import { ready, currentUser } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
-import { checkIn } from './core/streak.js';
+import { checkIn, workedToday } from './core/streak.js';
 
 const routes = [
   { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Home' },
@@ -122,14 +122,16 @@ async function render() {
   daily();
 }
 
-// First visit of the day: the full-screen streak, then new achievements. Never over a running test, the Pro page,
-// or a task and its result: there it hid the AI check button. It waits for the next page.
+// After the first finished task of the day: the full-screen streak, then new achievements. Never over a running test,
+// the Pro page, or a task and its result: there it hid the AI check button. It waits for the next page.
+// The streak alone also comes right over the result of a task that has no AI check: Reading, Listening, Build a Sentence, ITP.
 // By address, not by what is drawn: on a slow phone the page may still be loading.
 function awardsAllowed() {
   const { path } = parseHash();
   const route = routes.find((r) => r.path.test(path));
   return !!route && !route.focus && route.nav !== 'pro' && !/^\/(practice|report|itp)\/./.test(path);
 }
+const streakAllowed = () => awardsAllowed() || /^\/itp\/report\/./.test(parseHash().path) || (/^\/practice\/./.test(parseHash().path) && !!$('#main .result-banner') && !$('#main .js-ai'));
 let dailyBusy = false;
 async function daily() {
   if (dailyBusy || document.hidden) return;
@@ -137,9 +139,10 @@ async function daily() {
   try {
     await Promise.race([ready, new Promise((r) => { setTimeout(r, 2500); })]); // days from the account first
     const due = checkIn();
-    if (!awardsAllowed()) return;
+    if (!workedToday()) return;
+    if (!awardsAllowed() && !(due && streakAllowed())) return;
     const [show, awards] = await Promise.all([import('./views/streak.js'), import('./core/awards.js')]);
-    if (due && awardsAllowed()) await show.default(); // checked again: files load slowly, the learner may be in a task by now
+    if (due && streakAllowed()) await show.default(); // checked again: files load slowly, the learner may be in a task by now
     if (!awardsAllowed()) return;
     const list = awards.newAwards();
     if (list.length) await show.showAwards(list);
