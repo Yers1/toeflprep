@@ -1,5 +1,5 @@
 // TOEFL ITP Level 1: list of sets, the test itself, and the result with every answer explained.
-import { html, mount, $, on, fmtDate, confirmDialog, uid, pct } from '../core/ui.js';
+import { html, mount, $, on, fmtDate, confirmDialog, uid, pct, dial, listRow, examSwitch } from '../core/ui.js';
 import { speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
 import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
 import { mcqTemplate, mcqReview, collectMcq } from '../tasks/common.js';
@@ -23,37 +23,55 @@ export default function itp(outlet, params, query = {}) {
   return hub(outlet);
 }
 
+// Icon and colour of each section; the grammar section borrows the pen of Writing.
+const LOOK = { listening: 'listening', structure: 'writing', reading: 'reading' };
+const short = (s) => s.name.replace(' Comprehension', '');
+
+// The ITP home, laid out like the iBT one: the dial with one next step, then sections, grammar, results, and which test is which.
 function hub(outlet) {
   const { runs, done } = itpData();
   const [test, ...sets] = ITP_SETS;
-  const last = (id) => done.find((d) => d.setId === id);
   const open = Object.values(runs).filter((r) => itpSet(r.setId));
+  const results = done.map((d) => ({ d, set: itpSet(d.setId), r: scoreItp(itpSet(d.setId), d.answers) }));
+  const latest = Object.fromEntries(test.sections.map((s) => [s.id, results.filter((x) => x.set === test).flatMap((x) => x.r.sections).find((x) => x.id === s.id)]));
+  const taken = Object.values(latest).filter(Boolean);
+  const sum = (list, k) => list.reduce((n, s) => n + s[k], 0);
+  const share = taken.length === 3 ? pct(sum(taken, 'correct'), sum(taken, 'total')) : null;
+  const weak = results[0]?.r.weak.slice(0, 3) || [];
+  const value = (s) => (s ? `${s.correct} of ${s.total}` : undefined);
+  const sectionHref = (id) => `#/itp/${test.id}?section=${id}`;
+
   mount(outlet, html`
-    <section class="page">
-      <header class="page-head">
-        <h1>TOEFL ITP practice</h1>
-        <p class="lead">For the TOEFL ITP Level 1, the test that universities and schools give to their own students. It is a different exam from the TOEFL iBT: no Writing or Speaking tasks here, and a grammar section called Structure and Written Expression. Our own questions, not from ETS.</p>
-      </header>
-      ${open.map((r) => html`<div class="card first-step"><p><strong>You have an unfinished test.</strong> ${itpSet(r.setId).title}${r.only ? `, ${itpSet(r.setId).sections.find((s) => s.id === r.only)?.name}` : ''}. Your answers and your time are saved.</p>
-        <a class="btn btn-primary" href="#/itp/${r.setId}${r.only ? `?section=${r.only}` : ''}">Continue</a></div>`)}
-      <article class="test-card itp-main">
-        <div class="test-card-head"><h2>${test.title}</h2><span class="chip">${total(test)} questions</span></div>
-        <p class="muted">The full test with the real number of questions and the real time limits. You can also take one section.</p>
-        <ul class="sec-tests">${test.sections.map((s) => html`<li><a href="#/itp/${test.id}?section=${s.id}">${s.name}</a><span class="muted small">${s.total} questions, ${s.minutes} min</span></li>`)}</ul>
-        <div class="row gap-s wrap"><a class="btn btn-primary" href="#/itp/${test.id}">Start the full test (${minutes(test.sections)} min)</a>
-          ${last(test.id) ? html`<a class="btn btn-ghost" href="#/itp/report/${last(test.id).id}">Last result</a>` : ''}</div>
-      </article>
-      <section class="section-block">
-        <div class="section-title"><h2>Short grammar sets</h2><span class="muted small">Every answer comes with the rule</span></div>
-        <div class="test-grid">${sets.map((s) => html`<article class="test-card"><h3>${s.title}</h3>
-          <p class="muted">${total(s)} questions, ${minutes(s.sections)} minutes</p>
-          <div class="row gap-s wrap"><a class="btn btn-primary" href="#/itp/${s.id}">Start</a>${last(s.id) ? html`<a class="btn btn-ghost" href="#/itp/report/${last(s.id).id}">Last result</a>` : ''}</div></article>`)}</div>
-      </section>
-      ${done.length ? html`<section class="section-block"><h2>Your results</h2><ul class="card ets-list">${done.map((d) => {
-        const r = scoreItp(itpSet(d.setId), d.answers);
-        return html`<li><a href="#/itp/report/${d.id}">${itpSet(d.setId).title}</a><span class="muted small">${fmtDate(d.ts)}: ${r.sections.reduce((n, s) => n + s.correct, 0)} of ${r.sections.reduce((n, s) => n + s.total, 0)} correct</span></li>`;
-      })}</ul></section>` : ''}
-      <p class="small muted">Not sure which test you need? Ask the school that wants your score. ETS says that the ITP does not replace the iBT.</p>
+    <section class="page home">
+      <header class="head"><h1>TOEFL ITP</h1>${examSwitch('itp')}</header>
+      ${open.map((r) => html`<section class="card plan-card itp-open"><p><strong>Finish your test</strong><span>${r.only ? `${itpSet(r.setId).sections.find((s) => s.id === r.only)?.name}, one section` : itpSet(r.setId).title}. Your answers and time are saved.</span></p>
+        <a class="btn btn-primary" href="#/itp/${r.setId}${r.only ? `?section=${r.only}` : ''}">Continue</a></section>`)}
+      <div class="duo">
+        <section class="card main-dial">
+          <div class="dial-box">${dial(share == null ? null : 1 + share / 20)}<p><b class="${share == null ? 'is-count' : ''}">${share == null ? `${taken.length} of 3` : `${share}%`}</b><span>${share == null ? 'sections done' : 'correct answers'}</span></p></div>
+          <div class="dial-foot"><p>Level 1 practice test: ${total(test)} questions, ${minutes(test.sections)} minutes, free</p>
+            <a class="btn btn-primary" href="#/itp/${test.id}">Start the full test</a></div>
+        </section>
+        <section class="home-col">
+          <div><h2>One section at a time</h2>
+            <div class="card list">${test.sections.map((s) => listRow({ href: sectionHref(s.id), ic: LOOK[s.id], title: short(s), sub: `${s.total} questions, ${s.minutes} min`, value: value(latest[s.id]), cls: `sec-${LOOK[s.id]}` }))}</div></div>
+          <div><h2>Short grammar sets</h2>
+            <div class="card list">${sets.map((s, i) => listRow({ href: `#/itp/${s.id}`, ic: 'writing', title: `Grammar set ${i + 1}`, sub: `${total(s)} questions, ${minutes(s.sections)} min, a rule for every answer`, value: value(results.find((x) => x.set === s)?.r.sections[0]), cls: 'sec-writing' }))}</div></div>
+        </section>
+        ${results.length ? html`<section class="home-col">
+          ${weak.length ? html`<div><h2>What to work on first</h2>
+            <div class="card list">${weak.map((w) => listRow({ href: `#/itp/report/${results[0].d.id}`, ic: LOOK[w.section], title: w.skill, sub: `${w.right} of ${w.total} correct in your last test`, cls: `sec-${LOOK[w.section]}` }))}</div></div>` : ''}
+          <div><h2>Your results</h2>
+            <div class="card list">${results.slice(0, 5).map(({ d, set, r }) => listRow({ href: `#/itp/report/${d.id}`, ic: 'tests', title: set !== test ? `Grammar set ${sets.indexOf(set) + 1}` : r.sections.length === 3 ? 'Full practice test' : r.sections.map(short).join(', '), sub: fmtDate(d.ts), value: `${sum(r.sections, 'correct')} of ${sum(r.sections, 'total')}` }))}</div></div>
+        </section>` : ''}
+        <section class="card itp-which ${results.length ? '' : 'is-wide'}"><h2>ITP or iBT?</h2>
+          <p>Take the test that your school or program names. ETS says that the ITP does not replace the iBT.</p>
+          <table><thead><tr><td></td><th scope="col">ITP, Level 1</th><th scope="col">iBT</th></tr></thead><tbody>
+            <tr><th scope="row">Who gives it</th><td>Your school or university</td><td>ETS, at a test center or at home</td></tr>
+            <tr><th scope="row">Sections</th><td>Listening, grammar, reading</td><td>Reading, listening, writing, speaking</td></tr>
+            <tr><th scope="row">Score</th><td>310–677</td><td>1–6</td></tr></tbody></table>
+          <p class="small muted">Our own questions, not from ETS. We show how many answers are correct, not an ITP score: ETS uses its own table for that.</p></section>
+      </div>
     </section>`);
 }
 

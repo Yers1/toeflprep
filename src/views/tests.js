@@ -1,4 +1,4 @@
-import { html, mount, $, on, fmtDate, toast } from '../core/ui.js';
+import { html, mount, $, on, fmtDate, toast, examSwitch } from '../core/ui.js';
 import { attempts, externalTests, addExternalTest, deleteExternalTest } from '../core/store.js';
 import { SECTIONS } from '../tasks/index.js';
 import { TESTS } from '../../content/index.js';
@@ -19,6 +19,7 @@ export default function tests(outlet, params, query = {}) {
         <header class="page-head">
           <p class="eyebrow">Exam simulation</p>
           <h1>Practice tests</h1>
+          ${examSwitch('ibt')}
           <p class="lead">Full tests follow the January 2026 format: Reading and Listening in two adaptive modules, timed Writing and Speaking, and a report on the 1–6 scale. Same format as the real test. Our own questions, not from ETS.</p>
         </header>
         ${query.left ? html`<div class="card first-step">
@@ -65,11 +66,6 @@ export default function tests(outlet, params, query = {}) {
               </article>`;
           })}
         </div>
-
-        <section class="section-block">
-          <div class="section-title"><h2>TOEFL ITP</h2><span class="muted small">A different exam, given by universities and schools</span></div>
-          <ul class="card ets-list"><li><a href="#/itp">TOEFL ITP Level 1 practice test and grammar sets</a><span class="muted small">140 questions, free</span></li></ul>
-        </section>
 
         ${done.length ? html`
           <section class="section-block">

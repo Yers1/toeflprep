@@ -15,6 +15,7 @@ const DEFAULT_SETTINGS = {
   theme: 'light',         // system | light | dark (ETS Classic is a light design)
   targetBand: 5,
   testDate: '',
+  exam: '',               // ibt | itp, chosen with the switch on Home; empty = not chosen yet
   explainLang: '',        // ru | ar | tr | en; empty = from the page or the browser (ai.js)
 };
 

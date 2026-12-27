@@ -1,4 +1,4 @@
-import { html, mount } from '../core/ui.js';
+import { html, mount, examSwitch } from '../core/ui.js';
 import { attempts } from '../core/store.js';
 import { SECTIONS, TASKS, tasksIn } from '../tasks/index.js';
 import { BANK } from '../../content/index.js';
@@ -20,6 +20,7 @@ export default function practiceHub(outlet) {
       <header class="page-head">
         <p class="eyebrow">Practice by task</p>
         <h1>All 12 task types of the 2026 test</h1>
+        ${examSwitch('ibt')}
         <p class="lead">Writing and Speaking come first: they are scored by rubric, and each attempt is broken down by the official criteria.</p>
       </header>
       ${order.map((sec) => html`

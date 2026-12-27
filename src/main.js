@@ -1,6 +1,6 @@
 // App entry: hash router, shell navigation, theme.
 
-import { settings, aiQuota } from './core/store.js';
+import { settings, updateSettings, aiQuota } from './core/store.js';
 import { findPaidCheckout } from './core/ai.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
@@ -24,7 +24,7 @@ const routes = [
   { path: /^\/official\/?$/, view: () => import('./views/official.js'), nav: 'official', title: 'ETS practice tests' },
   { path: /^\/official\/([\w-]+)\/?$/, view: () => import('./views/official.js'), nav: 'official', title: 'ETS practice test', keys: ['id'] },
   { path: /^\/test\/([\w-]+)\/?$/, view: () => import('./views/test-runner.js'), nav: 'tests', title: 'Test', keys: ['id'], focus: true },
-  { path: /^\/itp\/?$/, view: () => import('./views/itp.js'), nav: 'tests', title: 'TOEFL ITP practice' },
+  { path: /^\/itp\/?$/, view: () => import('./views/itp.js'), nav: 'home', title: 'TOEFL ITP practice' },
   { path: /^\/itp\/report\/([\w-]+)\/?$/, view: () => import('./views/itp.js'), nav: 'tests', title: 'TOEFL ITP result', keys: ['report'] },
   { path: /^\/itp\/([\w-]+)\/?$/, view: () => import('./views/itp.js'), nav: 'tests', title: 'TOEFL ITP test', keys: ['id'], focus: true },
   { path: /^\/report\/([\w-]+)\/?$/, view: () => import('./views/report.js'), nav: 'tests', title: 'Score report', keys: ['id'] },
@@ -53,9 +53,21 @@ export function go(path) {
   location.hash = path.startsWith('#') ? path : `#${path}`;
 }
 
+// iBT or ITP: the switch puts ?exam= in the address, and someone who arrives at the ITP first has chosen it too.
+// After that Home opens the chosen test. false = the address has changed, draw that page instead.
+function pickExam(path, query) {
+  const exam = ['ibt', 'itp'].includes(query.exam) ? query.exam : !settings().exam && path.startsWith('/itp') ? 'itp' : '';
+  if (exam && exam !== settings().exam) { updateSettings({ exam }); track('exam_chosen', { exam }); }
+  if (query.exam) history.replaceState(null, '', `#${path}`);
+  if (path !== '/' || settings().exam !== 'itp') return true;
+  location.replace('#/itp');
+  return false;
+}
+
 async function render() {
-  const token = ++navToken;
   const { path, query } = parseHash();
+  if (!pickExam(path, query)) return;
+  const token = ++navToken;
   const route = routes.find((r) => r.path.test(path));
   const outlet = $('#main');
   if (typeof cleanup === 'function') { try { cleanup(); } catch { /* ignore */ } }

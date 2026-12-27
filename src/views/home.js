@@ -1,5 +1,5 @@
 // Home: the score dial and one next step, then the week, an AI check, the plan, short tasks, latest results and the first test.
-import { html, mount, icon, listRow, on, fmtDate } from '../core/ui.js';
+import { html, mount, icon, listRow, on, fmtDate, examSwitch } from '../core/ui.js';
 import { attempts, plan as getPlan, settings, cards as cardStates, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { overallBand, fmtBand, attemptBand } from '../core/scoring.js';
 import { itemDone, planItemHref, todayIso, daysBetween, TASK_MINUTES } from '../core/planner.js';
@@ -102,7 +102,7 @@ export default function home(outlet) {
 
   mount(outlet, html`
     <section class="page home">
-      <header class="head"><h1>Home</h1>
+      <header class="head"><h1>Home</h1>${examSwitch('ibt')}
         <a class="btn head-pill" href="#/plan">${left >= 0 ? (left ? `${left} day${left === 1 ? '' : 's'} to your test` : 'Your test is today') : 'Set your test date'}</a></header>
       ${ended ? html`<section class="card ended-card">${ended}<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1">Get Pro again</a></section>` : ''}
       <div class="duo">
