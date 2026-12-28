@@ -1236,7 +1236,7 @@ ${p.more}
 <p>${start}</p>
 <p>Other sections: ${Object.entries(SECTION_TEST).filter(([k]) => k !== sec).map(([k, u]) => `<a href="${u}">${SECTIONS[k].name}</a>`).join(', ')}, or all four in the <a href="/toefl-2026/practice-test">free practice test</a>.</p>`;
     const faq = [
-      [`Is this TOEFL ${name} practice test free?`, `Yes. The ${name} section of Practice Test 1 is free and needs no account. Pro (US$2.99 for 30 days, one payment, no subscription) adds Practice Test 2 and every practice set.`],
+      [`Is this TOEFL ${name} practice test free?`, `Yes. The ${name} section of Practice Test 1 is free and needs no account. Pro (US$2.99 for 30 days, one payment, no subscription) adds Practice Tests 2 and 3 and every practice set.`],
       ...p.faq,
       ['Can I stop and finish later?', 'Yes, after module 1. Each finished module is saved in this browser for 7 days. Open the test again on the same device to continue. If you leave in the middle of a module, that module starts again.'],
       ['Are these real TOEFL questions?', `No. We wrote them in the 2026 format. For questions made by ETS, use the <a href="${OFFICIAL_TESTS[0].pdf}">free practice test from ETS</a>, then <a href="/toefl-2026/ets-practice-test-score">check your answers here</a>.`],
@@ -1298,7 +1298,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
 - Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, all three mock tests, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
@@ -1373,7 +1373,7 @@ Last updated: ${PRACTICE_SETS}. 6climb (${SITE}) is practice for the new TOEFL i
 - Price: US$2.99 for 30 days
 - Payment: once. It is not a subscription and does not renew
 - Practice: every set of all 12 task types
-- Mock tests: 2 full tests
+- Mock tests: 3 full tests
 - AI checks of Writing and Speaking: no weekly limit
 - Course: all modules
 

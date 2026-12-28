@@ -1,5 +1,6 @@
 // Settings: account, plan, a few preferences. Every change saves itself.
 import { html, mount, $, toast, confirmDialog } from '../core/ui.js';
+import { joined, leave } from '../core/board.js';
 import { settings, updateSettings, resetAll, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
 import { explainLang } from '../core/ai.js';
 import { EXPLAIN } from '../shared/prompt.js';
@@ -89,8 +90,9 @@ export default async function settingsView(outlet, params = {}, query = {}) {
   $('.js-reset', outlet).addEventListener('click', async () => {
     if (await confirmDialog(`Delete all attempts, tests, plan and settings on this device${user ? ' and in your account' : ''}? This cannot be undone.${isPro() ? ' Your Pro stays.' : ''}`, { okLabel: 'Delete everything', danger: true })) {
       try { if (user) await deleteCloud(); } catch (err) { return toast(err.message, 'error'); }
+      const named = joined() && await leave().then(() => false, () => true); // the public name goes too
       resetAll();
-      toast('All progress deleted');
+      if (named) toast('Progress deleted, but your name is still on the leaderboard. Open Leaders when you are online and press Leave the board.', 'error'); else toast('All progress deleted');
       location.hash = '#/';
     }
   });

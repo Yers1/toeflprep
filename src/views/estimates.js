@@ -1,7 +1,7 @@
 // Current level per section, combining the latest test result (strongest
 // evidence), logged external tests, and recent task practice.
 
-import { attempts, externalTests, plan, settings } from '../core/store.js';
+import { attempts, externalTests, openRuns, plan, settings } from '../core/store.js';
 import { attemptBand, roundHalf, overallBand, fmtBand, CEFR } from '../core/scoring.js';
 import { html, dial, icon } from '../core/ui.js';
 import { SECTIONS } from '../tasks/index.js';
@@ -60,3 +60,6 @@ export function mainDial(bands, foot, only) {
     <div class="dial-foot">${foot}</div>
   </section>`;
 }
+
+// A test left half-way, on Home and on Tests.
+export const resumeCards = () => openRuns().map((r) => html`<section class="card plan-card itp-open"><p><strong>Finish your test</strong><span>${r.title}${r.only ? `, ${SECTIONS[r.only].name}` : ''}. The finished parts are saved for 7 days.</span></p><a class="btn btn-primary" href="${r.href}">Continue</a></section>`);

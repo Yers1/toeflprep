@@ -130,6 +130,8 @@ export default function testRunner(outlet, { id }, query) {
       countEl.textContent = '';
       foot.hidden = true;
       mount(stage, html`<div class="exam-card">${template}<div class="row end"><button class="btn btn-primary js-go" type="button">${button}</button></div>${after}</div>`);
+      where.textContent = $('h1, h2', stage)?.textContent || test.title; // the bar names this card, not the part before it
+      hint.textContent = '';
       $('.js-go', stage).addEventListener('click', () => { unlockAudio(); resolve(); }, { once: true }); // the tap lets iOS start the next audio by itself
       setup?.(resolve);
       $('.js-go', stage).focus({ preventScroll: true });
@@ -387,7 +389,7 @@ export default function testRunner(outlet, { id }, query) {
         const response = detail.responses[ref];
         if (section === 'speaking') {
           audio[ref] = (response || []).map((r) => r?.url || null);
-          detail.responses[ref] = (response || []).map((r) => r && { transcript: r.transcript || '', alts: r.alts, timing: r.timing, confidence: r.confidence, duration: r.duration, asr: r.asr });
+          detail.responses[ref] = (response || []).map((r) => r && { transcript: r.transcript || '', alts: r.alts, timing: r.timing, confidence: r.confidence, duration: r.duration, asr: r.asr, noService: r.noService });
         }
         const a = TASKS[task].engine.assess(item, detail.responses[ref] || (section === 'writing' ? '' : []));
         detail.assess[ref] = task === 'speaking_repeat'

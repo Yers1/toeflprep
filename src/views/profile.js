@@ -44,7 +44,6 @@ function calendar(days) {
 }
 
 export default function profile(outlet) {
-  let open = false;
   function draw() {
     const days = activity();
     const s = streak(days);
@@ -62,21 +61,9 @@ export default function profile(outlet) {
             <div><input class="me-name js-name" aria-label="Your name" maxlength="40" placeholder="Add your name" value="${name}" autocomplete="off" spellcheck="false">
               <p class="muted small">${user.email}</p></div></div>`
           : html`<button class="card me js-sign-in" type="button"><span class="me-pic">${icon('profile')}</span><span class="li-text"><strong>Sign in</strong><small>Keep your scores on every device</small></span>${icon('go')}</button>`}
-        <div class="card list">
-          ${getPlan() ? listRow({ href: '#/plan', ic: 'tests', title: 'Goal score', value: fmtBand(goalBand()) })
-            : html`<label class="li">${icon('tests')}<span class="li-in"><span class="li-text">Goal score</span><select class="js-goal" aria-label="Goal score">${BANDS.filter((b) => b >= 3).map((b) => html`<option value="${b}" ${b === goalBand() ? 'selected' : ''}>${b.toFixed(1)}</option>`)}</select></span></label>`}
-          <button class="li js-days" type="button" aria-expanded="${open}">${icon('flame')}<span class="li-in"><span class="li-text">Days in a row</span><span class="li-val">${s.current}</span>${icon('go')}</span></button>
-        </div>
-        <div class="card list">${listRow({ href: '#/pro', ic: 'star', title: '6climb Pro', value: isPro() ? 'On' : '$2.99' })}</div>
-        <div class="card list">
-          ${listRow({ href: '#/settings', ic: 'settings', title: 'Settings' })}
-          ${listRow({ href: '#/criteria', ic: 'criteria', title: 'Scoring criteria' })}
-          ${listRow({ href: '#/help', ic: 'help', title: 'Help', cls: $('.nav .has-dot') ? 'has-dot' : '' })}
-        </div>
-
-        <div class="js-days-more" ${open ? '' : 'hidden'}>
         <section class="card me-streak">
           <dl class="me-stats">
+            <div class="is-run"><dt>Days in a row</dt><dd>${icon('flame')}${s.current}</dd></div>
             <div><dt>Longest run</dt><dd>${plural(s.longest, 'day')}</dd></div>
             <div><dt>Days on 6climb</dt><dd>${s.total}</dd></div>
             <div><dt>Tasks and tests</dt><dd>${attempts().length}</dd></div>
@@ -93,6 +80,16 @@ export default function profile(outlet) {
             <p class="small muted cal-key"><span>Opened</span>${[1, 2, 3, 4].map((l) => html`<i class="sq sq-${l}"></i>`)}<span>6+ tasks</span></p>
           </div>
         </section>
+        <div class="card list">
+          ${getPlan() ? listRow({ href: '#/plan', ic: 'tests', title: 'Goal score', value: fmtBand(goalBand()) })
+            : html`<label class="li">${icon('tests')}<span class="li-in"><span class="li-text">Goal score</span><select class="js-goal" aria-label="Goal score">${BANDS.filter((b) => b >= 3).map((b) => html`<option value="${b}" ${b === goalBand() ? 'selected' : ''}>${b.toFixed(1)}</option>`)}</select></span></label>`}
+        </div>
+        <div class="card list">${listRow({ href: '#/pro', ic: 'star', title: '6climb Pro', value: isPro() ? 'On' : '$2.99' })}</div>
+        <div class="card list">
+          ${listRow({ href: '#/settings', ic: 'settings', title: 'Settings' })}
+          ${listRow({ href: '#/criteria', ic: 'criteria', title: 'Scoring criteria' })}
+          ${listRow({ href: '#/help', ic: 'help', title: 'Help', cls: $('.nav .has-dot') ? 'has-dot' : '' })}
+        </div>
 
         <section class="card">
           <h2>Achievements <span class="muted">${all.filter((a) => got[a.id]).length} of ${all.length}</span></h2>
@@ -103,7 +100,6 @@ export default function profile(outlet) {
               : html`<div class="is-locked">${raw(medal(a))}<strong>${a.n}</strong><span>${a.t}</span>${need > 1 ? html`<i class="award-bar"><i style="width:${Math.min(100, n / need * 100)}%"></i></i><span>${Math.min(n, need)} of ${need}</span>` : ''}</div>`}</li>`;
           })}</ol></div>`)}</div>
         </section>
-        </div>
       </section>`);
 
     const showToday = () => { const box = $('.cal-scroll', outlet); box.scrollLeft = box.scrollWidth; }; // today is on the right
@@ -112,7 +108,6 @@ export default function profile(outlet) {
     $('.js-name', outlet)?.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
     $('.js-sign-in', outlet)?.addEventListener('click', () => signInWindow());
     $('.js-goal', outlet)?.addEventListener('change', (e) => updateSettings({ targetBand: Number(e.target.value) }));
-    $('.js-days', outlet).addEventListener('click', (e) => { open = !open; $('.js-days-more', outlet).hidden = !open; e.currentTarget.setAttribute('aria-expanded', open); if (open) { showToday(); $('.js-days-more', outlet).scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
     $('.js-share-streak', outlet).addEventListener('click', () => shareStreak(s.current));
     $('.awards', outlet).addEventListener('click', async (e) => {
       const id = e.target.closest('[data-award]')?.dataset.award;

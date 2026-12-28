@@ -25,12 +25,21 @@ export default function itp(outlet, params, query = {}) {
 
 // Icon and colour of each section; the grammar section borrows the pen of Writing.
 const LOOK = { listening: 'listening', structure: 'writing', reading: 'reading' };
+const PARTS = [
+  ['S', 'Structure', '10 sentences with a gap, 6 min'],
+  ['W', 'Written Expression', '10 sentences, find the mistake, 6 min'],
+  ['R', 'Reading', 'One passage, 10 questions, 11 min'],
+  ['A', 'Listening, Part A', '10 short conversations, 7 min'],
+  ['B', 'Listening, Part B', '2 longer conversations, 6 min'],
+  ['C', 'Listening, Part C', '2 talks, 6 min'],
+];
 const short = (s) => s.name.replace(' Comprehension', '');
 
 // The ITP home, laid out like the iBT one: the dial with one next step, then sections, grammar, results, and which test is which.
 function hub(outlet) {
   const { runs, done } = itpData();
-  const [test, ...sets] = ITP_SETS;
+  const [test, ...rest] = ITP_SETS;
+  const sets = rest.filter((s) => !s.kind);
   const open = Object.values(runs).filter((r) => itpSet(r.setId));
   const results = done.map((d) => ({ d, set: itpSet(d.setId), r: scoreItp(itpSet(d.setId), d.answers) }));
   const latest = Object.fromEntries(test.sections.map((s) => [s.id, results.filter((x) => x.set === test).flatMap((x) => x.r.sections).find((x) => x.id === s.id)]));
@@ -39,6 +48,13 @@ function hub(outlet) {
   const share = taken.length === 3 ? pct(sum(taken, 'correct'), sum(taken, 'total')) : null;
   const weak = results[0]?.r.weak.slice(0, 3) || [];
   const value = (s) => (s ? `${s.correct} of ${s.total}` : undefined);
+  // One row for each part of the test; it opens the first set that is not done yet.
+  const parts = PARTS.map(([kind, title, sub]) => {
+    const all = rest.filter((s) => s.kind === kind);
+    const ready = all.filter((s) => done.some((d) => d.setId === s.id)).length;
+    const next = all.find((s) => !done.some((d) => d.setId === s.id)) || all[0];
+    return listRow({ href: `#/itp/${next.id}`, ic: LOOK[next.sections[0].id], title, sub, value: ready ? `${ready} of ${all.length} done` : `${all.length} ${all.length === 1 ? 'set' : 'sets'}`, cls: `sec-${LOOK[next.sections[0].id]}` });
+  });
   const sectionHref = (id) => `#/itp/${test.id}?section=${id}`;
 
   mount(outlet, html`
@@ -53,16 +69,20 @@ function hub(outlet) {
             <a class="btn btn-primary" href="#/itp/${test.id}">Start the full test</a></div>
         </section>
         <section class="home-col">
-          <div><h2>One section at a time</h2>
+          <div><h2>Practice by part</h2>
+            <div class="card list">${parts}</div></div>
+        </section>
+        <section class="home-col">
+          <div><h2>Full sections with a timer</h2>
             <div class="card list">${test.sections.map((s) => listRow({ href: sectionHref(s.id), ic: LOOK[s.id], title: short(s), sub: `${s.total} questions, ${s.minutes} min`, value: value(latest[s.id]), cls: `sec-${LOOK[s.id]}` }))}</div></div>
-          <div><h2>Short grammar sets</h2>
+          <div><h2>Mixed grammar sets</h2>
             <div class="card list">${sets.map((s, i) => listRow({ href: `#/itp/${s.id}`, ic: 'writing', title: `Grammar set ${i + 1}`, sub: `${total(s)} questions, ${minutes(s.sections)} min, a rule for every answer`, value: value(results.find((x) => x.set === s)?.r.sections[0]), cls: 'sec-writing' }))}</div></div>
         </section>
         ${results.length ? html`<section class="home-col">
           ${weak.length ? html`<div><h2>What to work on first</h2>
             <div class="card list">${weak.map((w) => listRow({ href: `#/itp/report/${results[0].d.id}`, ic: LOOK[w.section], title: w.skill, sub: `${w.right} of ${w.total} correct in your last test`, cls: `sec-${LOOK[w.section]}` }))}</div></div>` : ''}
           <div><h2>Your results</h2>
-            <div class="card list">${results.slice(0, 5).map(({ d, set, r }) => listRow({ href: `#/itp/report/${d.id}`, ic: 'tests', title: set !== test ? `Grammar set ${sets.indexOf(set) + 1}` : r.sections.length === 3 ? 'Full practice test' : r.sections.map(short).join(', '), sub: fmtDate(d.ts), value: `${sum(r.sections, 'correct')} of ${sum(r.sections, 'total')}` }))}</div></div>
+            <div class="card list">${results.slice(0, 5).map(({ d, set, r }) => listRow({ href: `#/itp/report/${d.id}`, ic: 'tests', title: set.kind ? set.title : set !== test ? `Grammar set ${sets.indexOf(set) + 1}` : r.sections.length === 3 ? 'Full practice test' : r.sections.map(short).join(', '), sub: fmtDate(d.ts), value: `${sum(r.sections, 'correct')} of ${sum(r.sections, 'total')}` }))}</div></div>
         </section>` : ''}
         <section class="card itp-which ${results.length ? '' : 'is-wide'}"><h2>ITP or iBT?</h2>
           <p>Take the test that your school or program names. ETS says that the ITP does not replace the iBT.</p>
@@ -205,6 +225,7 @@ function run(outlet, set, query) {
     const r = scoreItp(set, st.answers);
     track('itp_finished', { set: set.id, sections: r.sections.map((x) => x.id).join(), correct: r.sections.reduce((n, x) => n + x.correct, 0), total: r.sections.reduce((n, x) => n + x.total, 0) });
     saveRun(key, null, { done: [entry, ...itpData().done].slice(0, 50) });
+    window.dispatchEvent(new CustomEvent('tp:data')); // the streak and the leaderboard count it now, not on the next visit
     location.replace(`#/itp/report/${entry.id}`);
   }
 
@@ -232,7 +253,8 @@ function report(outlet, id) {
   const set = entry && itpSet(entry.setId);
   if (!set) { mount(outlet, html`<section class="page"><h1>Result not found</h1><p>Results are kept only in the browser where you took the test. <a href="#/itp">Back to TOEFL ITP</a></p></section>`); return; }
   const r = scoreItp(set, entry.answers);
-  const next = ITP_SETS.find((s) => s.id !== set.id && !itpData().done.some((d) => d.setId === s.id));
+  const todo = ITP_SETS.filter((s) => s.id !== set.id && !itpData().done.some((d) => d.setId === s.id));
+  const next = (set.kind && (todo.find((s) => s.kind === set.kind) || todo.find((s) => s.kind))) || todo[0]; // after a short set comes another short set
   mount(outlet, html`<section class="page">
     <header class="page-head"><h1>Your result</h1><p class="muted">${set.title}, ${fmtDate(entry.ts)}</p></header>
     <div class="test-grid">${r.sections.map((s) => html`<article class="test-card itp-score"><h2>${s.name}</h2>

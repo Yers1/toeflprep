@@ -74,7 +74,7 @@ export const sentence = {
           ${person(q.context.speaker, { cls: 'a1', photo: ctx.mode === 'test' })}
           <div class="bubble"><strong>${q.context.speaker}</strong><p>${q.context.text}</p></div>
         </div>
-        <div class="dialog-line me">
+        <div class="dialog-line">
           ${person(q.reply?.speaker || 'You', { cls: 'a2', nth: 1, photo: ctx.mode === 'test' })}
           <div class="bubble bubble-build"><strong>${q.reply?.speaker || 'You'}</strong>
             <p class="build-line">

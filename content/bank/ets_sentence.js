@@ -45,7 +45,7 @@ export default [
       g('Leo', 'I’m going to the career fair tomorrow.', '[Do] [you] [know] [which] [companies] will [be] [there] ?', 'are', 'which companies + will be (statement order).'),
       g('Leo', 'Why are you asking about the printer?', 'I [need] [to find out] [whether] [it] [has been] [fixed] .', null, 'Present perfect passive: has been + V3.'),
       g('Leo', 'I just moved into a new apartment.', '[How long] [does] [it] take [you] [to get] to campus?', null, 'How long does it take + person + to + verb?'),
-      g('Leo', 'What did the manager say about the schedule?', 'She [asked] [me] [if] [I] [could] [work] on Sunday.', 'told', 'Reported yes/no question: asked + me + if. “Told me if” is wrong.'),
+      g('Leo', 'What did the manager say about the schedule?', 'She [asked] [me] [if] [I] [could] [work] on Sunday.', 'told', 'Reported yes/no question: asked + me + if. “Told me if” means she gave me the answer, not that she asked.'),
       g('Leo', 'I can’t decide what to cook tonight.', '[Why] [don’t] [we] [order] [something] from [the new Thai place] ?', null, 'Suggestion: Why don’t we + base verb?'),
       g('Leo', 'The concert was canceled at the last minute.', '[Did] [they] [explain] [why] [it] [was] canceled?', 'does', 'Inside the question: why it was canceled (past, statement order).'),
       g('Leo', 'Have you started the history essay?', 'Not yet. I [have not] [decided] [which] [topic] [to write] about.', null, 'which + noun + to + verb; “about” stays at the end.'),

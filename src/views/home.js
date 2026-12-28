@@ -7,7 +7,7 @@ import { activity, shift } from '../core/streak.js';
 import { track } from '../core/track.js';
 import { proEnded, askUnpaid } from '../core/access.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
-import { estimateSections, sectionDials, mainDial, goalBand, weakest, PRACTICE_FOR } from './estimates.js';
+import { estimateSections, sectionDials, mainDial, goalBand, weakest, resumeCards, PRACTICE_FOR } from './estimates.js';
 import { errorStats, ERROR_LABELS } from './errors.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
@@ -84,7 +84,7 @@ const testCard = (done) => html`<section class="card plan-card b-test" data-bloc
   <span>${done ? 'Full tests or one section at a time' : 'All four sections and a score report, about 75 minutes'}</span></p><a class="btn btn-ghost" href="${done ? '#/tests' : '#/test/pt1'}">${done ? 'Open' : 'Start free'}</a></section>`;
 
 // Phones only: on a computer all of these are in the menu on the left.
-const TOOLS = [['drill', 'Listening Drill', 'Hear a sentence, type it'], ['practice', 'All tasks', 'All 12 task types of the test'], ['flashcards', 'Flashcards', 'Words for the test'], ['official', 'ETS tests', 'Official tests, checked here']];
+const TOOLS = [['drill', 'Listening Drill', 'Hear a sentence, type it'], ['leaders', 'Leaders', 'Who did the most this week'], ['flashcards', 'Flashcards', 'Words for the test'], ['official', 'ETS tests', 'Official tests, checked here']];
 const tools = () => html`<div class="b-tools phone-only" data-block="tools"><h2>More ways to practice</h2>
   <div class="tiles">${TOOLS.map(([id, name, sub]) => html`<a class="card" href="#/${id}">${icon(id)}<strong>${name}</strong><small>${sub}</small></a>`)}</div></div>`;
 
@@ -106,6 +106,7 @@ export default function home(outlet) {
         <a class="btn head-pill" href="#/plan">${left >= 0 ? (left ? `${left} day${left === 1 ? '' : 's'} to your test` : 'Your test is today') : 'Set your test date'}</a></header>
       ${ended ? html`<section class="card ended-card">${ended}<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1">Get Pro again</a></section>` : ''}
       <div class="js-unpaid"></div>
+      ${resumeCards()}
       <div class="duo">
         ${mainDial(bands, nextStep(bands))}
         ${sectionDials(bands, SECS, (s) => (bands[s] == null ? first(s) : '#/practice'), 'Try it')}
@@ -126,6 +127,7 @@ export default function home(outlet) {
       </div>
     </section>`);
   askUnpaid(outlet.querySelector('.js-unpaid'));
+  if (document.documentElement.classList.contains('ny')) import('../ny-home.js').then((m) => m.default(outlet.querySelector('.page.home'))).catch(() => {}); // till 13 Jan
   on(outlet, 'click', '[data-block] a, a[data-block]', (e, a) => track('home_clicked', { block: a.closest('[data-block]').dataset.block }));
   if (!all.length) setTimeout(() => import('./practice-task.js').catch(() => {}), 1200); // warm up the exercises while they look
 }

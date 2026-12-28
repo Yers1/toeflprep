@@ -2,16 +2,20 @@
 // (Motion Primitives, MIT) for the hero score, Text Rotate for the section
 // word, Marquee and Container Scroll (CSS only, see landing.css).
 import { track } from './core/track.js';
+import { clip } from './core/clip.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+if (document.documentElement.classList.contains('ny')) import('./ny-glass.js').catch(() => {}); // till 13 Jan
 
 // ---- language -------------------------------------------------------------
 // RU and EN are separate pages (/ru and /). The cookie only tells vercel.json not to
 // send a Russian browser from / back to /ru after the visitor picked EN.
+const langs = document.querySelector('.lang-switch');
 document.addEventListener('click', (e) => {
   const l = e.target.closest('[data-set-lang]')?.dataset.setLang;
   if (l) document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`;
+  if (!e.target.closest('.lang-switch')) langs.open = false;
 });
 
 // ---- top bar: the island opens on phones, and marks the section on screen ---
@@ -23,7 +27,7 @@ function openTop(open) {
 }
 topToggle.addEventListener('click', () => openTop(!topRow.classList.contains('is-open')));
 document.addEventListener('click', (e) => { if (e.target.closest('.top-nav a') || !e.target.closest('.top-row')) openTop(false); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openTop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openTop(false); langs.open = false; } });
 const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
   document.querySelector(`.top-nav a[href="#${en.target.id}"]`).toggleAttribute('aria-current', en.isIntersecting);
 }), { rootMargin: '-45% 0px -54%' });
@@ -138,3 +142,16 @@ const io = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(
 if (io) $$('.task, .chart-card, .report, .t-rubric').forEach((el) => io.observe(el));
 
 track('$pageview', { route: 'landing' });
+
+// ---- video of the day
+setTimeout(() => {
+  clip();
+  // On a computer it floats in the corner: at the end of the page it would lie on the footer links, on the winter first screen on the Start button.
+  const busy = new Set();
+  const io = new IntersectionObserver((list) => {
+    list.forEach((e) => busy[e.isIntersecting ? 'add' : 'delete'](e.target));
+    if (matchMedia('(min-width: 901px)').matches) clip(!busy.size);
+  });
+  io.observe(document.querySelector('.foot-end'));
+  if (document.documentElement.classList.contains('ny')) io.observe(document.querySelector('.hero-inner'));
+}, 2500);

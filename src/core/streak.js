@@ -25,16 +25,21 @@ export const LEVELS = [
 ];
 export const levelOf = (days) => LEVELS.reduce((l, x, i) => (days >= x.from ? i : l), 0);
 
+// The moment of every finished task, test and lesson. A drill counts once a day; old records have only the day: noon stands for it.
+export function finished() {
+  const d = load();
+  const at = d.attempts.map((a) => +new Date(a.ts));
+  Object.values(d.course.lessons || {}).forEach((l) => { if (l.at) at.push(+new Date(l.at)); });
+  Object.entries(d.drill.log || {}).forEach(([k, x]) => at.push(x.at || +new Date(`${k}T12:00:00`)));
+  try { JSON.parse(localStorage.getItem('tp3:itp')).done.forEach((x) => at.push(+new Date(x.ts))); } catch { /* no ITP results (core/itp.js) */ }
+  return at;
+}
+
 // day -> finished tasks and lessons (0 = only opened the app).
 export function activity() {
-  const d = load();
   const days = {};
-  Object.keys(d.days).forEach((k) => { days[k] = 0; });
-  const add = (k) => { days[k] = (days[k] || 0) + 1; };
-  d.attempts.forEach((a) => add(iso(new Date(a.ts))));
-  Object.values(d.course.lessons || {}).forEach((l) => { if (l.at) add(iso(new Date(l.at))); });
-  Object.keys(d.drill.log || {}).forEach(add);
-  try { JSON.parse(localStorage.getItem('tp3:itp')).done.forEach((x) => add(iso(new Date(x.ts)))); } catch { /* no ITP results (core/itp.js) */ }
+  Object.keys(load().days).forEach((k) => { days[k] = 0; });
+  finished().forEach((t) => { const k = iso(new Date(t)); days[k] = (days[k] || 0) + 1; });
   return days;
 }
 

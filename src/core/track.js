@@ -42,7 +42,7 @@ try {
 } catch { /* storage blocked, or Node */ }
 const own = () => { try { return localStorage.getItem(OWN) === '1'; } catch { return false; } };
 
-const off = () => !KEY || location.hostname === 'localhost' || location.protocol === 'file:';
+const off = () => !KEY || ['localhost', '127.0.0.1'].includes(location.hostname) || location.protocol === 'file:';
 const payload = (event, props) => JSON.stringify({
   api_key: KEY,
   event,

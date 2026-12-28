@@ -1,28 +1,41 @@
-/* New Year look, 27 Dec to 13 Jan. The class ny is set by one line in <head>. After that: delete this file, assets/ny,
+/* Falling snow, 27 Dec to 13 Jan. The class ny is set by one line in <head>. After that: delete this file, assets/ny,
    the lines with ny in tools/landing.src.html (then npm run landing) and app.html (then npm run stamp). */
-.ny-hi { display: none; }
 @keyframes ny-snow { to { background-position: 0 260px, 0 260px, 0 260px, 0 520px; } }
 
-/* landing: a winter night, the hero's own colours for a dark background */
-.ny .hero { margin-top: -90px; padding-top: calc(90px + 1.2rem); background: linear-gradient(#031f42, #0b3263 75%); --ink: #fff; --text: #d5e2f4; --muted: #b3c6e0; --blue: #7fb0f5; --reading: #7fb0ff; --listening: #bb9dff; --writing: #ffab5c; --speaking: #ff7fab; }
-.ny .hero::before { inset: 0 0 auto; height: 60px; z-index: 0; background: url(/assets/ny/garland.svg) center top repeat-x; }
-.ny .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; animation: ny-snow 16s linear infinite;
-  background: radial-gradient(circle at 40px 60px, #fff 1.8px, transparent 2.6px), radial-gradient(circle at 150px 170px, #fffb 1.3px, transparent 2px), radial-gradient(circle at 90px 225px, #fff8 2.2px, transparent 3px), radial-gradient(circle at 210px 110px, #fff9 1.2px, transparent 1.9px);
+/* landing: a fogged window at night (src/ny-glass.js draws it), the words stand at the bottom left */
+.ny .hero { margin-top: -90px; padding-top: 90px; background: #2f5185; --ink: #fff; --text: #f1f6fd; --muted: #dbe7f7; --reading: #b5d2ff; --listening: #d9c9ff; --writing: #ffcf9c; --speaking: #ffb8cf; }
+.ny .hero::before, .ny .hero .score { display: none; }
+.ny-glass { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.ny .hero-inner { position: relative; pointer-events: none; align-items: flex-start; justify-content: flex-end; text-align: left; min-height: clamp(520px, 100svh - 250px, 760px); }
+.ny .hero-inner a { pointer-events: auto; } .ny .hero-actions { justify-content: flex-start; }
+.ny .hero .lead { max-width: 40rem; font-weight: 600; } .ny .hero .fine { font-weight: 600; }
+.ny .hero .btn { --ink: #031f42; --navy: #031f42; } .ny .hero .btn-ghost { background: #fff; color: #031f42; }
+.ny .hero .marquee { position: relative; --ink: #031f42; --text: #3a4a63; --muted: #556377; --reading: #2563eb; --listening: #7c3aed; --writing: #d97706; --speaking: #db2777; border-top: 0; margin-top: 0; padding-top: 0; mask-image: none; }
+/* the snowman stands in the snow that becomes the white band below */
+.ny .hero:not(:has(.ny-ground)) .hero-inner { margin-bottom: 3.4rem; }
+.ny-ground { position: relative; height: 92px; pointer-events: none; } .ny-ground svg { position: absolute; inset: auto 0 -1px; width: 100%; height: 100%; }
+.ny-snowman { position: absolute; left: 53.5%; bottom: 30px; width: clamp(120px, 12.5vw, 190px); height: auto; }
+@media (max-width: 1000px) { .ny-snowman { left: auto; right: 5%; } }
+@media (max-width: 760px) { .ny-ground { height: 132px; } .ny-ground svg { height: 56px; } .ny-snowman { width: 88px; bottom: 18px; } }
+@media (max-width: 760px) { .ny .hero-inner { min-height: 0; padding-top: min(74vw, 300px); } }
+
+/* app: a snowy day behind Home, never on a task or a test. src/ny-home.js puts snow on the cards and the snowman */
+html.ny:has(.page.home) { background: var(--bg); } .ny body:has(.page.home) { background: none; }
+@media (prefers-color-scheme: light) { html.ny:not([data-theme=dark]):has(.page.home) { background: #b9d3ee; --muted: #40526e; } }
+html.ny[data-theme=light]:has(.page.home) { background: #b9d3ee; --muted: #40526e; }
+.ny .page.home { position: relative; }
+.ny-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ny-man { position: absolute; width: 96px; height: 84px; overflow: hidden; pointer-events: none; } .ny-man img { display: block; width: 100%; height: auto; } .ny-man[hidden] { display: block; visibility: hidden; }
+@media (max-width: 760px) { .ny-man { width: 74px; height: 62px; } }
+.ny body:has(.page.home)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; animation: ny-snow 16s linear infinite;
+  background: radial-gradient(circle at 40px 60px, #fff 1.8px, transparent 2.6px), radial-gradient(circle at 150px 170px, #fff 1.3px, transparent 2px), radial-gradient(circle at 90px 225px, #fff 2.2px, transparent 3px), radial-gradient(circle at 210px 110px, #fff 1.2px, transparent 1.9px);
   background-size: 310px 260px, 230px 260px, 370px 260px, 290px 260px;
-  mask-image: linear-gradient(#000 22%, transparent 34%, transparent 66%, #000 78%); } /* no flakes behind the text: next to a word one looks like a quote mark */
-.ny .digit > span > span, .ny .score-dot { background: linear-gradient(#fff 45%, #9cc3f5); background-clip: text; -webkit-background-clip: text; color: transparent; }
-.ny .digit > span > span { padding-right: .06em; margin-right: -.06em; } /* or the gradient ends before the 0 does */
-.ny .hero .score { margin-top: 0; }
-.ny .stairs rect { opacity: .45; } .ny .stairs rect:nth-child(2) { opacity: .65; } .ny .stairs rect:nth-child(3) { opacity: .85; } .ny .stairs rect.top-step { opacity: 1; }
-.ny .hero .btn { --ink: #031f42; --navy: #031f42; }
-.ny .hero .marquee { --ink: #031f42; --text: #3a4a63; --muted: #556377; --reading: #2563eb; --listening: #7c3aed; --writing: #d97706; --speaking: #db2777; border-top: 0; margin-top: 0; mask-image: none; }
-.ny .ny-hi { display: grid; align-items: end; justify-items: center; height: clamp(190px, 21vw, 340px); margin-top: .4rem; padding-bottom: 2px; background: url(/assets/ny/hill.svg) center bottom 26px / cover no-repeat, linear-gradient(#fff, #fff) bottom / 100% 27px no-repeat; color: #031f42; font: 700 1.05rem/1.2 var(--display); letter-spacing: -.03em; }
+}
+@media (prefers-reduced-motion: reduce) { .ny body:has(.page.home)::before { animation: none; } }
 
-/* app: only Home, never on a task or a test */
-.ny .home { position: relative; padding-top: 46px; }
-.ny .home::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; background: url(/assets/ny/garland.svg) center top / auto 50px repeat-x; pointer-events: none; }
-.ny .home .ai-card { position: relative; padding-top: 38px; overflow: hidden; }
-.ny .home .ai-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 24px; background: url(/assets/ny/drift.svg) left top / auto 24px repeat-x; }
-
-@media (min-width: 900px) { .ny body:has(.home) .pro-top { transform: translateY(18px); } }
-@media (prefers-reduced-motion: reduce) { .ny .hero::after { animation: none; } }
+/* a Santa hat on the profile picture */
+.ny .nav-me, .ny .card.me { position: relative; }
+.ny .nav-me::after, .ny .card.me::after { content: ''; position: absolute; pointer-events: none; aspect-ratio: 64 / 48; background: url(/assets/ny/hat.svg) center / contain no-repeat; transform: rotate(14deg); }
+@media (min-width: 901px) { .ny .nav-me::after { width: 34px; left: 27px; top: 0; } }
+@media (max-width: 900px) { .ny .nav-me::after { display: none; } }
+.ny .card.me::after { width: 46px; left: 40px; top: 2px; }

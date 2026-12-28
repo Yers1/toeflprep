@@ -4,9 +4,11 @@ import { settings, updateSettings, aiQuota } from './core/store.js';
 import { findPaidCheckout } from './core/ai.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
+import { clip } from './core/clip.js';
 import { track } from './core/track.js';
 import { ready, currentUser } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
 import { checkIn, workedToday } from './core/streak.js';
+import './core/board.js'; // sends finished work to the leaderboard for those who joined
 
 const routes = [
   { path: /^\/?$/, view: () => import('./views/home.js'), nav: 'home', title: 'Home' },
@@ -34,6 +36,7 @@ const routes = [
   { path: /^\/(help|feedback)\/?$/, view: () => import('./views/help.js'), nav: 'help', title: 'Help' },
   { path: /^\/admin\/?$/, view: () => import('./views/admin.js'), nav: 'admin', title: 'Help chats' },
   { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
+  { path: /^\/leaders\/?$/, view: () => import('./views/board.js'), nav: 'leaders', title: 'Leaders' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
   { path: /^\/profile\/?$/, view: () => import('./views/profile.js'), nav: 'profile', title: 'My profile' },
   { path: /^\/pro\/?$/, view: () => import('./views/pro.js'), nav: 'pro', title: 'Pro' },
@@ -78,6 +81,7 @@ async function render() {
   $('.nav-me').classList.toggle('is-near', ['settings', 'help', 'criteria', 'pro'].includes(route?.nav)); // on a phone these open from Me
   document.body.classList.toggle('focus-mode', !!route?.focus);
   proButton(route);
+  clip(['/', '/practice', '/leaders'].includes(path)); // not where it would lie on a button
 
   if (!route) {
     mount(outlet, html`<section class="page"><h1>Page not found</h1><p><a href="#/">Back to Home</a></p></section>`);

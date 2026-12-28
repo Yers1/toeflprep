@@ -18,6 +18,10 @@ export const average = (items) => (items.some(heard)
   ? Math.round((items.reduce((a, r) => a + r.overall, 0) / items.length) * 10) / 10
   : null);
 const NOT_HEARD = html`<p class="notice" role="status">No speech was recognized in this answer, so it counts as 0. Run the microphone check again before your next interview: it shows at once whether this browser hears you. Chrome and Edge recognize speech best.</p>`;
+// Brave, Vivaldi and others look like Chrome but have no access to Google's speech service.
+export const NO_SERVICE = 'This browser could not reach its speech service, so your words were not turned into text. This is not your mistake. Open 6climb in Google Chrome itself: Brave, Vivaldi and other browsers built on Chrome often cannot do this. Already in Chrome? Turn off your VPN or ad blocker and try again.';
+const noServiceNote = html`<p class="notice" role="status">${NO_SERVICE}</p>`;
+const notHeard = (cap) => (cap?.noService ? noServiceNote : NOT_HEARD);
 const NO_RECORDING = 'This browser understands you only when we do not record. You cannot play your answers back, and pauses are not measured.';
 const CHECK_SECONDS = 6;
 
@@ -28,6 +32,8 @@ function browserKind() {
   const name = /Edg/.test(u) ? 'edge' : /Firefox|FxiOS/.test(u) ? 'firefox' : /CriOS|Chrome/.test(u) ? 'chrome' : /Safari/.test(u) ? 'safari' : 'other';
   return `${os}-${name}`;
 }
+// Brave and others say "Chrome" in the user agent; the list of brands tells them apart.
+const brands = () => (navigator.userAgentData?.brands || []).map((b) => b.brand).filter((b) => !/not.*brand|^chromium$/i.test(b)).join(', ');
 
 function supportNotice() {
   const notes = [];
@@ -86,7 +92,7 @@ async function runResponseWindow(stage, seconds, { signal, onStart, onLive, allo
   res.ranOut = ranOut;
   // Outcome only, never the words: shows where recognition fails and on which browsers.
   track('speech_result', {
-    kind, browser: browserKind(), words: res.transcript.split(/\s+/).filter(Boolean).length,
+    kind, browser: browserKind(), brands: brands(), words: res.transcript.split(/\s+/).filter(Boolean).length,
     seconds: Math.round(res.duration), speech_seconds: Math.round(res.timing.speech * 10) / 10, ...res.diag,
   });
   return res;
@@ -213,7 +219,7 @@ export const repeat = {
       const again = 'Say it again';
       const skip = last ? 'Skip and see results' : 'Skip this sentence';
       // One missed answer: say it again. Two in a row, or no recognition at all: another try alone will not help.
-      const stuck = !cap.asr || misses > 1;
+      const stuck = !cap.asr || cap.noService || misses > 1;
       let head, labels;
       if (cap.transcript) {
         const r = scoreRepeat(item.sentences[i], cap.transcript, cap.alts);
@@ -226,6 +232,9 @@ export const repeat = {
       } else if (!support.asr) {
         head = html`<p><strong>Compare by ear.</strong> The sentence was:</p><p class="target">${item.sentences[i]}</p>`;
         labels = [again, last ? 'See results' : 'Next sentence'];
+      } else if (cap.noService) {
+        head = noServiceNote;
+        labels = [again, skip];
       } else {
         head = html`<div role="status"><p><strong>We didn’t hear you.</strong></p>
           ${stuck ? html`<p>Allow the microphone for 6climb, speak closer to it, or open 6climb in Chrome.</p>` : ''}</div>`;
@@ -252,7 +261,7 @@ export const repeat = {
     }
 
     function collect() {
-      return captures.map((c) => c && { transcript: c.transcript, alts: c.alts, url: c.url, asr: c.asr, duration: c.duration, noRecording: c.noRecording });
+      return captures.map((c) => c && { transcript: c.transcript, alts: c.alts, url: c.url, asr: c.asr, duration: c.duration, noRecording: c.noRecording, noService: c.noService });
     }
 
     intro();
@@ -278,6 +287,7 @@ export const repeat = {
     return html`
       <div class="repeat-review">
         <p class="lead">${repeatAverage(res)}</p>
+        ${response?.some?.((c) => c?.noService) ? noServiceNote : ''}
         ${response?.some?.((c) => c?.noRecording) ? html`<p class="small muted">${NO_RECORDING}</p>` : ''}
         <ol class="repeat-list">
           ${item.sentences.map((s, i) => {
@@ -366,6 +376,7 @@ export const interview = {
       mount(stage, html`
         <div class="stage-card">
           ${ok ? html`<p role="status"><strong>Microphone works.</strong> We heard: “${cap.transcript}”</p>${cap.noRecording ? html`<p class="small muted">${NO_RECORDING}</p>` : ''}`
+            : cap.noService ? noServiceNote
             : cap.diag.mode === 'alone_try' ? html`<p class="notice" role="status">Still no words. The browser may be listening to another microphone. In Chrome, open Settings → Privacy and security → Site settings → Microphone and choose the one you use. Choose the same one in your computer’s sound settings, then check again.</p>`
             : next === 'alone_try' ? html`<p class="notice" role="status">We can hear your voice, but this browser did not turn it into text. Check again: the next check works in another way, without a recording.</p>`
             : sound ? html`<p class="notice" role="status">We can hear your voice, but this browser did not turn it into text. Answers would be recorded but not scored. Check again; if it repeats, open 6climb in Chrome on a computer or an Android phone.</p>`
@@ -447,7 +458,7 @@ export const interview = {
 
     function collect() {
       return captures.map((c) => c && {
-        transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration, timing: c.timing, confidence: c.confidence, noRecording: c.noRecording,
+        transcript: c.transcript, url: c.url, asr: c.asr, duration: c.duration, timing: c.timing, confidence: c.confidence, noRecording: c.noRecording, noService: c.noService,
       });
     }
 
@@ -489,7 +500,7 @@ export const interview = {
                   <div><dt>Start delay</dt><dd>${m.latency != null ? `${m.latency.toFixed(1)}s` : '—'}</dd></div>
                   <div><dt>Connectors</dt><dd>${m.connectors}</dd></div>
                 </dl>` : ''}
-              <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : NOT_HEARD}</div>
+              <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : notHeard(cap)}</div>
               ${heard(r) && !saved ? html`<div class="row gap-s"><button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>` : ''}
             </section>`;
         })}
@@ -532,7 +543,7 @@ export function bindInterviewReview(root, item, response, result, onChange = () 
       }
       btn.textContent = 'AI scored';
     }
-    mount(section.querySelector('.js-result'), heard(result.items[i]) ? rubricResult('speaking_interview', result.items[i]) : NOT_HEARD);
+    mount(section.querySelector('.js-result'), heard(result.items[i]) ? rubricResult('speaking_interview', result.items[i]) : notHeard(response[i]));
     recompute();
   });
 }

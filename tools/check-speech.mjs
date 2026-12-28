@@ -108,6 +108,14 @@ assert.deepEqual([r.transcript, r.diag.mode, r.noRecording, r.timing.longPauses,
 r = await listen(desktop, {});
 assert.deepEqual([r.transcript, r.diag.mode, r.noRecording], ['I am ready', 'alone', true]);
 
+// Another buyer (Dec 2026): a clear voice, and the browser never reaches its speech service.
+const net = await import('../src/core/audio.js?net');
+for (const [w, want] of [[{ loud: true, error: 'network' }, true], [{ loud: false, error: 'network' }, false], [{ loud: true }, false]]) {
+  world = w;
+  r = await listen(net, {}, false);
+  assert.equal(r.noService, want, JSON.stringify(w));
+}
+
 // The microphone was unplugged: the next answer gets a new stream, a living one is kept.
 browser('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0');
 const dead = await import('../src/core/audio.js?dead');

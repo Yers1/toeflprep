@@ -12,6 +12,7 @@ import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } 
 import { bindInterviewReview, heard, average } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
 import { estimateNote } from '../tasks/common.js';
+import { NO_SERVICE } from '../tasks/speaking.js';
 import { testShareButton, shareTest } from './after-task.js';
 import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
 import { saveRow } from './save-result.js';
@@ -24,9 +25,8 @@ let autoChecked = null; // the report whose first check the app has started
 function detailLine(section, s) {
   if (s.total != null) return `${s.correct} of ${s.total} correct, ${s.route === 'hard' ? 'upper' : 'lower'} module 2`;
   if (section === 'writing') return `Sentences ${s.sentence?.correct ?? 0} of ${s.sentence?.total ?? 10}, email ${s.email ?? '—'} of 5, discussion ${s.discussion ?? '—'} of 5`;
-  return s.band == null ? NO_SPEECH : `Average ${s.avg} of 5 over ${s.items} responses`;
+  return s.band == null ? 'No speech was recognized, so there is no score.' : `Average ${s.avg} of 5 over ${s.items} responses`;
 }
-const NO_SPEECH = 'No speech was recognized, so Speaking has no score. Use Chrome or Edge and check the microphone.';
 
 export default async function report(outlet, { id }) {
   const attempt = getAttempt(id);
@@ -37,6 +37,8 @@ export default async function report(outlet, { id }) {
     return;
   }
   const detail = attempt.detail;
+  const NO_SPEECH = Object.values(detail.responses || {}).some((r) => Array.isArray(r) && r.some((c) => c?.noService)) ? NO_SERVICE
+    : 'No speech was recognized, so Speaking has no score. Use Chrome or Edge and check the microphone.';
   const audio = sessionAudio.get(id) || {};
   const ai = await aiReady();
 
@@ -105,7 +107,7 @@ export default async function report(outlet, { id }) {
           <div class="duo-left">
             ${done.length ? done.map((x, i) => checkedCard(x, i === done.length - 1 ? html`${button}${used}${pro && rest.length ? html`<button class="btn btn-primary js-ai-all" type="button">Check my other answers</button>` : ''}` : ''))
               : texts.length ? html`<div class="pc-only"><h2>Your ${list[0].sec}</h2><div class="card list">${list.map((x) => html`<button class="li sec-${x.sec} js-ai-more" data-n="${texts.indexOf(x)}" type="button">${icon(x.sec)}<span class="li-in"><span class="li-text">${x.title}<small>Not checked yet</small></span>${icon('go')}</span></button>`)}</div></div>` : ''}
-            ${wall ? html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: freeTest ? 'You have done the free full test' : 'Check every answer with Pro', sub: freeTest ? `Pro opens Practice Test 2 and unlimited AI checks: ${PRO_OFFER.price}, one payment` : `${PRO_OFFER.price}, one payment` })}</div>`
+            ${wall ? html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: freeTest ? 'You have done the free full test' : 'Check every answer with Pro', sub: freeTest ? `Pro opens Practice Tests 2 and 3 and unlimited AI checks: ${PRO_OFFER.price}, one payment` : `${PRO_OFFER.price}, one payment` })}</div>`
               : pro || texts.length ? '' : html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: 'More full tests with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`}
           </div>
           ${only ? '' : sectionDials(bands, secs, () => `#/report/${id}`, 'No score')}

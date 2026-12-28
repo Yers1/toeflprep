@@ -334,7 +334,7 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
     check(readFileSync(file, 'utf8').replace(/\r\n/g, '\n') === html, `landing: ${file} is out of date, run: npm run landing`);
     check(!/<span lang="(ru|en)"/.test(html), `landing: ${file} must hold one language only`);
   }
-  check(!/[а-яё]/i.test(pages['index.html']), 'landing: no Russian text on /');
+  check(!/[а-яё]/i.test(pages['index.html'].replace('>Русский</a>', '')), 'landing: no Russian text on /');
 }
 
 // ---- own Reading band: discounted up to 79%, full scale at the top ---------

@@ -480,18 +480,22 @@ export class Capture {
     const conf = this.confidences.length
       ? this.confidences.reduce((a, b) => a + b, 0) / this.confidences.length
       : null;
+    const transcript = this.transcript() || this.seen || ''; // an empty last result must not erase words already heard
+    const timing = this.source ? analyzeFrames(this.frames) : {}; // no recording: pauses are unknown, not zero
     this.result = {
       blob,
       url: blob ? URL.createObjectURL(blob) : null,
       duration,
-      transcript: this.transcript() || this.seen || '', // an empty last result must not erase words already heard
+      transcript,
       alts: this.alternatives(),
       asr: this.useAsr && !this.asrBlocked,
       noRecording: this.alone && !ASR_ALONE,
+      // There was a voice, but the browser could not reach its speech service: not the microphone, not the learner.
+      noService: !transcript && this.asrError === 'network' && !(timing.speech <= 0.3),
       // For analytics only (no words): why recognition did or did not work.
       diag: { mode: this.mode, asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
       confidence: conf,
-      timing: this.source ? analyzeFrames(this.frames) : {}, // no recording: pauses are unknown, not zero
+      timing,
     };
     return this.result;
   }

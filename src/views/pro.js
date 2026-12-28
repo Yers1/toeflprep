@@ -1,6 +1,6 @@
 // #/pro: a mountain hero (bands 1 to 6), then Free and Pro side by side with
 // the buy form in the Pro column. One field takes both kinds of code: a Pro
-// code (TP-…) turns Pro on here; a discount code (CLIMB35, NARRLY…) goes to
+// code (TP-…) turns Pro on here; a discount code goes to
 // the Dodo checkout.
 import { html, raw, mount, $, toast } from '../core/ui.js';
 import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
@@ -10,6 +10,8 @@ import { track } from '../core/track.js';
 import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES, realName } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { TASKS } from '../tasks/index.js';
+import { boardUp } from '../core/board.js';
+import { proFoot, drawRidge } from './pro-foot.js';
 
 const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" aria-label="A path climbing six ledges, from band 1 to a flag on band 6">
   ${[[40, 60], [110, 28], [180, 82], [250, 40], [350, 26], [500, 64], [70, 140], [215, 128], [390, 70]].map(([x, y], i) => `<circle class="pm-star" style="--i:${i}" cx="${x}" cy="${y}" r="${i % 3 ? 1.3 : 1.9}" fill="#fff"/>`).join('')}
@@ -165,17 +167,18 @@ export default async function proView(outlet, params, query) {
   const free = [
     [`First ${FREE_SETS} sets of each of the 12 task types`, true],
     [`Mock test ${FREE_TESTS} and answer sheets for all ${OFFICIAL_TESTS.length} ETS tests`, true],
-    [`First ${FREE_MODULES} modules of the writing course (in Russian)`, true],
+    [`First ${FREE_MODULES} modules of the writing course`, true],
     [`${FREE_AI_PER_WEEK} AI checks a week`, true],
-    ['The second mock test', false],
+    ['Mock tests 2 and 3', false],
     ['Unlimited AI checks', false],
   ];
   const pro = [
     'Every set of all 12 task types',
-    'Both mock tests',
-    `All ${ALL_MODULES} modules of the writing course (in Russian)`,
+    'All three mock tests',
+    `All ${ALL_MODULES} modules of the writing course`,
     'Unlimited AI checks with corrections',
     'Error tracker and Listening Drill',
+    ...(boardUp() ? ['Eight balloon designs for the Leaders page'] : []),
     'Nothing renews: it ends after 30 days',
   ];
 
@@ -194,7 +197,7 @@ export default async function proView(outlet, params, query) {
           ${offer ? html`<h1 class="pro-sets">${offer.more} more ${offer.name} sets</h1>
           <p>Pro opens them now, plus ${offer.others} other sets and unlimited AI checks.</p>` : q.pro ? html`<h1>Climb all six.<br>Nothing locked.</h1>
           <p>Every set, every test, the whole course and AI checks with no weekly limit.</p>` : html`<h1>One lunch<br>or 30 days?</h1>
-          <p>Pro opens every set, both mock tests and AI checks with no weekly limit.</p>`}
+          <p>Pro opens every set, all three mock tests and AI checks with no weekly limit.</p>`}
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
             : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
               ${offer ? html`<span class="pro-terms">30 days, one payment, nothing renews</span></div>
@@ -214,7 +217,7 @@ export default async function proView(outlet, params, query) {
           ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString()}.</p>` : html`
           <form class="js-buy" autocomplete="off">
             <label class="field"><span>Promo code (optional)</span>
-              <input name="code" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. CLIMB35"></label>
+              <input name="code" type="text" spellcheck="false" autocomplete="off"></label>
             <button class="btn pro-cta" type="submit">Get Pro · $2.99</button>
             <p class="small">${user ? `Signed in as ${user.email}: Pro is saved to this account.` : 'No sign-up needed. After paying you can save Pro to your Google account to use it on your phone and laptop.'} One card payment through Dodo Payments, no subscription.</p>
             <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
@@ -227,8 +230,10 @@ export default async function proView(outlet, params, query) {
         ${FAQ.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}
       </section>
       ${q.pro ? '' : html`<div class="pro-sticky"><span><strong>$2.99 · 30 days</strong><small>One payment, nothing renews</small></span><button class="btn pro-cta js-jump" type="button">Get Pro</button></div>`}
+      ${proFoot(q.pro)}
     </section>`);
   reveal(outlet);
+  drawRidge(outlet);
   if (query.buy) $('#pro-buy', outlet)?.scrollIntoView(); // from "Pro ended" on Home: straight to the payment form
 
   // Every Get Pro opens the checkout: a button that only scrolled to the form looked broken (Dec 2026).

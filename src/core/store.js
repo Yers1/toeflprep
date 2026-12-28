@@ -248,11 +248,21 @@ function fill(dst, src) {
   return dst;
 }
 
+// Tests left half-way: saved after every part by views/test-runner.js, for 7 days.
+export function openRuns() {
+  try {
+    return Object.keys(localStorage).filter((k) => /^tp3:run:pt\d+:/.test(k)).flatMap((k) => {
+      const [, , id, only] = k.split(':'), s = JSON.parse(localStorage.getItem(k));
+      return s && Date.now() - s.at < 7 * 864e5 ? [{ at: s.at, title: `Practice Test ${id.slice(2)}`, only: only === 'all' ? '' : only, href: `#/test/${id}${only === 'all' ? '' : `?section=${only}`}` }] : [];
+    }).sort((a, b) => b.at - a.at);
+  } catch { return []; }
+}
+
 export function resetAll() {
   const { ai } = load(); // progress goes, paid Pro stays
   cache = { ...blank(), ...(ai && { ai }) };
   persist();
-  try { localStorage.removeItem('tp3:itp'); } catch { /* blocked */ }
+  try { ['tp3:itp', ...Object.keys(localStorage).filter((k) => k.startsWith('tp3:run:'))].forEach((k) => localStorage.removeItem(k)); } catch { /* blocked */ }
 }
 
 // ---- flashcards (Leitner spaced repetition) --------------------------------
@@ -314,7 +324,7 @@ export function drillTouch(ids) {
 
 export function drillAddResult(dateIso, { correct, total, sentences = 1 }) {
   const d = load();
-  const day = d.drill.log[dateIso] || { correct: 0, total: 0, sentences: 0 };
+  const day = d.drill.log[dateIso] || { correct: 0, total: 0, sentences: 0, at: Date.now() };
   day.correct += correct;
   day.total += total;
   day.sentences += sentences;

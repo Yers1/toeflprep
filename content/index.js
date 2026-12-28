@@ -15,6 +15,7 @@ import ets from './bank/ets_writing.js';
 import etsBas from './bank/ets_sentence.js';
 import pt1 from './tests/test1.js';
 import pt2 from './tests/test2.js';
+import pt3 from './tests/test3.js';
 
 const merge = (...lists) => lists.flat().filter(Boolean);
 
@@ -33,4 +34,4 @@ export const BANK = {
   speaking_interview: interview,
 };
 
-export const TESTS = [pt1, pt2];
+export const TESTS = [pt1, pt2, pt3];

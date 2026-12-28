@@ -13,7 +13,7 @@ Last updated: 2026-12-28. 6climb (https://6climb.com) is practice for the new TO
 - Price: US$2.99 for 30 days
 - Payment: once. It is not a subscription and does not renew
 - Practice: every set of all 12 task types
-- Mock tests: 2 full tests
+- Mock tests: 3 full tests
 - AI checks of Writing and Speaking: no weekly limit
 - Course: all modules
 

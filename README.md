@@ -56,7 +56,7 @@ Plain HTML, CSS and ES modules — no build step, no framework, no dependencies.
 npm test
 ```
 
-Checks every practice set and both mock tests for structural correctness (question counts,
+Checks every practice set and all three mock tests for structural correctness (question counts,
 answer indices, script/voice consistency, Build-a-Sentence self-consistency, etc.) before
 deploy.
 

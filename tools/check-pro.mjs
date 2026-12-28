@@ -120,7 +120,7 @@ const { COURSE } = await import('../content/course/index.js');
 const show = (lesson) => { const el = {}; course(el, { lesson }); return el.innerHTML; };
 const n = COURSE.findIndex((m) => m.id === 'punctuation');
 assert.ok(show().includes(`<h2>${n}. ${COURSE[n].title}`), 'the number on the course map');
-for (const id of ['exam-punctuation', COURSE[n].lessons[0].id]) assert.ok(show(id).includes(`<h1>Module ${n} of the writing course (in Russian) is part of Pro</h1>`), id);
+for (const id of ['exam-punctuation', COURSE[n].lessons[0].id]) assert.ok(show(id).includes(`<h1>Module ${n} of the writing course is part of Pro</h1>`), id);
 
 // The Pro page names the sets of the task the visitor came from; anything else gives the usual page.
 const { taskOffer } = await import('../src/views/pro.js');

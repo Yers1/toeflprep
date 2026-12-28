@@ -4,6 +4,9 @@
 import { PART_A, LONG } from '../../content/itp/listening.js';
 import { TEST1, SET1, SET2 } from '../../content/itp/structure.js';
 import READING from '../../content/itp/reading.js';
+import { PART_A as MORE_A, LONG as MORE_LONG } from '../../content/itp/practice-listening.js';
+import { STRUCTURE, WRITTEN } from '../../content/itp/practice-structure.js';
+import MORE_READING from '../../content/itp/practice-reading.js';
 import { seededOrder } from '../tasks/common.js';
 
 // The right answer is written first in content. On the screen its place comes from its number, so A-D are
@@ -32,11 +35,11 @@ const PART = {
 };
 const screen = (part, questions, extra = {}) => ({ part: PART[part][0], hint: PART[part][1], questions, ...extra });
 
-function listening() {
-  const mcq = mcqs('listening');
-  const out = PART_A.map(([skill, talk, q, ...rest]) => screen('A', [mcq([skill, q, ...rest])], { lines: lines(talk), say: q }));
+function listening(short, long, seed) {
+  const mcq = mcqs(seed);
+  const out = short.map(([skill, talk, q, ...rest]) => screen('A', [mcq([skill, q, ...rest])], { lines: lines(talk), say: q }));
   let n = out.length;
-  for (const l of LONG) {
+  for (const l of long) {
     l.questions.forEach((row, i) => out.push(screen(l.part, [mcq(row)], {
       say: row[1], title: l.title, script: lines(l.lines),
       lines: i ? [] : [{ who: 'N', text: `Questions ${n + 1} through ${n + l.questions.length}. ${l.intro}` }, ...lines(l.lines)],
@@ -52,14 +55,21 @@ const structure = (s) => [
 
 const readingMcq = mcqs('reading');
 const sec = (id, name, minutes, screens) => ({ id, name, minutes, screens, total: screens.reduce((n, s) => n + s.questions.length, 0) });
+const part = ({ id, title }, kind, secId, name, min, screens) => ({ id, title, kind, sections: [sec(secId, name, min, screens)] });
 export const ITP_SETS = [
   { id: 'l1t1', title: 'TOEFL ITP Level 1 practice test', sections: [
-    sec('listening', 'Listening Comprehension', 35, listening()),
+    sec('listening', 'Listening Comprehension', 35, listening(PART_A, LONG, 'listening')),
     sec('structure', 'Structure and Written Expression', 25, structure(TEST1)),
     sec('reading', 'Reading Comprehension', 55, READING.map((p) => screen('R', p.questions.map((q) => readingMcq(q)), { passage: p }))),
   ] },
   { id: 'str1', title: 'Structure and Written Expression, set 1', sections: [sec('structure', 'Structure and Written Expression', 12.5, structure(SET1))] },
   { id: 'str2', title: 'Structure and Written Expression, set 2', sections: [sec('structure', 'Structure and Written Expression', 12.5, structure(SET2))] },
+  // Practice by part: short sets of one kind (kind = the row on the ITP home). New sets go to the end.
+  ...STRUCTURE.map((s) => part(s, 'S', 'structure', 'Structure', 6, chunk(s.items.map(mcqs(s.id)), 5).map((q) => screen('S', q)))),
+  ...WRITTEN.map((s) => part(s, 'W', 'structure', 'Written Expression', 6, chunk(s.items.map(written), 5).map((q) => screen('W', q)))),
+  ...MORE_READING.map((p) => part({ id: p.id, title: `Reading: ${p.title}` }, 'R', 'reading', 'Reading Comprehension', 11, [screen('R', p.questions.map(mcqs(p.id)), { passage: p })])),
+  ...MORE_A.map((s) => part(s, 'A', 'listening', 'Listening, Part A', 7, listening(s.items, [], s.id))),
+  ...['B', 'C'].map((k) => part({ id: `l${k.toLowerCase()}`, title: `Listening Part ${k}` }, k, 'listening', `Listening, Part ${k}`, 6, listening([], MORE_LONG.filter((l) => l.part === k), `l${k}`))),
 ];
 export const itpSet = (id) => ITP_SETS.find((s) => s.id === id);
 

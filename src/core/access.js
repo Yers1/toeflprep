@@ -1,7 +1,7 @@
 // What the free plan opens. Pro (bought, or through a 100% promo code) opens
 // everything. ponytail: checked in the browser like the AI quota; the paid
 // part that costs money (AI checks) is the one the server meters.
-import { html, mount, on } from './ui.js';
+import { html, raw, mount, on } from './ui.js';
 import { aiQuota } from './store.js';
 import { PRO_OFFER, openCheckout } from './ai.js';
 import { track } from './track.js';
@@ -10,7 +10,7 @@ export const FREE_SETS = 2;          // first sets of each of the 12 task types
 export const FREE_TESTS = 1;         // mock test 1
 export const FREE_MODULES = 2;       // course: diagnostic + the first teaching module
 // Totals as plain numbers: counting them would load the whole course. npm test keeps them true.
-export const ALL_TESTS = 2;
+export const ALL_TESTS = 3;
 export const ALL_MODULES = 11;
 
 // The name of a set as a person would say it. "ETS exact 3" or "Everyday responses 1" say nothing about what is inside.
@@ -37,7 +37,7 @@ const asked = (id) => { try { if (id) localStorage.setItem(ASKED, id); return lo
 const WHY = {
   card: ['My card did not work', html`Apple Pay, Google Pay, Visa and Mastercard work at the checkout. Cards issued in Russia do not. Need help? Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.`],
   price: ['Too expensive', 'Thank you, that helps us. The free sets stay open.'],
-  unsure: ['Not sure what I get', 'Every practice set, both mock tests and unlimited AI checks for 30 days. Nothing renews.'],
+  unsure: ['Not sure what I get', 'Every practice set, all three mock tests and unlimited AI checks for 30 days. Nothing renews.'],
   later: ['Not now', 'No problem. The free sets stay open.'],
 };
 export function askUnpaid(slot) {
@@ -54,6 +54,10 @@ export function askUnpaid(slot) {
     mount(slot, html`<section class="card unpaid-card" role="status"><p>${WHY[why][1]}</p>${why === 'card' || why === 'unsure' ? buy : ''}</section>`);
   });
 }
+
+// What Pro opens, seen through frosted glass with a grey padlock in the middle.
+export const PADLOCK = '<svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.500a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><rect x="4.500" y="10.500" width="15" height="10.500" rx="3" fill="currentColor"/><circle cx="12" cy="15" r="1.500" fill="var(--surface)"/><path d="M12 15v2.600" stroke="var(--surface)" stroke-width="1.500" stroke-linecap="round"/></svg>';
+export const frosted = (name, href, inside, cls = '') => html`<div class="frost ${cls}"><div class="frost-in" inert>${inside}</div><a class="frost-lid" href="${href}" aria-label="${name}: opens with Pro"><span class="frost-lock">${raw(PADLOCK)}</span></a></div>`;
 
 // Full-page lock shown instead of locked content. A test says what is inside: 6 of 8 people
 // who saw this page came for Practice Test 2 and turned back (Dec 2026).
