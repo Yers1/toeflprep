@@ -9,6 +9,9 @@ import { OFFICIAL_TESTS } from '../src/data/official.js';
 import etsWriting from '../content/bank/ets_writing.js';
 import { TEST_PAGES } from './test-pages.mjs';
 import { itpSet } from '../src/core/itp.js';
+import { practice, nextSet } from './seo-practice.mjs';
+import { sectionMinutes } from '../src/core/testmodel.js';
+import { TESTS } from '../content/index.js';
 
 const SITE = 'https://6climb.com';
 const PUBLISHED = '2026-12-06';
@@ -16,6 +19,7 @@ const PUBLISHED = '2026-12-06';
 const UPDATED = '2026-12-06';
 const NEW_PATTERN = '2026-12-22'; // the format hub and Write an Email
 const RETITLED = '2026-12-27'; // the 12 English task guides and the score scale: titles and questions from Google suggestions
+const PRACTICE_SETS = '2026-12-28'; // practice questions with answers on 11 task guides, Reading and Listening practice tests, pricing.md
 const CHECKER = '2026-12-23'; // the email checker, the ETS answer sheet and two retitled guides
 const SECTION_PAGES = '2026-12-25'; // Speaking practice and the Writing practice test
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
@@ -393,10 +397,11 @@ ${taskLinks(lang)}</div>
 `;
 }
 
-const cta = (t) => `<div class="cta"><p><b>Practise ${t ? t.name : 'every task'} now, free.</b> ${t ? `Free ${t.name} sets in the real test format` : 'Free sets of all 12 task types and a full adaptive mock test'}${t && t.section === 'writing' && t.id !== 'writing_sentence' ? ', with AI feedback by the ETS criteria (3 free checks a week)' : ''}${t && t.section === 'speaking' ? ', recorded in your browser' : ''}. No signup.</p><a class="btn" href="/app${t ? `#/practice/${t.id}` : ''}">Start practising</a></div>`;
+const cta = (t) => `<div class="cta"><p><b>Practise ${t ? t.name : 'every task'} now, free.</b> ${t ? `Free ${t.name} sets in the real test format` : 'Free sets of all 12 task types and a full adaptive mock test'}${t && t.section === 'writing' && t.id !== 'writing_sentence' ? ', with AI feedback by the ETS criteria (3 free checks a week)' : ''}${t && t.section === 'speaking' ? ', recorded in your browser' : ''}. No signup.</p><a class="btn" href="/app${t ? `#/practice/${t.id}${nextSet(t.id) && `?set=${nextSet(t.id)}`}` : ''}">Start practising</a></div>`;
 
 mkdirSync('toefl-2026', { recursive: true });
 const HUB = ['TOEFL 2026', '/toefl-2026'];
+const SECTION_TEST = { reading: '/toefl-2026/reading-practice-test', listening: '/toefl-2026/listening-practice-test', writing: '/toefl-2026/writing-practice-test', speaking: '/toefl-2026/speaking-practice' };
 const out = [];
 
 for (const t of TASKS) {
@@ -404,7 +409,7 @@ for (const t of TASKS) {
   const siblings = TASKS.filter((x) => x !== t);
   const body = `<h1>TOEFL 2026 ${t.name}: practice, example and tips</h1>
 <p class="lead">${t.intro}</p>
-<p><a class="btn" href="/app?from=${t.slug}#/practice/${t.id}">Start free ${t.name} practice</a></p>
+<p><a class="btn" href="/app?from=${t.slug}#/practice/${t.id}${nextSet(t.id) && `?set=${nextSet(t.id)}`}">Start free ${t.name} practice</a></p>
 <p class="small"><a href="/ru/toefl-2026/${t.slug}" hreflang="ru" lang="ru">Этот гайд на русском</a></p>
 <h2>Format</h2>
 <table><tbody><tr><th>Section</th><td>${sec.name} (${sec.meta})</td></tr>${t.format.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
@@ -413,11 +418,12 @@ ${t.scoring}
 <h2>Example</h2>
 <p class="small">An original practice item in the style of the real task, not an ETS question.</p>
 ${t.example}${t.more ? `\n${t.more}` : ''}
+${practice(t)}
 <h2>Tips</h2>
 <ul>${t.tips.map((x) => `<li>${x}</li>`).join('')}</ul>
 ${cta(t)}
 <h2>Other TOEFL 2026 tasks</h2>
-<ul class="grid">${siblings.filter((x) => x.section === t.section).concat(siblings.filter((x) => x.section !== t.section)).slice(0, 6).map((x) => `<li><a href="/toefl-2026/${x.slug}">${x.name}<span>${SECTIONS[x.section].name}</span></a></li>`).join('')}<li><a href="/toefl-2026/score-scale">Score scale 1–6<span>Bands, CEFR, old 0–120</span></a></li><li><a href="/toefl-2026/practice-test">Free practice test<span>Full, adaptive, scored 1–6</span></a></li></ul>`;
+<ul class="grid">${siblings.filter((x) => x.section === t.section).concat(siblings.filter((x) => x.section !== t.section)).slice(0, 6).map((x) => `<li><a href="/toefl-2026/${x.slug}">${x.name}<span>${SECTIONS[x.section].name}</span></a></li>`).join('')}${SECTION_TEST[t.section] ? `<li><a href="${SECTION_TEST[t.section]}">${SECTIONS[t.section].name} ${t.section === 'speaking' ? 'practice' : 'practice test'}<span>The whole section, free</span></a></li>` : ''}<li><a href="/toefl-2026/score-scale">Score scale 1–6<span>Bands, CEFR, old 0–120</span></a></li><li><a href="/toefl-2026/practice-test">Free practice test<span>Full, adaptive, scored 1–6</span></a></li></ul>`;
   const path = `/toefl-2026/${t.slug}`;
   // Short question-and-answer pairs that AI assistants and search can quote whole. Only facts already on the page.
   const faq = [
@@ -425,9 +431,9 @@ ${cta(t)}
     [`What is the format of ${t.name}?`, `${t.name} is part of the ${sec.name} section (${sec.meta}). ${t.format.map(([k, v]) => `${k}: ${v}`).join('. ')}.`],
     ...(t.ask || []),
     [`How is ${t.name} scored?`, (t.scoring.match(/<p>(.*?)<\/p>/s) || [, t.scoring])[1].replace(/\s*In short:\s*$/, '').replace(/:\s*$/, '.')],
-    [`Where can I practice ${t.name} for free?`, `On 6climb: free ${t.name} sets in the real test format, no signup. <a href="/app#/practice/${t.id}">Start practising</a>.`],
+    [`Where can I practice ${t.name} for free?`, `${practice(t) ? 'On this page, with answers, and in the' : 'In the'} 6climb app: 2 free ${t.name} sets, no signup. <a href="/app#/practice/${t.id}">Start practising</a>. ETS also has free practice tests on its site.`],
   ];
-  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, updated: RETITLED, title: t.title || `Free TOEFL ${t.name} Practice 2026: Example & Tips | 6climb`, desc: /practice/.test(t.desc) ? t.desc : t.desc.replace(/^TOEFL 2026 [^:]+:/, `Free TOEFL ${t.name} practice, no signup:`), crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
+  writeFileSync(`toefl-2026/${t.slug}.html`, page({ path, slug: t.slug, updated: practice(t) ? PRACTICE_SETS : RETITLED, title: t.title || `Free TOEFL ${t.name} Practice 2026: Example & Tips | 6climb`, desc: /practice/.test(t.desc) ? t.desc : t.desc.replace(/^TOEFL 2026 [^:]+:/, `Free TOEFL ${t.name} practice, no signup:`), crumbs: [['6climb', '/'], HUB, [t.name, path]], body, faq, alt: { en: path, ru: `/ru${path}` }, sources: [ETS.content, ETS.spec, ...(t.section === 'writing' && t.id !== 'writing_sentence' ? [ETS.writing] : []), ...(t.section === 'speaking' ? [ETS.speaking] : [])] }));
   out.push(path);
 }
 
@@ -452,7 +458,7 @@ const HUB_FAQ = [
   const bySec = Object.entries(SECTIONS).map(([k, s]) => `<h2>${s.name}</h2><p class="small">${s.meta}</p><ul class="grid">${TASKS.filter((t) => t.section === k).map((t) => `<li><a href="/toefl-2026/${t.slug}">${t.name}<span>${t.format[0][1]}</span></a></li>`).join('')}</ul>`).join('\n');
   const body = `<h1>The new TOEFL iBT 2026: format, tasks and scoring</h1>
 <p class="lead">Since January 21, 2026 the TOEFL iBT is shorter (about 90 minutes of timed sections; ETS says to allow about two hours in total), Reading and Listening are adaptive, Writing and Speaking have new tasks, and scores are reported on a 1–6 scale. Here is every part of the test, with a guide and free practice for each of the 12 task types.</p>
-<p class="small"><a href="/ru/toefl-2026" hreflang="ru" lang="ru">Этот гайд на русском</a> · <a href="/toefl-2026/practice-test">Free full practice test in this format</a> · <a href="/toefl-2026/writing-practice-test">Writing practice test</a> · <a href="/toefl-2026/speaking-practice">Speaking practice</a></p>
+<p class="small"><a href="/ru/toefl-2026" hreflang="ru" lang="ru">Этот гайд на русском</a> · <a href="/toefl-2026/practice-test">Free full practice test in this format</a> · <a href="/toefl-2026/reading-practice-test">Reading practice test</a> · <a href="/toefl-2026/listening-practice-test">Listening practice test</a> · <a href="/toefl-2026/writing-practice-test">Writing practice test</a> · <a href="/toefl-2026/speaking-practice">Speaking practice</a></p>
 <h2>What changed in 2026</h2>
 <table><thead><tr><th></th><th>Before 2026</th><th>From January 21, 2026</th></tr></thead><tbody>
 <tr><th>Length</th><td>Just under 2 hours</td><td>About 90 minutes of timed sections (allow about 2 hours with directions)</td></tr>
@@ -484,7 +490,7 @@ const HUB_FAQ = [
 ${bySec}
 <p class="small">ETS: “As the test adapts, test time and items may vary.” Times above are ETS’s approximate base times and do not include directions.</p>
 ${cta(null)}`;
-  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', updated: NEW_PATTERN, title: 'TOEFL iBT 2026 New Pattern: Format, Timing & Scoring | 6climb', desc: 'The new TOEFL exam pattern since January 21, 2026: 12 task types, about 90 minutes, adaptive Reading and Listening, scores from 1 to 6. Old vs new, with free practice.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, alt: FORMAT, sources: [ETS.content, ETS.scores, ETS.scale, ETS.spec, ETS.flyer, ETS.india, ETS.writing, ETS.speaking] }));
+  writeFileSync('toefl-2026/index.html', page({ path: '/toefl-2026', slug: 'hub', updated: PRACTICE_SETS, title: 'TOEFL iBT 2026 New Pattern: Format, Timing & Scoring | 6climb', desc: 'The new TOEFL exam pattern since January 21, 2026: 12 task types, about 90 minutes, adaptive Reading and Listening, scores from 1 to 6. Old vs new, with free practice.', crumbs: [['6climb', '/'], HUB], body, faq: HUB_FAQ, alt: FORMAT, sources: [ETS.content, ETS.scores, ETS.scale, ETS.spec, ETS.flyer, ETS.india, ETS.writing, ETS.speaking] }));
   out.unshift('/toefl-2026');
 }
 
@@ -1149,6 +1155,98 @@ ${rows}
   out.splice(1, 0, WP);
 }
 
+// Reading and Listening practice tests: the free sections of Practice Test 1. Counts and minutes come from the test itself.
+{
+  const t = TESTS[0];
+  const count = (b) => (b.task === 'reading_ctw' ? 10 : (b.item.questions || b.item.items).length);
+  const sum = (sec, k) => t[sec][k].reduce((n, b) => n + count(b), 0);
+  const inTest = (sec, id) => ['m1', 'easy', 'hard'].map((k) => t[sec][k].filter((b) => b.task === id).reduce((n, b) => n + count(b), 0));
+  const range = (a, b) => (a === b ? `${a}` : `${Math.min(a, b)}–${Math.max(a, b)}`);
+  const total = (sec) => range(sum(sec, 'm1') + sum(sec, 'easy'), sum(sec, 'm1') + sum(sec, 'hard'));
+  const WHAT = {
+    reading_ctw: 'Type the missing halves of 10 words in a short academic paragraph', reading_daily: 'Read a notice, email, menu or ad and answer 2–3 questions', reading_academic: 'Read about 200 words and answer 5 questions',
+    listening_response: 'Hear one line and choose the best reply', listening_conversation: 'Hear two people talk and answer 2 questions', listening_announcement: 'Hear a campus or class announcement and answer 2 questions', listening_academic: 'Hear a short lecture and answer 4 questions',
+  };
+  const PAGES = {
+    reading: {
+      path: SECTION_TEST.reading, title: 'TOEFL 2026 Reading Practice Test: Free & Adaptive | 6climb', h1: 'TOEFL 2026 Reading practice test, free and adaptive',
+      desc: `Free TOEFL 2026 Reading practice test, no signup: ${total('reading')} questions in up to ${sectionMinutes(t, 'reading')} minutes, two adaptive modules, all 3 task types, every answer explained.`,
+      ets: 'https://www.ets.org/toefl/test-takers/ibt/about/content/reading.html',
+      lead: `Take a whole TOEFL iBT 2026 Reading section now: ${total('reading')} questions in up to ${sectionMinutes(t, 'reading')} minutes, with all three task types. Module 2 gets harder or easier after module 1, as on the real test. At the end you see a band from 1 to 6 and an explanation for every answer.`,
+      more: `<h2>How much time to spend on each task</h2>
+<p>ETS gives about 30 minutes for the whole section and no time per task. This is the pace our test uses. A first module with these four parts takes 11 minutes 30 seconds.</p>
+<table><thead><tr><th>Part</th><th>Questions</th><th>Our pace</th></tr></thead><tbody>
+<tr><td>Complete the Words</td><td>10 gaps</td><td>2 minutes</td></tr>
+<tr><td>Daily Life text, short</td><td>2</td><td>1 minute 30 seconds</td></tr>
+<tr><td>Daily Life text, longer</td><td>3</td><td>3 minutes</td></tr>
+<tr><td>Academic Passage</td><td>5</td><td>5 minutes</td></tr></tbody></table>
+<h2>What to do with your result</h2>
+<table><thead><tr><th>If you lost points here</th><th>Do this next</th></tr></thead><tbody>
+<tr><td><a href="/toefl-2026/complete-the-words#practice">Complete the Words</a></td><td>Look at the endings. Was the word right but the form wrong (<i>shows</i>, not <i>show</i>)? Then practise agreement and plurals, not new vocabulary.</td></tr>
+<tr><td><a href="/toefl-2026/read-in-daily-life#practice">Read in Daily Life</a></td><td>Read the question first, then find the line with the date, price or name. Wrong options often use a real detail from another line.</td></tr>
+<tr><td><a href="/toefl-2026/read-an-academic-passage#practice">Read an Academic Passage</a></td><td>For every wrong answer, point to the sentence that proves the right one. If you cannot find it, you answered from memory.</td></tr></tbody></table>`,
+      faq: [
+        ['How many questions are in TOEFL Reading in 2026?', 'About 50 questions in about 30 minutes, according to ETS. The section is adaptive, so the number and the time can vary.'],
+        ['Can I go back to a question?', 'In our test you can go back inside a module, but not from module 2 to module 1.'],
+      ],
+    },
+    listening: {
+      path: SECTION_TEST.listening, title: 'TOEFL 2026 Listening Practice Test: Free, With Audio | 6climb', h1: 'TOEFL 2026 Listening practice test with audio',
+      desc: `Free TOEFL 2026 Listening practice test with audio, no signup: ${total('listening')} questions, about ${sectionMinutes(t, 'listening')} minutes, two adaptive modules, all 4 task types, every answer explained.`,
+      ets: 'https://www.ets.org/toefl/test-takers/ibt/about/content/listening.html',
+      lead: `Take a TOEFL iBT 2026 Listening section now: ${total('listening')} questions in about ${sectionMinutes(t, 'listening')} minutes, with all four task types. Each recording plays once. Module 2 gets harder or easier after module 1. At the end you see a band from 1 to 6 and an explanation for every answer.`,
+      more: `<h2>What to write down while you listen</h2>
+<table><thead><tr><th>Recording</th><th>Notes worth taking</th></tr></thead><tbody>
+<tr><td>One line (Choose a Response)</td><td>Nothing. Decide what the speaker wants: help, permission, an opinion, sympathy.</td></tr>
+<tr><td>Conversation</td><td>The problem, the solution, the next step</td></tr>
+<tr><td>Announcement</td><td>What changes, what stays the same, what listeners must do</td></tr>
+<tr><td>Academic Talk</td><td>The topic, each point, the example next to its point</td></tr></tbody></table>
+<h2>What to do with your result</h2>
+<table><thead><tr><th>If you lost points here</th><th>Do this next</th></tr></thead><tbody>
+<tr><td><a href="/toefl-2026/listen-and-choose-a-response#practice">Choose a Response</a></td><td>Check if you chose an option that repeats a word from the line. That is a common trap. The best reply is often indirect.</td></tr>
+<tr><td><a href="/toefl-2026/listen-to-a-conversation#practice">Conversation</a></td><td>Listen again for the first request and for changes of plan: <i>actually, instead, let’s</i>.</td></tr>
+<tr><td><a href="/toefl-2026/listen-to-an-announcement#practice">Announcement</a></td><td>Write down the old and the new time or place separately.</td></tr>
+<tr><td><a href="/toefl-2026/listen-to-an-academic-talk#practice">Academic Talk</a></td><td>For each example, say which point it supports.</td></tr></tbody></table>`,
+      faq: [
+        ['How many questions are in TOEFL Listening in 2026?', 'About 47 questions in about 29 minutes, according to ETS. The section is adaptive, so the number and the time can vary.'],
+        ['Can I replay a recording?', 'Not in the test: ETS plays each recording once, and so do we. For slower work, use the practice questions in our <a href="/toefl-2026/listen-to-a-conversation#practice">task guides</a>, where you can play the audio again and read the transcript.'],
+      ],
+    },
+  };
+  for (const [sec, p] of Object.entries(PAGES)) {
+    const slug = p.path.split('/').pop();
+    const name = SECTIONS[sec].name;
+    const start = `<a class="btn" href="/app?from=${slug}#/test/pt1?section=${sec}">Start the ${name} test</a>`;
+    const rows = TASKS.filter((x) => x.section === sec).map((x) => {
+      const [m1, easy, hard] = inTest(sec, x.id);
+      return `<tr><td><a href="/toefl-2026/${x.slug}">${x.name}</a><br><span class="small">${WHAT[x.id]}</span></td><td>${m1}</td><td>${easy}</td><td>${hard}</td></tr>`;
+    }).join('\n');
+    const body = `<h1>${p.h1}</h1>
+<p class="lead">${p.lead}</p>
+<p>${start}</p>
+<p class="small">Free, no signup.${sec === 'listening' ? ' Use headphones in a quiet room.' : ''} The band is our practice estimate, not an ETS score.</p>
+<h2>What is in the test</h2>
+<style>@media (max-width:640px){.tight td,.tight th{padding:.55rem .4rem}}</style>
+<div class="wide tight"><table><thead><tr><th>Task</th><th>Module 1</th><th>Module 2, easier</th><th>Module 2, harder</th></tr></thead><tbody>
+${rows}
+<tr><td><b>Questions</b></td><td><b>${sum(sec, 'm1')}</b></td><td><b>${sum(sec, 'easy')}</b></td><td><b>${sum(sec, 'hard')}</b></td></tr>
+</tbody></table></div>
+<p>Our test is shorter than the exam. ETS plans ${SECTIONS[sec].meta.split(' · ').slice(0, 2).reverse().join(' in ').replace(/~/g, 'about ')} for ${name}.</p>
+${p.more}
+<p>${start}</p>
+<p>Other sections: ${Object.entries(SECTION_TEST).filter(([k]) => k !== sec).map(([k, u]) => `<a href="${u}">${SECTIONS[k].name}</a>`).join(', ')}, or all four in the <a href="/toefl-2026/practice-test">free practice test</a>.</p>`;
+    const faq = [
+      [`Is this TOEFL ${name} practice test free?`, `Yes. The ${name} section of Practice Test 1 is free and needs no account. Pro (US$2.99 for 30 days, one payment, no subscription) adds Practice Test 2 and every practice set.`],
+      ...p.faq,
+      ['Can I stop and finish later?', 'Yes, after module 1. Each finished module is saved in this browser for 7 days. Open the test again on the same device to continue. If you leave in the middle of a module, that module starts again.'],
+      ['Are these real TOEFL questions?', `No. We wrote them in the 2026 format. For questions made by ETS, use the <a href="${OFFICIAL_TESTS[0].pdf}">free practice test from ETS</a>, then <a href="/toefl-2026/ets-practice-test-score">check your answers here</a>.`],
+      ['Is the band my real TOEFL score?', 'No. It is a practice estimate from 1 to 6. Only ETS gives TOEFL scores.'],
+    ];
+    writeFileSync(`${p.path.slice(1)}.html`, page({ path: p.path, slug, title: p.title, desc: p.desc, crumbs: [['6climb', '/'], HUB, [`${name} practice test`, p.path]], body, faq, published: PRACTICE_SETS, updated: PRACTICE_SETS, sources: [ETS.content, p.ets, ETS.spec, OFFICIAL_TESTS[0].pdf, ETS.scores] }));
+    out.splice(1, 0, p.path);
+  }
+}
+
 // TOEFL ITP Level 1: another exam, so it has its own folder. Numbers from ETS "Test Content", samples from content/itp.
 const ITP = '/toefl-itp/practice-test';
 const ITP_DATE = '2026-12-27';
@@ -1194,11 +1292,13 @@ writeFileSync('llms.txt', `# 6climb
 
 > 6climb (${SITE}) is an independent practice platform for the new TOEFL iBT, the format given since January 21, 2026. It covers all 12 task types, adaptive mock tests, AI feedback on Writing and Speaking by the official ETS scoring criteria, and a tracker of repeating mistakes. Not affiliated with ETS.
 
+Last updated: ${PRACTICE_SETS}
+
 Key facts (checked against ETS on ${UPDATED}):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
 - Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests and the full course.
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
@@ -1206,6 +1306,8 @@ Key facts (checked against ETS on ${UPDATED}):
 - [Free TOEFL iBT 2026 practice test in Arabic (اختبار توفل تجريبي مجاني)](${SITE}${TEST.ar}): the same free test for Arabic speakers; AI corrections of Writing come with the rules in Arabic.
 - [Free TOEFL iBT 2026 practice test in Turkish (ücretsiz TOEFL deneme sınavı)](${SITE}${TEST.tr}): the same free test for Turkish speakers; AI corrections of Writing come with the rules in Turkish.
 - [Free TOEFL ITP Level 1 practice test](${SITE}${ITP}): a different exam from the iBT; 140 questions in 115 minutes, Listening with audio, Structure and Written Expression, Reading, every answer explained; free, no signup, gives correct answers and not a 310–677 score.
+- [TOEFL 2026 Reading practice test](${SITE}${SECTION_TEST.reading}): a whole adaptive Reading section, all 3 task types, a 1–6 band and every answer explained; free, no signup.
+- [TOEFL 2026 Listening practice test](${SITE}${SECTION_TEST.listening}): a whole adaptive Listening section with audio, all 4 task types, a 1–6 band and every answer explained; free, no signup.
 - [TOEFL 2026 Writing practice test](${SITE}/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
 - [TOEFL 2026 Speaking practice](${SITE}/toefl-2026/speaking-practice): repeat 7 sentences and see the missed words, then answer 4 interview questions; free, no signup, needs a microphone.
 - [TOEFL 2026 email checker](${SITE}/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
@@ -1218,6 +1320,7 @@ ${TASKS.map(guideLine).join('\n')}
 ${TASKS.map((t) => `- [${t.name} in Russian](${SITE}/ru/toefl-2026/${t.slug}): the same guide for Russian speakers.`).join('\n')}
 
 ## Practice
+- [Pricing](${SITE}/pricing.md): what is free and what Pro adds.
 - [Practice app](${SITE}/app): every task type in the real test format, free to start, no signup.
 - [Landing page](${SITE}/): features, pricing and FAQ (English; Russian at ${SITE}/ru).
 
@@ -1229,7 +1332,7 @@ ${TASKS.map((t) => `- [${t.name} in Russian](${SITE}/ru/toefl-2026/${t.slug}): t
 `);
 writeFileSync('llms-full.txt', `# 6climb: TOEFL iBT 2026 guides (plain text)
 
-Source: ${SITE}/toefl-2026 · updated ${UPDATED} · 6climb is not affiliated with ETS. Example items are original, not ETS questions.
+Source: ${SITE}/toefl-2026 · updated ${PRACTICE_SETS} · 6climb is not affiliated with ETS. Example items are original, not ETS questions.
 
 ## TOEFL iBT 2026 format: FAQ
 
@@ -1255,11 +1358,34 @@ Tips:
 ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 `);
 
+writeFileSync('pricing.md', `# 6climb pricing
+
+Last updated: ${PRACTICE_SETS}. 6climb (${SITE}) is practice for the new TOEFL iBT (since January 21, 2026). It is not affiliated with ETS.
+
+## Free
+- Price: US$0, no signup, no card
+- Practice: 2 sets of each of the 12 TOEFL iBT 2026 task types
+- Mock test: 1 full test with adaptive Reading and Listening, scored 1–6
+- AI checks of Writing and Speaking: 3 a week
+- Also free: answer sheets for the 7 free ETS practice tests, a TOEFL ITP Level 1 practice test, all guides
+
+## Pro
+- Price: US$2.99 for 30 days
+- Payment: once. It is not a subscription and does not renew
+- Practice: every set of all 12 task types
+- Mock tests: 2 full tests
+- AI checks of Writing and Speaking: no weekly limit
+- Course: all modules
+
+Buy: ${SITE}/app#/pro
+Questions: hello@6climb.com
+`);
+
 // Sitemap
 const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, TEST.ar, TEST.tr, ITP, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${u === ITP ? ITP_DATE : u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${Object.values(SECTION_TEST).slice(0, 2).includes(u) || u === '/toefl-2026' || TASKS.some((t) => u === `/toefl-2026/${t.slug}` && practice(t)) ? PRACTICE_SETS : u === ITP ? ITP_DATE : u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length + ruOut.length + 5} pages + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + ruOut.length + 5} pages + pricing.md + sitemap.xml (${urls.length} urls)`);

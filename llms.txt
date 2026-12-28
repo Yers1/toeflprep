@@ -2,11 +2,13 @@
 
 > 6climb (https://6climb.com) is an independent practice platform for the new TOEFL iBT, the format given since January 21, 2026. It covers all 12 task types, adaptive mock tests, AI feedback on Writing and Speaking by the official ETS scoring criteria, and a tracker of repeating mistakes. Not affiliated with ETS.
 
+Last updated: 2026-12-28
+
 Key facts (checked against ETS on 2026-12-06):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
 - Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests and the full course.
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, both mock tests, the full course and AI checks with no weekly limit. Prices as text: https://6climb.com/pricing.md
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](https://6climb.com/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
@@ -14,6 +16,8 @@ Key facts (checked against ETS on 2026-12-06):
 - [Free TOEFL iBT 2026 practice test in Arabic (اختبار توفل تجريبي مجاني)](https://6climb.com/ar/toefl-2026/practice-test): the same free test for Arabic speakers; AI corrections of Writing come with the rules in Arabic.
 - [Free TOEFL iBT 2026 practice test in Turkish (ücretsiz TOEFL deneme sınavı)](https://6climb.com/tr/toefl-2026/practice-test): the same free test for Turkish speakers; AI corrections of Writing come with the rules in Turkish.
 - [Free TOEFL ITP Level 1 practice test](https://6climb.com/toefl-itp/practice-test): a different exam from the iBT; 140 questions in 115 minutes, Listening with audio, Structure and Written Expression, Reading, every answer explained; free, no signup, gives correct answers and not a 310–677 score.
+- [TOEFL 2026 Reading practice test](https://6climb.com/toefl-2026/reading-practice-test): a whole adaptive Reading section, all 3 task types, a 1–6 band and every answer explained; free, no signup.
+- [TOEFL 2026 Listening practice test](https://6climb.com/toefl-2026/listening-practice-test): a whole adaptive Listening section with audio, all 4 task types, a 1–6 band and every answer explained; free, no signup.
 - [TOEFL 2026 Writing practice test](https://6climb.com/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
 - [TOEFL 2026 Speaking practice](https://6climb.com/toefl-2026/speaking-practice): repeat 7 sentences and see the missed words, then answer 4 interview questions; free, no signup, needs a microphone.
 - [TOEFL 2026 email checker](https://6climb.com/toefl-2026/email-checker): write or paste an answer to a Write an Email task and get AI feedback by the ETS criteria, free, no signup.
@@ -48,6 +52,7 @@ Key facts (checked against ETS on 2026-12-06):
 - [Take an Interview in Russian](https://6climb.com/ru/toefl-2026/take-an-interview): the same guide for Russian speakers.
 
 ## Practice
+- [Pricing](https://6climb.com/pricing.md): what is free and what Pro adds.
 - [Practice app](https://6climb.com/app): every task type in the real test format, free to start, no signup.
 - [Landing page](https://6climb.com/): features, pricing and FAQ (English; Russian at https://6climb.com/ru).
 
