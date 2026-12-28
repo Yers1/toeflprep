@@ -227,7 +227,7 @@ export default {
 
     easy: [
       { task: 'listening_response', item: { id: 'pt2-l-r3', items: [
-        resp('A', 'Which bus goes to the airport?', ['Number 12, from the main station.', 'At six in the morning.', 'It costs three dollars.', 'I like flying.'], 0, '“Which bus” asks for a specific bus.'),
+        resp('A', 'Which room is the chess club in tonight?', ['Room 5, next to the café.', 'At half past six.', 'About twenty people.', 'I’m learning to play chess.'], 0, '“Which room” asks for a specific room.'),
         resp('B', 'Do you want to study together tonight?', ['Sure, what time works for you?', 'I studied last night.', 'Tonight is cold.', 'Together is better.'], 0, 'Accepting and asking for a time.'),
         resp('A', 'I lost my student card.', ['You can get a new one at the main office.', 'Cards are small.', 'I have a card.', 'It was lost in class.'], 0, 'Giving practical advice.'),
         resp('B', 'How was your weekend?', ['Relaxing — I mostly read.', 'Next weekend.', 'It’s Saturday and Sunday.', 'I’m going on the weekend.'], 0, 'Describing a past weekend.'),

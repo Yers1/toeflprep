@@ -43,21 +43,21 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 32px;display:grid;gap:12px;f
 <h1>Check your TOEFL 2026 email</h1>
 <p class="small">Updated <time datetime="2026-12-23">2026-12-23</time> · Facts checked against official ETS pages (sources at the end)</p>
 <p class="lead">Answer the task below: write or paste your email. The AI rater explains your mistakes.</p>
-<div class="passage" id="task"><p>Your coworker Kevin suggested a new restaurant for your team, so you took everyone there for lunch. The visit went badly: the food was worse than expected and the service was very slow. You need to tell Kevin what happened and talk about where the team should eat in the future.</p><p>Write an email to Kevin. In your email, do the following:</p><ul><li>Explain the problems with the restaurant</li><li>Describe how the team reacted</li><li>Suggest other lunch options</li></ul></div>
+<div class="passage" id="task"><p>Last weekend you borrowed a tent from your friend Marco for a camping trip. During a storm, one of the tent poles snapped and the rain cover tore. Marco does not know yet, and he mentioned that he needs the tent for his own trip at the end of the month.</p><p>Write an email to Marco. In your email, do the following:</p><ul><li>Explain what happened to the tent</li><li>Apologize and offer to fix or replace it</li><li>Ask what he would prefer before his trip</li></ul></div>
 <style>#task p,#task ul{margin:.4rem 0}#task{padding:.6rem 1rem}.field{display:block;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--muted);border-radius:12px;padding:.8rem 1rem;margin:.4rem 0 1rem;resize:vertical}label[for]{font-weight:700;color:var(--ink)}</style>
-<label for="email">Your email to Kevin</label>
-<textarea class="field" id="email" rows="9" spellcheck="false" placeholder="Hi Kevin,"></textarea>
-<p><a class="btn" id="go" href="/app?from=email-checker#/practice/writing_email?set=em-ets-2-lunch">Check my email</a></p>
+<label for="email">Your email to Marco</label>
+<textarea class="field" id="email" rows="9" spellcheck="false" placeholder="Hi Marco,"></textarea>
+<p><a class="btn" id="go" href="/app?from=email-checker#/practice/writing_email?set=em-x-broken-tent">Check my email</a></p>
 <p class="small">Free, no signup. The button sends your text to the AI rater and opens the report.</p>
 <h2>What you get back</h2>
 <ul><li>A score from 0 to 5 for each criterion of the ETS scoring guide, as a practice estimate.</li><li>A list of corrections with the reason for each one.</li><li>A stronger version of your email to compare with yours.</li></ul>
 <h2>Before you submit</h2>
-<ul><li>Answer all three points. Give each one a concrete detail: a date, a reason or an example.</li><li>Match the tone to the reader. Kevin is a coworker, so a friendly email fits better than a formal one.</li><li>Use your own words instead of copying the task.</li><li>Keep a minute to reread verbs, articles and word endings.</li></ul>
+<ul><li>Answer all three points. Give each one a concrete detail: a date, a reason or an example.</li><li>Match the tone to the reader. Marco is a friend, so a friendly email fits better than a formal one.</li><li>Use your own words instead of copying the task.</li><li>Keep a minute to reread verbs, articles and word endings.</li></ul>
 <p>For full samples and a template, see <a href="/toefl-2026/write-an-email">TOEFL 2026 Write an Email</a>.</p>
 <script>
 document.getElementById('go').addEventListener('click', () => {
   const text = document.getElementById('email').value;
-  try { if (text.trim()) localStorage.setItem('tp3:check', JSON.stringify({ id: 'em-ets-2-lunch', text })); } catch { /* storage blocked: the task opens empty */ }
+  try { if (text.trim()) localStorage.setItem('tp3:check', JSON.stringify({ id: 'em-x-broken-tent', text })); } catch { /* storage blocked: the task opens empty */ }
 });
 </script>
 <h2>Frequently asked questions</h2>

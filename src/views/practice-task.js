@@ -10,6 +10,7 @@ import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview, heard } from '../tasks/speaking.js';
 import { estimateNote } from '../tasks/common.js';
 import { BANK } from '../../content/index.js';
+import { retired } from '../../content/retired.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { shareButton, afterTask } from './after-task.js';
 import { saveRow } from './save-result.js';
@@ -54,7 +55,7 @@ function setPicker(task, sets, item, base) {
   const cur = sets.indexOf(item);
   return html`
     <details class="set-pick">
-      <summary><span>${cur + 1}. ${item ? setTitle(task, item) : 'Choose a set'}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <summary><span>${cur < 0 ? '' : `${cur + 1}. `}${item ? setTitle(task, item) : 'Choose a set'}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
       <div class="set-menu">
         <p class="set-group">${pro.length ? 'Free' : 'Sets'}</p>
         ${free.map((i) => row(sets[i], i))}
@@ -82,14 +83,16 @@ export default function practiceTask(outlet, { task }, query) {
   const draftKey = `tp3:draft:${task}`;
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(draftKey)); } catch { /* storage blocked */ }
-  const item = pickSet(task, query.set || (open.some((s) => s.id === draft?.id) && draft.id), open);
   // An email sent from the page /toefl-2026/email-checker: straight to the report. Read once, so a reload sends nothing.
-  let sent = '';
+  let check = null;
   if (task === 'writing_email') try {
-    const c = JSON.parse(localStorage.getItem('tp3:check'));
+    check = JSON.parse(localStorage.getItem('tp3:check'));
     localStorage.removeItem('tp3:check');
-    if (c?.id === item?.id) sent = c.text;
   } catch { /* storage blocked */ }
+  // A link to a set that has left the bank opens a free one. A text already written for such a set still opens with its own task.
+  const mine = wanted < 0 && draft?.text && draft.id;
+  const item = (wanted < 0 && retired(task, check?.id || mine)) || pickSet(task, wanted < 0 ? mine : query.set, open);
+  const sent = check && check.id === item?.id ? check.text : '';
   const base = `#/practice/${task}?${focus ? 'focus=inference&' : ''}set=`;
   let controller = null;
   let auto = false; // the AI check starts by itself: only after the learner was told so
@@ -154,7 +157,7 @@ export default function practiceTask(outlet, { task }, query) {
   // The very first task: the next step sits right under the score, not below the whole review.
   const firstStep = () => (attempts({ kind: 'task' }).length > 1 ? '' : html`<div class="card first-step">
     <p><strong>Next: write one email.</strong> AI explains your mistakes. Free, 7 minutes.</p>
-    <a class="btn btn-primary" href="#/practice/writing_email?set=em-ets-2-lunch">Write the email</a></div>`);
+    <a class="btn btn-primary" href="#/practice/writing_email?set=em-x-broken-tent">Write the email</a></div>`);
   // Counted when it is on screen, above the bottom menu. The wait skips the scroll to the score, which passes over it.
   function whenSeen(el, fn) {
     if ('IntersectionObserver' in window) setTimeout(() => new IntersectionObserver((seen, io) => {

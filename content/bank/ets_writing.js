@@ -1,6 +1,5 @@
-// Write an Email and Academic Discussion prompts modeled on the 7 free ETS TOEFL iBT 2026
-// practice tests: same situation, recipient, three goals and professor question, retold in
-// our own words with our own model answers (the ETS wording stays in the ETS PDFs).
+// Not offered to anyone since 29 Dec 2026: these 15 sets retell stories of the free ETS tests (same situation, goals and
+// question in other words). Kept only so that old answers open in History and an unfinished text is not lost: content/retired.js.
 
 const E = (id, title, scenario, to, subject, register, goals, model, notes) =>
   ({ id, title, scenario, to, subject, register, goals: goals.map(([text, keywords]) => ({ text, keywords })), model: { text: model, notes } });
@@ -194,6 +193,19 @@ const writing_discussion = [
      ['Jacob', 'Human development has gone so far that stopping everything in time is almost impossible. Smarter technology, like carbon capture, can limit the damage and still allow progress.']],
     `Although Jacob makes a fair point about the difficulty of stopping everything at once, I believe that eliminating the most harmful activities is more effective in the long run. Cleanup technologies are useful, but they are usually expensive and only treat the result. For example, replanting a forest takes decades, and a young forest cannot support the same animals as the old one that was cut down. One point worth considering is that prevention does not have to mean stopping all development. Governments can ban the most damaging practices, such as burning coal near cities, and support cleaner alternatives at the same time. Some cities, for instance, have switched power plants from coal to gas to reduce winter smog. For this reason, Priya’s approach should come first, while the technologies Jacob mentions can deal with the damage that has already been done.`,
     'Answers the stronger opposing argument first, explains why cleanup is limited with a concrete example, and offers a middle path that still supports a clear opinion.'),
+  {
+    id: 'ad-x-community-service',
+    course: 'education policy',
+    professor: { name: 'Dr. Romero', text: 'Some school systems require students to complete a certain number of hours of community service, such as volunteering at food banks or tutoring younger children, before they can graduate from high school. Is this a good requirement? Why or why not?' },
+    students: [
+      { name: 'Grace', text: 'It is a great idea. Many teenagers would never volunteer on their own, but once they try it, they discover causes they care about.' },
+      { name: 'Samir', text: 'Forced volunteering is not really volunteering. Students just collect signatures for hours and learn nothing, and it takes time away from their studies or part-time jobs.' },
+    ],
+    model: {
+      text: `In my opinion, required community service is a good idea, as long as schools let students choose meaningful projects instead of simply counting hours. Samir has a point that some students treat it like a checklist, and that usually happens when the hours are spent sorting papers in an office. Grace’s argument, however, matches what I have seen. For example, my school in Astana required forty hours of service, and my classmate chose to tutor children at a local orphanage. He started only because he needed the hours, but he continued for two more years and now plans to study education. His experience proves that a requirement can introduce teenagers to work they would never have discovered on their own. Overall, the rule is worthwhile, but its success depends on giving students real choices.`,
+      notes: 'Accepts the weakness Samir names and explains when it happens; the classmate’s story shows the requirement leading to genuine interest.',
+    },
+  },
 ];
 
 export default { writing_email, writing_discussion };

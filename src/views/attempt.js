@@ -7,6 +7,7 @@ import { TASKS } from '../tasks/index.js';
 import { rubricResult, estimateNote } from '../tasks/common.js';
 import { changes } from '../shared/prompt.js';
 import { BANK } from '../../content/index.js';
+import { retired } from '../../content/retired.js';
 import { focusSets } from './practice-task.js';
 
 // What can be shown of a saved attempt. Old attempts lack fields, and a set may have left the bank since.
@@ -18,8 +19,8 @@ export function savedAttempt(a) {
   const drill = a.task === 'reading_academic' && String(a.setId).startsWith('inf-');
   const sets = drill ? focusSets() : BANK[a.task] || [];
   const index = sets.findIndex((s) => s.id === a.setId);
-  const item = sets[index] || null;
-  const again = item ? `#/practice/${a.task}?${drill ? 'focus=inference&' : ''}set=${encodeURIComponent(a.setId)}` : '';
+  const item = sets[index] || retired(a.task, a.setId);
+  const again = sets[index] ? `#/practice/${a.task}?${drill ? 'focus=inference&' : ''}set=${encodeURIComponent(a.setId)}` : '';
   const out = { meta, item, index, again, response: null, result: null };
 
   if (meta.kind === 'objective') {
@@ -52,7 +53,7 @@ export default function attemptView(outlet, a) {
     return;
   }
   const { meta, item, response, result } = s;
-  const locked = item && setLocked(s.index);
+  const locked = setLocked(s.index);
   const objective = meta.kind === 'objective';
   const speaking = meta.section === 'speaking';
   const share = objective && a.score?.total ? a.score.correct / a.score.total : 0;

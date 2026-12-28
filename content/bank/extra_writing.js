@@ -273,6 +273,19 @@ Ben`,
 
 const writing_discussion = [
   {
+    id: 'ad-x-attendance',
+    course: 'education policy',
+    professor: { name: 'Dr. Romero', text: 'Some university instructors count attendance as part of the final grade, so students who skip class lose points even if they do well on the exams. Supporters say this keeps everyone involved. Critics answer that adults should decide for themselves how they learn. Should attendance affect students’ grades? Why or why not?' },
+    students: [
+      { name: 'Ingrid', text: 'Yes. A seminar only works when people show up. If half the class is missing, the rest of us lose the discussion, not just the students who stayed home.' },
+      { name: 'Rafael', text: 'I disagree. A grade should show what you know. Someone who studies from the textbook at night may understand the course better than someone who sits in the back row looking at a phone.' },
+    ],
+    model: {
+      text: `I think attendance should count only in courses where students learn from one another. Ingrid’s point about seminars is convincing, because an empty chair there takes something away from everybody else. In a large lecture, however, one missing person changes nothing, so a penalty measures obedience rather than learning. For example, in my statistics course, two hundred of us watched the instructor solve problems on a screen. A friend of mine missed several sessions because of her morning job, worked through the same problems at home, and passed the exam easily. Taking points away from her would have made her grade less accurate, which is exactly what worries Rafael. Therefore, instead of one rule for the whole university, each instructor should explain on the first day whether being present is part of the work. That way, students know what is expected, and grades still reflect what they have learned.`,
+      notes: 'Sets a condition instead of a simple yes or no, uses Ingrid’s point for seminars and Rafael’s for lectures, and supports the difference with one example.',
+    },
+  },
+  {
     id: 'ad-x-phones-school',
     course: 'education',
     professor: { name: 'Dr. Okonkwo', text: 'Several countries have banned smartphones in secondary schools for the entire school day, including breaks. Supporters say the bans improve concentration and reduce bullying. Critics argue that teenagers need to learn to manage technology themselves rather than have it taken away. Should secondary schools ban phones for the whole school day? Why or why not?' },
@@ -322,19 +335,6 @@ const writing_discussion = [
     model: {
       text: `I believe that staying with one company for at least four or five years builds a stronger career, although changing jobs occasionally can be useful. Ingrid is right that a new employer often offers a higher salary, but that advantage is short-term. Ethan’s point about seeing projects through is more important, because employers promote people who have proven results. For example, my aunt joined a small logistics firm in Shymkent as an assistant in 2015. She stayed for eight years, and because she understood every part of the business, she was chosen to lead its expansion into two new cities. A person who had left after two years would never have gained the knowledge or the trust needed for that role. Therefore, young professionals should change employers only when they stop learning, not simply because another company offers slightly more money.`,
       notes: 'A clear position with a reasonable limit, a response to the salary argument, and one career story that shows why long-term knowledge leads to promotion.',
-    },
-  },
-  {
-    id: 'ad-x-community-service',
-    course: 'education policy',
-    professor: { name: 'Dr. Romero', text: 'Some school systems require students to complete a certain number of hours of community service, such as volunteering at food banks or tutoring younger children, before they can graduate from high school. Is this a good requirement? Why or why not?' },
-    students: [
-      { name: 'Grace', text: 'It is a great idea. Many teenagers would never volunteer on their own, but once they try it, they discover causes they care about.' },
-      { name: 'Samir', text: 'Forced volunteering is not really volunteering. Students just collect signatures for hours and learn nothing, and it takes time away from their studies or part-time jobs.' },
-    ],
-    model: {
-      text: `In my opinion, required community service is a good idea, as long as schools let students choose meaningful projects instead of simply counting hours. Samir has a point that some students treat it like a checklist, and that usually happens when the hours are spent sorting papers in an office. Grace’s argument, however, matches what I have seen. For example, my school in Astana required forty hours of service, and my classmate chose to tutor children at a local orphanage. He started only because he needed the hours, but he continued for two more years and now plans to study education. His experience proves that a requirement can introduce teenagers to work they would never have discovered on their own. Overall, the rule is worthwhile, but its success depends on giving students real choices.`,
-      notes: 'Accepts the weakness Samir names and explains when it happens; the classmate’s story shows the requirement leading to genuine interest.',
     },
   },
   {

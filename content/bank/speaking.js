@@ -585,7 +585,7 @@ export const interview = [
     questions: [
       'Have you ever volunteered? What did you do?',
       'Tell me about a person in your community whom you admire.',
-      'Should high school students be required to do community service? Why or why not?',
+      'Some people think that neighbors knew one another better in the past than they do now. Do you agree? Why or why not?',
       'Should companies give employees paid time off to volunteer? Explain your view.',
     ],
   },

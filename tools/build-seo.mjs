@@ -6,7 +6,7 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { OFFICIAL_TESTS } from '../src/data/official.js';
-import etsWriting from '../content/bank/ets_writing.js';
+import xWriting from '../content/bank/extra_writing.js';
 import { TEST_PAGES } from './test-pages.mjs';
 import { itpSet } from '../src/core/itp.js';
 import { practice, nextSet } from './seo-practice.mjs';
@@ -48,7 +48,7 @@ const SECTIONS = {
   speaking: { name: 'Speaking', meta: '~8 minutes · 11 items · no preparation time' },
 };
 
-const EMAIL_NOW = '/app#/practice/writing_email?set=em-ets-2-lunch';
+const EMAIL_NOW = '/app#/practice/writing_email?set=em-x-broken-tent';
 
 const rubric = (rows, head = ['Score', 'What it looks like']) => `<table><thead><tr><th>${head[0]}</th><th>${head[1]}</th></tr></thead><tbody>${rows.map(([s, t]) => `<tr><td><b>${s}</b></td><td>${t}</td></tr>`).join('')}</tbody></table>`;
 const mcq = (q, opts, right, why, ans = 'Answer') => `<div class="q"><p><b>${q}</b></p><ol type="A">${opts.map((o, i) => `<li${i === right ? ' class="ok"' : ''}>${o}</li>`).join('')}</ol><p class="why"><b>${ans}: ${'ABCD'[right]}.</b> ${why}</p></div>`;
@@ -957,7 +957,7 @@ ${r.example(p)}
 // "Check my TOEFL email": the field hands the text to the app (tp3:check in practice-task.js), which opens the report and starts its usual AI check.
 {
   const EC = '/toefl-2026/email-checker';
-  const item = etsWriting.writing_email.find((x) => x.id === 'em-ets-2-lunch');
+  const item = xWriting.writing_email.find((x) => x.id === 'em-x-broken-tent');
   const faq = [
     ['Is the email checker free?', 'Yes. You get 3 AI checks a week without an account. Pro (US$2.99 for 30 days, one payment, no subscription) removes the limit.'],
     ['Can I check an email I wrote for another prompt?', 'Not here. The AI rater compares your text with the three points of the task on this page, so an answer to another prompt would look off-topic. To check another email, pick its task in the <a href="/app#/practice/writing_email">Write an Email practice</a>.'],
@@ -975,7 +975,7 @@ ${r.example(p)}
 <h2>What you get back</h2>
 <ul><li>A score from 0 to 5 for each criterion of the ETS scoring guide, as a practice estimate.</li><li>A list of corrections with the reason for each one.</li><li>A stronger version of your email to compare with yours.</li></ul>
 <h2>Before you submit</h2>
-<ul><li>Answer all three points. Give each one a concrete detail: a date, a reason or an example.</li><li>Match the tone to the reader. ${item.to} is a coworker, so a friendly email fits better than a formal one.</li><li>Use your own words instead of copying the task.</li><li>Keep a minute to reread verbs, articles and word endings.</li></ul>
+<ul><li>Answer all three points. Give each one a concrete detail: a date, a reason or an example.</li><li>Match the tone to the reader. ${item.to} is a friend, so a friendly email fits better than a formal one.</li><li>Use your own words instead of copying the task.</li><li>Keep a minute to reread verbs, articles and word endings.</li></ul>
 <p>For full samples and a template, see <a href="/toefl-2026/write-an-email">TOEFL 2026 Write an Email</a>.</p>
 <script>
 document.getElementById('go').addEventListener('click', () => {
