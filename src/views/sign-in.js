@@ -31,6 +31,15 @@ export default function signInWindow(after = location.hash || '#/') {
   document.body.appendChild(dlg);
   $('.js-google', dlg).addEventListener('click', (e) => goGoogle(e.currentTarget, after));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // a click on the backdrop
-  dlg.addEventListener('close', () => dlg.remove());
+  // Back on a phone closes the window: it has its own entry in the history, with the same address.
+  let back = false;
+  const onBack = () => { back = true; dlg.close(); };
+  dlg.addEventListener('close', () => {
+    dlg.remove();
+    window.removeEventListener('popstate', onBack);
+    if (!back) history.back();
+  });
   dlg.showModal();
+  history.pushState(null, '');
+  window.addEventListener('popstate', onBack);
 }

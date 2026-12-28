@@ -119,8 +119,9 @@ async function render() {
   if (!query.keepScroll) window.scrollTo({ top: 0 });
   outlet.focus({ preventScroll: true });
   if (path.startsWith('/signin')) {
-    if (!(await ready)) (await import('./views/sign-in.js')).default('#/');
-    history.replaceState(null, '', '#/');
+    const win = !(await ready) && await import('./views/sign-in.js');
+    history.replaceState(null, '', '#/'); // before the window opens: it adds its own entry
+    if (win) win.default('#/');
     return;
   }
   daily();

@@ -62,7 +62,7 @@ export const sentence = {
       </div>`);
 
     const stage = $('.bas-stage', root);
-    const timerEl = $('.js-timer', root);
+    const timerEl = ctx.timerEl || $('.js-timer', root);
 
     function view() {
       const q = qs[idx];
@@ -93,7 +93,9 @@ export const sentence = {
         <div class="tile-bank" role="group" aria-label="Word tiles">
           ${bank.map((t) => html`<button type="button" class="tile" data-tile="${t}" ${order.includes(t) ? 'disabled' : ''}>${face(q, t)}</button>`)}
         </div>`);
-      $('.bas-count', root).textContent = `Question ${idx + 1} of ${qs.length}`;
+      const count = `Question ${idx + 1} of ${qs.length}`;
+      $('.bas-count', root).textContent = count;
+      ctx.setCount?.(count);
       $('.js-prev', root).disabled = idx === 0 || ctx.mode === 'test';
       $('.js-prev', root).hidden = ctx.mode === 'test';
       $('.js-next', root).textContent = idx + 1 < qs.length ? 'Next' : (ctx.mode === 'test' ? 'Finish task' : 'Check answers');
@@ -263,7 +265,7 @@ function freeTask({ kind, time, template, left, right, assess, minWords }) {
         </div>`);
       const ta = $('.js-text', root);
       const wc = $('.js-wc', root);
-      const timerEl = $('.js-timer', root);
+      const timerEl = ctx.timerEl || $('.js-timer', root); // in a test the clock is in the top bar, always on the screen
       if (ctx.draft) ta.value = ctx.draft;
       const update = () => {
         const n = wordCount(ta.value);

@@ -222,7 +222,7 @@ export default function testRunner(outlet, { id }, query) {
         onEnd: end,
       }).start();
 
-      const nameNext = () => { nextBtn.textContent = i + 1 < blocks.length || ctls[i].more?.() ? 'Next' : 'Finish module'; };
+      const nameNext = () => { nextBtn.innerHTML = i + 1 < blocks.length || ctls[i].more?.() ? 'Next' : 'Finish<span class="not-phone"> module</span>'; };
 
       const show = (k) => {
         if (aborted || ended) return;
@@ -232,7 +232,7 @@ export default function testRunner(outlet, { id }, query) {
         box.hidden = false;
         const b = blocks[k];
         const n = counts[k];
-        countEl.textContent = `Question${n > 1 ? 's' : ''} ${starts[k] + 1}${n > 1 ? `–${starts[k] + n}` : ''} of ${totalQ}`;
+        countEl.innerHTML = `<span class="not-phone">Question${n > 1 ? 's' : ''} </span>${starts[k] + 1}${n > 1 ? `–${starts[k] + n}` : ''} of ${totalQ}`;
         if (section === 'reading') {
           const s = readingBlockTime(b);
           hint.textContent = `Pace: about ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} for this task`;
@@ -320,8 +320,9 @@ export default function testRunner(outlet, { id }, query) {
       const task = TASKS[block.task];
       where.textContent = `${SECTIONS[task.section].name} · ${task.name}`;
       countEl.textContent = '';
-      timerEl.hidden = true;
       const speaking = task.section === 'speaking';
+      timerEl.hidden = speaking;
+      hideBtn.hidden = speaking;
       foot.hidden = speaking || block.task === 'writing_sentence';
       hint.textContent = speaking ? '' : 'You can submit early. The task ends automatically when time runs out.';
       nextBtn.disabled = false;
@@ -341,6 +342,7 @@ export default function testRunner(outlet, { id }, query) {
         mode: 'test',
         seed: `${detail.startedAt}:${block.ref}`,
         onDone: finish,
+        timerEl: speaking ? null : timerEl,
         setCount: (t) => { countEl.textContent = t; },
       });
       nextBtn.onclick = async () => {
