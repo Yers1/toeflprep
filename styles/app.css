@@ -1459,14 +1459,14 @@ button.me { cursor: pointer; }
 .itp-run .js-body:focus { outline: none; } /* focused by script on every question, not a control */
 
 /* TOEFL iBT or ITP: one switch in the same place on Home, Practice, Tests and ITP */
-.exam { display: flex; flex: 0 1 380px; max-width: 420px; padding: 4px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.exam a { flex: 1; padding: 6px 8px; border-radius: 18px; color: var(--text); font-weight: 600; font-size: 1rem; line-height: 1.25; text-align: center; text-decoration: none; }
-.exam small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
-.exam [aria-current] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(3, 31, 66, .18); }
-.exam a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); }
-:root[data-theme="dark"] .exam [aria-current] { background: var(--line-strong); }
-.page-head .exam { margin: .9rem 0 1.1rem; }
-@media (max-width: 920px) { .head:has(.exam) { flex-wrap: wrap; padding-inline: 0; } .head:has(.exam) h1 { padding-left: 4px; } .exam { flex: 1 1 100%; max-width: 560px; } }
+.exam-switch { display: flex; flex: 0 1 380px; max-width: 420px; padding: 4px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.exam-switch a { flex: 1; padding: 6px 8px; border-radius: 18px; color: var(--text); font-weight: 600; font-size: 1rem; line-height: 1.25; text-align: center; text-decoration: none; }
+.exam-switch small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; }
+.exam-switch [aria-current] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(3, 31, 66, .18); }
+.exam-switch a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-theme="dark"] .exam-switch [aria-current] { background: var(--line-strong); }
+.page-head .exam-switch { margin: .9rem 0 1.1rem; }
+@media (max-width: 920px) { .head:has(.exam-switch) { flex-wrap: wrap; padding-inline: 0; } .head:has(.exam-switch) h1 { padding-left: 4px; } .exam-switch { flex: 1 1 100%; max-width: 560px; } }
 .itp-open { margin-bottom: 16px; }
 .itp-which { padding: 22px 20px; }
 .itp-which.is-wide { grid-column: 1 / -1; }
@@ -1477,5 +1477,5 @@ button.me { cursor: pointer; }
 .itp-which th { color: var(--ink); font-weight: 600; }
 .itp-which tbody th { width: 27%; color: var(--muted); font-weight: 500; }
 .itp-which p:last-child { margin-bottom: 0; }
-@media (min-width: 921px) { .head:has(.exam) h1 { min-width: 11.5rem; } .head .exam { margin-right: auto; } } /* the switch does not move between iBT and ITP */
-@media (min-width: 921px) and (max-width: 1180px) { .head:has(.exam) { flex-wrap: wrap; } .head .exam { order: 3; flex: 0 0 380px; } .head:has(.exam) h1 { flex: 1 0 calc(100% - 200px); } }
+@media (min-width: 921px) { .head:has(.exam-switch) h1 { min-width: 11.5rem; } .head .exam-switch { margin-right: auto; } } /* the switch does not move between iBT and ITP */
+@media (min-width: 921px) and (max-width: 1180px) { .head:has(.exam-switch) { flex-wrap: wrap; } .head .exam-switch { order: 3; flex: 0 0 380px; } .head:has(.exam-switch) h1 { flex: 1 0 calc(100% - 200px); } }

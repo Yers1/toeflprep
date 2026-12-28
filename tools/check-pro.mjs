@@ -97,7 +97,7 @@ assert.equal(await redeemPro('TP-20270101-group7-abcdefghijkl'), 'TP-paid', 'the
 
 // The page in place of a locked test says what is inside, with the price; the other locks stay as they were.
 const { lockScreen, testLocked } = await import('../src/core/access.js');
-const { mount } = await import('../src/core/ui.js');
+const { mount, examSwitch } = await import('../src/core/ui.js');
 const { SECTIONS } = await import('../src/tasks/index.js');
 const testWall = mount({}, lockScreen('Practice Test 2', '#/tests', true)).innerHTML;
 assert.match(testWall, /Practice Test 2 is ready for you/);
@@ -135,4 +135,6 @@ for (const id of Object.keys(TASKS)) {
 }
 for (const bad of [undefined, '', 'constructor', '__proto__', 'reading_ctw ', '<img src=x>', ['x']]) assert.equal(await taskOffer(bad), null, `bad task: ${String(bad)}`);
 assert.match(mount({}, lockScreen('Set 3', '#/practice', false, 'reading_ctw')).innerHTML, /href="#\/pro\?task=reading_ctw&amp;from=locked_set">Get Pro</);
+// The switch once shared the class of the running test and broke every test screen (27-28 Dec 2026).
+assert.ok(!/class="exam"/.test(mount({}, examSwitch('ibt')).innerHTML), 'examSwitch must not use the class of the test runner');
 console.log('Pro checks OK');

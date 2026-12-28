@@ -123,7 +123,7 @@ export function pct(n, d) {
 }
 
 // TOEFL iBT or TOEFL ITP: the same switch on Home, Practice, Tests and ITP. The choice is saved in main.js.
-export const examSwitch = (on) => html`<nav class="exam" aria-label="Choose your test">${[['ibt', 'TOEFL iBT', 'Score 1–6', '#/'], ['itp', 'TOEFL ITP', 'Score 310–677', '#/itp']].map(([id, name, sub, href]) => html`<a ${id === on ? raw('aria-current="true"') : raw(`href="${href}?exam=${id}"`)}>${name}<small>${sub}</small></a>`)}</nav>`;
+export const examSwitch = (on) => html`<nav class="exam-switch" aria-label="Choose your test">${[['ibt', 'TOEFL iBT', 'Score 1–6', '#/'], ['itp', 'TOEFL ITP', 'Score 310–677', '#/itp']].map(([id, name, sub, href]) => html`<a ${id === on ? raw('aria-current="true"') : raw(`href="${href}?exam=${id}"`)}>${name}<small>${sub}</small></a>`)}</nav>`;
 
 // ---- new look (r13): icons and the score dial ----
 const LINES = {
