@@ -80,7 +80,7 @@ export default [
       q('Nora', 'The library changed its hours.', 'Sam', '', ['Can you', 'tell me', 'when', 'it', 'opens'], 'on Sundays?', 'does', 'After “tell me when”, statement order: it opens.'),
       q('Nora', 'I lost my student ID card.', 'Sam', 'Have you asked', ['the front desk', 'where', 'you', 'can', 'get'], 'a new one?', 'do', 'Embedded question: “where you can get”, not “where can you get”.'),
       q('Nora', 'The professor moved our final exam.', 'Sam', 'I’m not sure', ['which', 'room', 'the exam', 'will be', 'held in'], '.', 'does', '“Which room” stays together, then statement order: the exam will be held in.'),
-      q('Nora', 'I’m trying to connect the new projector.', 'Sam', '', ['Do you', 'know', 'which', 'cable', 'fits', 'this port'], '?', 'is', '“Which cable” is the subject of “fits”, so no extra verb is needed.'),
+      q('Nora', 'I’m trying to connect the new projector.', 'Sam', '', ['Do you', 'know', 'which', 'cable', 'fits this port'], '?', 'is', '“Which cable” is the subject of “fits”, so no extra verb is needed.'),
       q('Nora', 'My uncle works at a language school.', 'Sam', '', ['What', 'language', 'does', 'he', 'teach'], '?', 'teaches', 'Direct question: does + subject + base verb (teach, not teaches).'),
       q('Nora', 'Ben said he might join the trip.', 'Sam', '', ['Did he', 'tell you', 'whether', 'he', 'is coming'], '?', 'does', 'The question is “Did he tell you”; the part after “whether” keeps statement order.'),
     ],
