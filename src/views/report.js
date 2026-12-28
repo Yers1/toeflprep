@@ -1,13 +1,13 @@
 // Score report for a practice test attempt.
 
 import { html, mount, $, $$, toast, wordCount, icon, listRow } from '../core/ui.js';
-import { getAttempt, updateAttempt, aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
+import { getAttempt, updateAttempt, aiQuota, seenCount, FREE_AI_PER_WEEK } from '../core/store.js';
 import { track } from '../core/track.js';
 import { aiReady, evaluate, PRO_OFFER } from '../core/ai.js';
-import { isPro } from '../core/access.js';
+import { isPro, setLocked } from '../core/access.js';
 import { IELTS_FOR_TOTAL, fmtBand, total120 } from '../core/scoring.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
-import { TESTS } from '../../content/index.js';
+import { BANK, TESTS } from '../../content/index.js';
 import { scoreTest, testSummaryBand, resolve, productiveBlocks, SECTION_ORDER } from '../core/testmodel.js';
 import { bindInterviewReview, heard, average } from '../tasks/speaking.js';
 import { sessionAudio } from './session-audio.js';
@@ -17,6 +17,15 @@ import { testShareButton, shareTest } from './after-task.js';
 import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
 import { saveRow } from './save-result.js';
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
+
+// What to practice next, two tasks: the weakest section first, and only tasks with an open set that is not done yet.
+const hasNew = (task) => BANK[task].some((s, i) => !setLocked(i) && !seenCount(task, s.id));
+function practiceNext(bands, low) {
+  const secs = Object.keys(PRACTICE_FOR).sort((a, b) => (bands[a] ?? 9) - (bands[b] ?? 9)); // no score goes last: Speaking without a microphone
+  const all = [...new Set(secs.flatMap((s) => [...PRACTICE_FOR[s], ...Object.keys(TASKS).filter((t) => TASKS[t].section === s)]))];
+  const fresh = all.filter(hasNew).slice(0, 2);
+  return fresh.length ? fresh : PRACTICE_FOR[low];
+}
 
 const NAMES = { writing_email: 'email', writing_discussion: 'discussion post' };
 let autoChecked = null; // the report whose first check the app has started
@@ -79,6 +88,8 @@ export default async function report(outlet, { id }) {
     const names = (detail.sections.filter((s) => bands[s] != null).map((s) => SECTIONS[s].name).join(', ')) || SECTIONS[detail.sections[0]].name; // one section, or three when Speaking has no score
     const headline = testSummaryBand(result);
     const low = lowest(bands);
+    const todo = low ? practiceNext(bands, low) : [];
+    const practice = low ? html`<a class="btn btn-primary" href="#/practice/${todo[0]}">Practice ${SECTIONS[TASKS[todo[0]].section].name}</a>` : '';
     const minutes = detail.finishedAt ? Math.round((detail.finishedAt - detail.startedAt) / 60000) : null;
 
     // Free plan: one written answer per press, its mistakes shown right here, and Pro after them.
@@ -90,13 +101,13 @@ export default async function report(outlet, { id }) {
     if (wall && !walled) { walled = true; track('paywall_shown', { where: 'report' }); }
     const rest = texts.filter((x) => !checked(x));
     const list = texts.some((x) => x.sec === 'writing') ? texts.filter((x) => x.sec === 'writing') : texts;
-    const button = next && left ? html`<button class="btn btn-primary js-ai-first" type="button">Check my ${next.name}</button>` : '';
+    const button = next && left ? html`<button class="btn ${done.length && practice ? 'btn-ghost' : 'btn-primary'} js-ai-first" type="button">Check my ${next.name}</button>` : '';
     const used = next && !left ? html`<p>You have used this week’s ${FREE_AI_PER_WEEK} free AI checks. They come back on Monday.</p>` : '';
     const scale = full ? html`<p>About ${total120(headline)} on the old 0–120 scale</p>` : '';
     const foot = done.length ? scale
       : button ? html`<p>AI finds your mistakes, free</p>${button}`
       : used || (rest.length ? html`<p>AI finds your mistakes</p><button class="btn btn-primary js-ai-all" type="button">Check all my answers</button>`
-      : low ? html`${scale || html`<p>Keep practicing this section</p>`}<a class="btn btn-primary" href="#/practice/${PRACTICE_FOR[low][0]}">Practice ${SECTIONS[low].name}</a>` : '');
+      : low ? html`${scale || html`<p>Keep practicing this section</p>`}${practice}` : '');
     const share = headline != null ? testShareButton() : '';
 
     mount(outlet, html`
@@ -105,7 +116,7 @@ export default async function report(outlet, { id }) {
         <div class="duo ${done.length ? 'has-checked' : ''}">
           ${mainDial(bands, foot, only)}
           <div class="duo-left">
-            ${done.length ? done.map((x, i) => checkedCard(x, i === done.length - 1 ? html`${button}${used}${pro && rest.length ? html`<button class="btn btn-primary js-ai-all" type="button">Check my other answers</button>` : ''}` : ''))
+            ${done.length ? done.map((x, i) => checkedCard(x, i === done.length - 1 ? html`${practice}${button}${used}${pro && rest.length ? html`<button class="btn btn-ghost js-ai-all" type="button">Check my other answers</button>` : ''}` : ''))
               : texts.length ? html`<div class="pc-only"><h2>Your ${list[0].sec}</h2><div class="card list">${list.map((x) => html`<button class="li sec-${x.sec} js-ai-more" data-n="${texts.indexOf(x)}" type="button">${icon(x.sec)}<span class="li-in"><span class="li-text">${x.title}<small>Not checked yet</small></span>${icon('go')}</span></button>`)}</div></div>` : ''}
             ${wall ? html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: freeTest ? 'You have done the free full test' : 'Check every answer with Pro', sub: freeTest ? `Pro opens Practice Tests 2 and 3 and unlimited AI checks: ${PRO_OFFER.price}, one payment` : `${PRO_OFFER.price}, one payment` })}</div>`
               : pro || texts.length ? '' : html`<div class="card list">${listRow({ href: '#/pro?from=report', ic: 'star', title: 'More full tests with Pro', sub: `${PRO_OFFER.price}, one payment` })}</div>`}
@@ -113,7 +124,7 @@ export default async function report(outlet, { id }) {
           ${only ? '' : sectionDials(bands, secs, () => `#/report/${id}`, 'No score')}
           <div class="duo-right">
             ${detail.sections.includes('speaking') && bands.speaking == null ? html`<p class="notice">${NO_SPEECH}</p>` : ''}
-            ${low ? html`<h2>Practice next</h2><div class="card list">${PRACTICE_FOR[low].map((x, i) => listRow({ href: `#/practice/${x}`, ic: low, cls: `sec-${low}`, title: TASKS[x].name, sub: i || only ? SECTIONS[low].name : `${SECTIONS[low].name} is your lowest section` }))}</div>` : ''}
+            ${low ? html`<h2>Practice next</h2><div class="card list">${todo.map((x, i) => { const s = TASKS[x].section; return listRow({ href: `#/practice/${x}`, ic: s, cls: `sec-${s}`, title: TASKS[x].name, sub: i || only || s !== low ? SECTIONS[s].name : `${SECTIONS[low].name} is your lowest section` }); })}</div>` : ''}
             ${estimateNote}
             <div class="phone-only">${share}</div>
           </div>
