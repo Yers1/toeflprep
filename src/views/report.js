@@ -46,7 +46,7 @@ export default async function report(outlet, { id }) {
     return r;
   }
 
-  let walled = false, seen = false, busy = false;
+  let walled = false, rowSeen = false, seen = false, busy = false;
 
   // What the AI can check, in the order of the test: texts long enough, then the interview answers that were heard.
   // One entry is one check; its result lies in detail.assess[ref], for an interview in .items[i].
@@ -142,6 +142,14 @@ export default async function report(outlet, { id }) {
       io.disconnect();
       track('report_check_shown', what);
     }, { threshold: 1, rootMargin: '0px 0px -90px' }).observe(main);
+    // paywall_shown counts the Pro row when it is drawn; this counts it on the screen, above the bottom menu. Once per visit.
+    const row = wall && !rowSeen && $('a[href="#/pro?from=report"]', outlet);
+    if (row) new IntersectionObserver(([e], io) => {
+      if (rowSeen || !e.isIntersecting) return;
+      rowSeen = true;
+      io.disconnect();
+      track('report_pro_seen');
+    }, { threshold: 1, rootMargin: '0px 0px -90px' }).observe(row);
     $$('.js-ai-more', outlet).forEach((b) => b.addEventListener('click', () => {
       const { ref, i = 0 } = texts[b.dataset.n];
       const box = $(`[data-ref="${ref}"].review-block`, outlet);
