@@ -1,7 +1,7 @@
 // "My repeating errors": groups AI corrections by type and shows whether each
 // type is falling, as errors per 100 words, this week vs. the week before.
 
-import { html, mount, fmtDate, dirOf } from '../core/ui.js';
+import { html, mount, fmtDate, dirOf, listRow } from '../core/ui.js';
 import { attempts } from '../core/store.js';
 import { changes } from '../shared/prompt.js';
 
@@ -62,6 +62,7 @@ export default function errorsView(outlet) {
         <h1>My repeating errors</h1>
         <p class="lead">Every AI-checked Email and Academic Discussion from the last 30 days, grouped by error type. The number to watch is errors per 100 words: it should fall week by week.</p>
       </header>
+      <div class="card list">${listRow({ href: '#/again', ic: 'errors', title: 'Your mistakes', sub: 'Solve the questions you got wrong' })}</div>
       ${!s.responses ? html`<p class="notice">No AI-checked responses yet. Write an <a href="#/practice/writing_email">Email</a> or an <a href="#/practice/writing_discussion">Academic Discussion</a> and press “Get AI rater feedback”.</p>` : html`
         <p class="muted small">${s.responses} checked response${s.responses === 1 ? '' : 's'} in 30 days.</p>
         ${s.types.map((g) => html`

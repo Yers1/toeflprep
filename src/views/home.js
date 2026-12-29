@@ -10,6 +10,7 @@ import { proEnding } from '../core/ending.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { estimateSections, sectionDials, mainDial, goalBand, weakest, resumeCards, PRACTICE_FOR } from './estimates.js';
 import { errorStats, ERROR_LABELS } from './errors.js';
+import { againRow } from '../core/again.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -108,6 +109,7 @@ export default function home(outlet) {
       ${ended ? html`<section class="card ended-card">${ended}<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1">Get Pro again</a></section>` : ''}
       ${ending ? html`<section class="card ended-card"><p><strong>Your Pro ends on ${new Date(ending).toLocaleDateString(document.documentElement.lang)}.</strong> Add 30 days now, and the days you have left stay.</p><a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1&from=ending">Add 30 days</a></section>` : ''}
       <div class="js-unpaid"></div>
+      <div class="js-again"></div>
       ${resumeCards()}
       <div class="duo">
         ${mainDial(bands, nextStep(bands))}
@@ -129,6 +131,7 @@ export default function home(outlet) {
       </div>
     </section>`);
   askUnpaid(outlet.querySelector('.js-unpaid'));
+  againRow(outlet.querySelector('.js-again'), 'ibt');
   if (document.documentElement.classList.contains('ny')) import('../ny-home.js').then((m) => m.default(outlet.querySelector('.page.home'))).catch(() => {}); // till 13 Jan
   on(outlet, 'click', '[data-block] a, a[data-block]', (e, a) => track('home_clicked', { block: a.closest('[data-block]').dataset.block }));
   if (!all.length) setTimeout(() => import('./practice-task.js').catch(() => {}), 1200); // warm up the exercises while they look

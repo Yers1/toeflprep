@@ -86,14 +86,15 @@ export function updateSettings(patch) {
 // attempt = { id, ts, kind: 'task'|'test', task, section, setId, title,
 //             score: { correct?, total?, rubric?, band? }, detail }
 
-export function addAttempt(attempt) {
+// count: how many questions were right, when the score itself does not say it (a full test)
+export function addAttempt(attempt, count = attempt.score) {
   const entry = { id: uid(), ts: Date.now(), ...attempt };
   load().attempts.unshift(entry);
   if (cache.plan?.done?.[entry.plan] === 0) delete cache.plan.done[entry.plan]; // taken off by hand, now really done
   if (cache.attempts.length > 800) cache.attempts.length = 800;
   markSeen(entry.task, entry.setId);
   persist();
-  track('task_completed', { kind: entry.kind, task: entry.task, section: entry.section });
+  track('task_completed', { kind: entry.kind, task: entry.task, section: entry.section, correct: count?.correct, total: count?.total });
   return entry;
 }
 
@@ -262,7 +263,7 @@ export function resetAll() {
   const { ai } = load(); // progress goes, paid Pro stays
   cache = { ...blank(), ...(ai && { ai }) };
   persist();
-  try { ['tp3:itp', ...Object.keys(localStorage).filter((k) => k.startsWith('tp3:run:'))].forEach((k) => localStorage.removeItem(k)); } catch { /* blocked */ }
+  try { ['tp3:itp', 'tp3:again', ...Object.keys(localStorage).filter((k) => k.startsWith('tp3:run:'))].forEach((k) => localStorage.removeItem(k)); } catch { /* blocked */ }
 }
 
 // ---- flashcards (Leitner spaced repetition) --------------------------------

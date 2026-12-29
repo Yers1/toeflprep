@@ -3,21 +3,17 @@ import { html, mount, $, on, fmtDate, confirmDialog, uid, pct, dial, listRow, ex
 import { speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
 import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
 import { mcqTemplate, mcqReview, collectMcq } from '../tasks/common.js';
+import { marked } from '../tasks/marked.js';
 import { track } from '../core/track.js';
 import { remindRow } from './remind-row.js';
 import { onSeen } from './on-seen.js';
+import { againRow, againNote } from '../core/again.js';
 import { isPro, lockScreen } from '../core/access.js';
 import { ITP_SETS, itpSet, itpData, saveRun, runKey, scoreItp, spoken, ROLE } from '../core/itp.js';
 
-const LETTERS = 'ABCD';
 const total = (set) => set.sections.reduce((n, s) => n + s.total, 0);
 const minutes = (list) => list.reduce((n, s) => n + s.minutes, 0);
 
-// "The planet Saturn [[have]] ..." with the four parts underlined and lettered.
-const marked = (sentence) => {
-  let k = 0;
-  return html`${sentence.split(/\[\[(.+?)\]\]/).map((p, i) => (i % 2 ? html`<span class="itp-part"><u>${p}</u><b>${LETTERS[k++]}</b></span>` : p))}`;
-};
 const shown = (questions, blind) => questions.map((q) => ({ ...q, q: blind ? 'Choose the best answer to the question you heard.' : q.sentence ? marked(q.sentence) : q.q }));
 
 export default function itp(outlet, params, query = {}) {
@@ -64,6 +60,7 @@ function hub(outlet) {
   mount(outlet, html`
     <section class="page home">
       <header class="head"><h1>TOEFL ITP</h1>${examSwitch('itp')}</header>
+      <div class="js-again"></div>
       ${open.map((r) => html`<section class="card plan-card itp-open"><p><strong>Finish your test</strong><span>${r.only ? `${itpSet(r.setId).sections.find((s) => s.id === r.only)?.name}, one section` : itpSet(r.setId).title}. Your answers and time are saved.</span></p>
         <a class="btn btn-primary" href="#/itp/${r.setId}${r.only ? `?section=${r.only}` : ''}">Continue</a></section>`)}
       <div class="duo">
@@ -100,6 +97,7 @@ function hub(outlet) {
           <p class="small muted">Our own questions, not from ETS. We show how many answers are correct, not an ITP score: ETS uses its own table for that.</p></section>
       </div>
     </section>`);
+  againRow($('.js-again', outlet), 'itp');
 }
 
 function run(outlet, set, query) {
@@ -274,6 +272,7 @@ function report(outlet, id) {
     ${r.weak.length ? html`<section class="section-block"><h2>What to work on first</h2><ul class="card ets-list">${r.weak.slice(0, 6).map((w) => html`<li><strong>${r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill}</strong><span class="muted small">${w.right} of ${w.total} correct</span></li>`)}</ul></section>` : html`<p><strong>Every answer is correct.</strong></p>`}
     <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}${next.pro && !isPro() ? ' · Pro' : ''}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
     ${offer ? html`<div class="card list js-itp2">${listRow({ href: `#/itp/${second.id}`, ic: 'tests', title: 'Practice Test 2', sub: `${total(second)} new questions, ${minutes(second.sections)} min`, value: 'Pro' })}</div>` : ''}
+    ${againNote(Object.values(entry.answers).flat().filter((v) => v != null).length > r.sections.reduce((n, s) => n + s.correct, 0))}
     <div class="js-remind-place"></div>
     <section class="section-block"><h2>Your answers</h2>${set.sections.filter((s) => entry.answers[s.id]).map((s) => {
       let n = 0;

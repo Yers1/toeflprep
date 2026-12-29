@@ -428,7 +428,7 @@ export default function testRunner(outlet, { id }, query) {
       title: partial ? `${test.title} (without Speaking)` : full ? test.title : `${test.title} — ${SECTIONS[sections[0]].name}`,
       score: { band: testSummaryBand(result), sections: result.bands },
       detail,
-    });
+    }, ['reading', 'listening'].reduce((n, s) => ({ correct: n.correct + (result.sections[s]?.correct || 0), total: n.total + (result.sections[s]?.total || 0) }), { correct: 0, total: 0 }));
     sessionAudio.set(attempt.id, audio);
     forget();
     window.removeEventListener('beforeunload', warnLeave);

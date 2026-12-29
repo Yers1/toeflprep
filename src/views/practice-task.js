@@ -15,6 +15,7 @@ import { RUBRICS } from '../data/rubrics.js';
 import { shareButton, afterTask } from './after-task.js';
 import { saveRow } from './save-result.js';
 import { ERROR_LABELS } from './errors.js';
+import { againNote } from '../core/again.js';
 
 const AUTO_WORDS = 20; // a shorter text is a trial tap: it must not spend a free check
 
@@ -255,6 +256,7 @@ export default function practiceTask(outlet, { task }, query) {
         ${timed ? html`<span>Time ${spent()} · ${Math.round((Date.now() - started) / 1000 / g.total)} s per question</span>` : ''}
       </div>
       ${firstStep()}
+      ${againNote(g.correct < g.total && task !== 'reading_ctw')}
       ${engine.review(item, response, g)}`);
     showNext();
     wordOfMouth();

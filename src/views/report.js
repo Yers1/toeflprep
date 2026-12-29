@@ -18,6 +18,7 @@ import { testShareButton, shareTest } from './after-task.js';
 import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
 import { saveRow } from './save-result.js';
 import { remindRow } from './remind-row.js';
+import { againNote } from '../core/again.js';
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
 
 // What to practice next, two tasks: the weakest section first, and only tasks with an open set that is not done yet.
@@ -127,6 +128,7 @@ export default async function report(outlet, { id }) {
           <div class="duo-right">
             ${detail.sections.includes('speaking') && bands.speaking == null ? html`<p class="notice">${NO_SPEECH}</p>` : ''}
             ${low ? html`<h2>Practice next</h2><div class="card list">${todo.map((x, i) => { const s = TASKS[x].section; return listRow({ href: `#/practice/${x}`, ic: s, cls: `sec-${s}`, title: TASKS[x].name, sub: i || only || s !== low ? SECTIONS[s].name : `${SECTIONS[low].name} is your lowest section` }); })}</div>` : ''}
+            ${againNote(['reading', 'listening'].some((x) => result.sections[x]?.correct < result.sections[x]?.total))}
             <div class="js-remind-place"></div>
             ${estimateNote}
             <div class="phone-only">${share}</div>

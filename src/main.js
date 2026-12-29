@@ -37,6 +37,7 @@ const routes = [
   { path: /^\/(help|feedback)\/?$/, view: () => import('./views/help.js'), nav: 'help', title: 'Help' },
   { path: /^\/admin\/?$/, view: () => import('./views/admin.js'), nav: 'admin', title: 'Help chats' },
   { path: /^\/errors\/?$/, view: () => import('./views/errors.js'), nav: 'errors', title: 'My repeating errors' },
+  { path: /^\/again\/?$/, view: () => import('./views/again.js'), nav: 'errors', title: 'Your mistakes' },
   { path: /^\/leaders\/?$/, view: () => import('./views/board.js'), nav: 'leaders', title: 'Leaders' },
   { path: /^\/history\/?$/, view: () => import('./views/history.js'), nav: 'history', title: 'History' },
   { path: /^\/profile\/?$/, view: () => import('./views/profile.js'), nav: 'profile', title: 'My profile' },
