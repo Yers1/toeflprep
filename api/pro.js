@@ -1,5 +1,6 @@
 // Pro purchase through Dodo Payments (merchant of record), no database.
 // GET /api/pro?buy=1[&code=X] -> 303 to a Dodo hosted checkout (X = discount code)
+//                                &have=TP-… the Pro code that is on now: its days are kept, 30 are added
 //                                &code=GROUP7&g=pmci tags the visit with the centre (utm_content)
 // GET /api/pro?payment_id=…   -> Dodo's return URL: verifies the payment with
 //                                Dodo, then 303 to #/pro with the Pro code.
@@ -7,7 +8,7 @@
 // &json=1 -> 200 {url, session} instead of a redirect; url is null while nothing is paid.
 // Env: DODO_API_KEY, DODO_PRODUCT_ID (copy from the Dodo dashboard),
 //      PRO_SECRET, optional DODO_MODE=test.
-import { makeProCode } from './evaluate.js';
+import { makeProCode, checkProCode } from './evaluate.js';
 
 const BASE = process.env.DODO_MODE === 'test' ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
 const KEY = process.env.DODO_API_KEY;
@@ -45,6 +46,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           product_cart: [{ product_id: PRODUCT, quantity: 1 }],
           return_url: `${origin}/api/pro`,
+          ...(checkProCode(req.query.have, process.env.PRO_SECRET) ? { metadata: { pro: String(req.query.have).trim() } } : {}),
           ...(/^[A-Z0-9]{3,20}$/.test(String(req.query.code || '')) ? { discount_codes: [String(req.query.code)] } : {}),
         }),
       });
@@ -68,8 +70,10 @@ export default async function handler(req, res) {
     const paid = r.ok && p.status === 'succeeded' && !refunded && (p.product_cart || []).some((i) => i.product_id === PRODUCT);
     const state = r.status === 404 ? 'unknown' : refunded ? 'refunded' : ['failed', 'cancelled'].includes(p.status) ? 'failed' : 'pending';
     if (!paid) return go(`/app#/pro?pro=${state}&pid=${encodeURIComponent(id)}`);
-    // Same payment -> same code: the term starts at the payment date.
-    const code = makeProCode(PRO_DAYS, id.slice(4, 24), process.env.PRO_SECRET, new Date(p.created_at || Date.now()));
+    // Same payment -> same code: the term starts at the payment date, or when the Pro that was on then ends.
+    // The signed code is kept, not a date: metadata can also come from a link that anyone can write.
+    const at = new Date(p.created_at || Date.now());
+    const code = makeProCode(PRO_DAYS, id.slice(4, 24), process.env.PRO_SECRET, new Date(checkProCode(p.metadata?.pro, process.env.PRO_SECRET, at) || at));
     return go(`/app#/pro?pro=${encodeURIComponent(code)}`);
   } catch {
     return res.status(502).send('Payment service is not responding. Please try again in a minute.');

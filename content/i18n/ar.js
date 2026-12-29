@@ -1760,4 +1760,9 @@ export default {
 "Practice again tomorrow": "تابع التدريب غدًا",
 "Put # minutes a day into your calendar, for # days. Free, no sign-in.": "أضف # دقيقة يوميًا إلى تقويمك لمدة # أيام. مجانًا وبدون تسجيل دخول.",
 "# minutes of TOEFL practice": "# دقيقة من تدريب TOEFL",
+"Your Pro ends on {}.": "ينتهي اشتراك Pro لديك في {}.",
+"Add # days now, and the days you have left stay.": "أضف # يومًا الآن، وستبقى الأيام المتبقية لك.",
+"Add # days": "أضف # يومًا",
+"Add # days · $#": "أضف # يومًا · $#",
+"{} · 6climb": "{} · 6climb",
 };

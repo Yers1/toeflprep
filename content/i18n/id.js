@@ -1760,4 +1760,9 @@ export default {
 "Practice again tomorrow": "Lanjutkan besok",
 "Put # minutes a day into your calendar, for # days. Free, no sign-in.": "Masukkan # menit sehari ke kalendermu selama # hari. Gratis, tanpa masuk akun.",
 "# minutes of TOEFL practice": "# menit latihan TOEFL",
+"Your Pro ends on {}.": "Pro-mu berakhir pada {}.",
+"Add # days now, and the days you have left stay.": "Tambah # hari sekarang, dan sisa harimu tetap ada.",
+"Add # days": "Tambah # hari",
+"Add # days · $#": "Tambah # hari · $#",
+"{} · 6climb": "{} · 6climb",
 };

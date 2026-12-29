@@ -1760,4 +1760,9 @@ export default {
 "Practice again tomorrow": "Продолжи завтра",
 "Put # minutes a day into your calendar, for # days. Free, no sign-in.": "Добавь в календарь по # минут в день на # дней. Бесплатно, без входа.",
 "# minutes of TOEFL practice": "# минут практики TOEFL",
+"Your Pro ends on {}.": "Твой Pro закончится {}.",
+"Add # days now, and the days you have left stay.": "Добавь # дней сейчас: оставшиеся дни сохранятся.",
+"Add # days": "Добавить # дней",
+"Add # days · $#": "Добавить # дней · $#",
+"{} · 6climb": "{} · 6climb",
 };

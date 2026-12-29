@@ -1760,4 +1760,9 @@ export default {
 "Practice again tomorrow": "Yarın devam et",
 "Put # minutes a day into your calendar, for # days. Free, no sign-in.": "Takvimine #2 gün boyunca günde #1 dakika ekle. Ücretsiz, giriş gerekmez.",
 "# minutes of TOEFL practice": "# dakika TOEFL çalışması",
+"Your Pro ends on {}.": "Pro’n {} tarihinde bitiyor.",
+"Add # days now, and the days you have left stay.": "Şimdi # gün ekle, kalan günlerin de sende kalır.",
+"Add # days": "# gün ekle",
+"Add # days · $#": "# gün ekle · $#",
+"{} · 6climb": "{} · 6climb",
 };

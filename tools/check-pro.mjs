@@ -23,7 +23,9 @@ const DODO = {
   '/payments/pay_part': { status: 'succeeded', refund_status: 'partial', product_cart: cart, created_at: new Date().toISOString() },
   '/payments/pay_wait': { status: 'processing', product_cart: cart },
 };
-globalThis.fetch = async (url) => {
+let sent; // the body of the last checkout
+globalThis.fetch = async (url, init) => {
+  if (init?.body) sent = JSON.parse(init.body);
   const j = DODO[new URL(url).pathname];
   return { ok: !!j, status: j ? 200 : 404, json: async () => j || {} };
 };
@@ -49,6 +51,26 @@ assert.match((await call({ payment_id: 'pay_nope' })).url, /pro=unknown/);
 assert.match((await call({ payment_id: 'pay_back' })).url, /pro=refunded/, 'a fully refunded payment gives no Pro');
 assert.match((await call({ session: 'cks_back', json: '1' })).url, /pro=refunded/);
 assert.match((await call({ payment_id: 'pay_part' })).url, PRO, 'a partial refund keeps Pro');
+
+// Paying before Pro ends adds 30 days to the days that are left; a code that is made up, spoilt or over adds nothing.
+{
+  const { makeProCode, checkProCode } = await import('../api/evaluate.js');
+  const DAY = 864e5, paidAt = new Date();
+  const until = async (pro) => {
+    DODO['/payments/pay_more'] = { status: 'succeeded', product_cart: cart, created_at: paidAt.toISOString(), metadata: { pro } };
+    return Math.round((checkProCode(new URL((await call({ payment_id: 'pay_more' })).url, 'https://x').hash.split('pro=')[1], 's') - paidAt) / DAY);
+  };
+  const plain = await until();
+  assert.ok(plain === 30 || plain === 31, `30 days: ${plain}`);
+  assert.equal(await until(makeProCode(4, 'free14', 's')) - plain, 4, 'the four days left stay');
+  assert.equal(await until(makeProCode(4, 'x', 'other secret')), plain, 'a made-up code');
+  assert.equal(await until('TP-20991231-x-aaaaaaaaaaaa'), plain, 'a made-up date');
+  assert.equal(await until(makeProCode(-3, 'x', 's')), plain, 'Pro that was over when they paid');
+  const have = makeProCode(4, 'free14', 's');
+  await call({ buy: '1', json: '1', have });
+  assert.deepEqual(sent.metadata, { pro: have });
+  for (const bad of [undefined, '', 'TP-20991231-x-aaaaaaaaaaaa', ['a', 'b']]) { await call({ buy: '1', json: '1', have: bad }); assert.equal(sent.metadata, undefined, `have=${bad}`); }
+}
 
 const realNow = Date.now;
 Date.now = () => Date.parse('2026-12-25T23:59:00+05:00');
@@ -79,7 +101,12 @@ Date.now = realNow;
 
 const store = await import('../src/core/store.js');
 const day = 864e5;
+const { proEnding } = await import('../src/core/ending.js');
+assert.equal(proEnding(), 0, 'no Pro, nothing ends');
+store.setPro('TP-last', Date.now() + 4 * day);
+assert.ok(proEnding() > Date.now(), 'four days left: the offer to add 30');
 store.setPro('TP-paid', Date.now() + 30 * day);
+assert.equal(proEnding(), 0, 'thirty days left: no offer');
 store.setPro('TP-free14', Date.now() + 14 * day);
 assert.ok(store.aiQuota().proUntil > Date.now() + 29 * day, 'a shorter code must not cut paid Pro');
 store.addAttempt({ kind: 'task', task: 'writing_email', section: 'writing', setId: 'x' });

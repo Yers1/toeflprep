@@ -3,11 +3,12 @@
 // code (TP-…) turns Pro on here; a discount code goes to
 // the Dodo checkout.
 import { html, raw, mount, $, toast } from '../core/ui.js';
-import { aiQuota, FREE_AI_PER_WEEK } from '../core/store.js';
+import { aiQuota, proCode, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
 import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES, realName } from '../core/access.js';
+import { proEnding } from '../core/ending.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { TASKS } from '../tasks/index.js';
 import { boardUp } from '../core/board.js';
@@ -108,7 +109,7 @@ export async function taskOffer(task) {
     return { name: TASKS[task].name, more: locked.length, others: all - locked.length, next: locked[0].id, names: names.length > 2 ? names : [] };
   } catch { return null; } // the sets did not load: the page must still sell
 }
-const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report', 'unpaid']; // the links that lead here
+const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report', 'unpaid', 'ending']; // the links that lead here
 const LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const WANTED = 'tp3:wanted'; // the task whose sets the buyer came for: the checkout forgets it
 const wanted = (task) => { try { if (task !== undefined) localStorage.setItem(WANTED, task); return localStorage.getItem(WANTED) || ''; } catch { return ''; } };
@@ -163,7 +164,8 @@ export default async function proView(outlet, params, query) {
   }
   const offer = q.pro ? null : await taskOffer(query.task);
   const from = FROM.includes(query.from) ? query.from : '';
-  if (!q.pro) track('pro_shown', { from, task: offer ? query.task : '' });
+  const ending = proEnding();
+  if (!q.pro || ending) track('pro_shown', { from, task: offer ? query.task : '' });
   const free = [
     [`First ${FREE_SETS} sets of each of the 12 task types`, true],
     [`Mock test ${FREE_TESTS} and answer sheets for all ${OFFICIAL_TESTS.length} ETS tests`, true],
@@ -215,11 +217,12 @@ export default async function proView(outlet, params, query) {
           <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="2.99">$2.99</span> <small>/ 30 days</small></span></header>
           <ul>${pro.map((t) => html`<li>${raw(PRO_YES)}<span>${t}</span></li>`)}</ul>
           ${q.pro || offer ? '' : EXAMPLE}
-          ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p>` : html`
+          ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p>${ending ? html`<p>Add 30 days now, and the days you have left stay.</p>` : ''}` : ''}
+          ${q.pro && !ending ? '' : html`
           <form class="js-buy" autocomplete="off">
             <label class="field"><span>Promo code (optional)</span>
               <input name="code" type="text" spellcheck="false" autocomplete="off"></label>
-            <button class="btn pro-cta" type="submit">Get Pro · $2.99</button>
+            <button class="btn pro-cta" type="submit">${ending ? 'Add 30 days · $2.99' : 'Get Pro · $2.99'}</button>
             <p class="small">${user ? `Signed in as ${user.email}: Pro is saved to this account.` : 'No sign-up needed. After paying you can save Pro to your Google account to use it on your phone and laptop.'} One card payment through Dodo Payments, no subscription.</p>
             <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
           </form>`}
@@ -266,7 +269,7 @@ export default async function proView(outlet, params, query) {
     // No sign-in before paying: 4 of 4 buyers left at that step (Dec 2026). Pro
     // comes back as a code on this device and can be saved to an account after.
     try {
-      const { url, session } = await (await fetch(`/api/pro?buy=1&json=1${code ? `&code=${code}` : ''}`)).json();
+      const { url, session } = await (await fetch(`/api/pro?buy=1&json=1${code ? `&code=${code}` : ''}${ending ? `&have=${encodeURIComponent(proCode())}` : ''}`)).json();
       // The page may already be at ?promo=invalid: going there again changes nothing, so say it here.
       if (url.endsWith('?promo=invalid')) { lock(false); return toast('This promo code was not found or has expired. Check the spelling, or buy without a code.', 'error'); }
       if (url.startsWith('https:')) { // a real checkout, not FREE14 or a wrong promo code

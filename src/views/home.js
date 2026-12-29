@@ -6,6 +6,7 @@ import { itemDone, planItemHref, todayIso, daysBetween, TASK_MINUTES } from '../
 import { activity, shift } from '../core/streak.js';
 import { track } from '../core/track.js';
 import { proEnded, askUnpaid } from '../core/access.js';
+import { proEnding } from '../core/ending.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
 import { estimateSections, sectionDials, mainDial, goalBand, weakest, resumeCards, PRACTICE_FOR } from './estimates.js';
 import { errorStats, ERROR_LABELS } from './errors.js';
@@ -98,13 +99,14 @@ export default function home(outlet) {
   const errors = errorStats(attempts({ kind: 'task' }));
   const open = SECS.find((s) => bands[s] == null) || weakest(bands);
   const due = Object.values(cardStates()).filter((c) => c.due <= Date.now()).length;
-  const ended = proEnded();
+  const ended = proEnded(), ending = proEnding();
 
   mount(outlet, html`
     <section class="page home">
       <header class="head"><h1>Home</h1>${examSwitch('ibt')}
         <a class="btn head-pill" href="#/plan">${left >= 0 ? (left ? `${left} day${left === 1 ? '' : 's'} to your test` : 'Your test is today') : 'Set your test date'}</a></header>
       ${ended ? html`<section class="card ended-card">${ended}<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1">Get Pro again</a></section>` : ''}
+      ${ending ? html`<section class="card ended-card"><p><strong>Your Pro ends on ${new Date(ending).toLocaleDateString(document.documentElement.lang)}.</strong> Add 30 days now, and the days you have left stay.</p><a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1&from=ending">Add 30 days</a></section>` : ''}
       <div class="js-unpaid"></div>
       ${resumeCards()}
       <div class="duo">
