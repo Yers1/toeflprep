@@ -3,7 +3,7 @@ import { plan as getPlan, savePlan, settings, updateSettings } from '../core/sto
 import { generatePlan, itemDone, toggleItem, planItemHref, todayIso, daysBetween, isoDate } from '../core/planner.js';
 import { BANDS } from '../core/scoring.js';
 import { SECTIONS, TASKS } from '../tasks/index.js';
-import { TESTS } from '../../content/index.js';
+import { TESTS } from '../../content/tests.js';
 import { estimateSections } from './estimates.js';
 
 const SECS = ['reading', 'listening', 'writing', 'speaking'];

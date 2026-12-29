@@ -9,7 +9,7 @@ import { isPro, setLocked, lockScreen, realName } from '../core/access.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
 import { bindInterviewReview, heard } from '../tasks/speaking.js';
 import { estimateNote } from '../tasks/common.js';
-import { BANK } from '../../content/index.js';
+import { BANK } from '../../content/bank.js';
 import { retired } from '../../content/retired.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { shareButton, afterTask } from './after-task.js';

@@ -1,7 +1,7 @@
 import { html, mount, $, on, fmtDate, toast, examSwitch } from '../core/ui.js';
 import { attempts, externalTests, addExternalTest, deleteExternalTest } from '../core/store.js';
 import { SECTIONS } from '../tasks/index.js';
-import { TESTS } from '../../content/index.js';
+import { TESTS } from '../../content/tests.js';
 import { sectionMinutes } from '../core/testmodel.js';
 import { testLocked, frosted } from '../core/access.js';
 import { OFFICIAL_TESTS } from '../data/official.js';

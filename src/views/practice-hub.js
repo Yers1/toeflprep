@@ -2,7 +2,7 @@ import { html, mount, examSwitch } from '../core/ui.js';
 import { askUnpaid } from '../core/access.js';
 import { attempts } from '../core/store.js';
 import { SECTIONS, TASKS, tasksIn } from '../tasks/index.js';
-import { BANK } from '../../content/index.js';
+import { BANK } from '../../content/bank.js';
 import { fmtBand, attemptBand } from '../core/scoring.js';
 
 function taskStats(task) {

@@ -102,7 +102,7 @@ const PRO_YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy=
 export async function taskOffer(task) {
   if (!Object.hasOwn(TASKS, String(task))) return null;
   try {
-    const { BANK } = await import('../../content/index.js');
+    const { BANK } = await import('../../content/bank.js');
     const locked = BANK[task].slice(FREE_SETS);
     const all = Object.values(BANK).reduce((n, sets) => n + sets.length - FREE_SETS, 0);
     const names = [...new Set(locked.map(realName))].filter(Boolean).slice(0, 4);

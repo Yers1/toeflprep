@@ -6,7 +6,7 @@ import { addAttempt } from '../core/store.js';
 import { getMic, micErrorMessage, support, stopSpeaking, unlockAudio } from '../core/audio.js';
 import { Countdown, timerPill } from '../core/timer.js';
 import { TASKS, SECTIONS } from '../tasks/index.js';
-import { TESTS } from '../../content/index.js';
+import { TESTS } from '../../content/tests.js';
 import { testLocked, lockScreen } from '../core/access.js';
 import { track } from '../core/track.js';
 import {

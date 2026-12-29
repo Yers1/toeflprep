@@ -9,7 +9,7 @@ import { html, mount, $, pct } from '../core/ui.js';
 import { drillState, setDrillSpeed, drillTouch, drillAddResult } from '../core/store.js';
 import { repeat, repeatAverage } from '../tasks/speaking.js';
 import { isoDate, todayIso } from '../core/planner.js';
-import { BANK } from '../../content/index.js';
+import { BANK } from '../../content/bank.js';
 
 const SCENES = BANK.speaking_repeat;
 const POOL = SCENES.flatMap((sc) => sc.sentences.map((text, i) => ({ id: `${sc.id}-${i}`, text, sceneId: sc.id })));

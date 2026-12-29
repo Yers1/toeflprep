@@ -6,7 +6,7 @@ import { setLocked } from '../core/access.js';
 import { TASKS } from '../tasks/index.js';
 import { rubricResult, estimateNote } from '../tasks/common.js';
 import { changes } from '../shared/prompt.js';
-import { BANK } from '../../content/index.js';
+import { BANK } from '../../content/bank.js';
 import { retired, REWRITTEN } from '../../content/retired.js';
 import { focusSets } from './practice-task.js';
 

@@ -325,6 +325,14 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   check((await import('./stamp.mjs')).stamped() === readFileSync('app.html', 'utf8'), 'app.html: app files changed, run: npm run stamp');
   check([...graph].sort().join() === [...listed].sort().join(), `app.html: modulepreload list must be:\n${[...graph].sort().join('\n')}`);
   check(![...graph].some((f) => f.startsWith('content/')), 'the dashboard must not load study content at start');
+  // The screens an outside link opens: app.html asks for their files at once, in two lists.
+  const start = [...graph];
+  for (const [route, view] of [['practice', 'practice-task'], ['test', 'test-runner']]) {
+    graph.clear(); start.forEach((f) => graph.add(f)); walk(`src/views/${view}.js`);
+    const need = [...graph].filter((f) => !start.includes(f)).sort().join(' ');
+    const has = readFileSync('app.html', 'utf8').split(`${route}\\/./.test(location.hash) ? '`)[1]?.split("'")[0].split(' ').sort().join(' ');
+    check(need === has, `app.html: the files for #/${route}/ must be:\n${need}`);
+  }
 }
 
 // ---- landing pages ---------------------------------------------------------

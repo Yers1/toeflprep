@@ -209,6 +209,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openNav(fa
 
 applyTheme();
 checkIn(); // today counts before anything is drawn
+routes.find((r) => r.path.test(parseHash().path))?.view().catch(() => {}); // the screen loads next to the dictionary, not after it; render() handles a failure
 startLanguage().finally(render); // the dictionary first, so the first screen is already in the learner's language
 findPaidCheckout();
 window.addEventListener('pageshow', (e) => { if (e.persisted) findPaidCheckout(); }); // Back from the checkout

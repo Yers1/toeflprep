@@ -6,7 +6,7 @@
 import { html, mount } from '../core/ui.js';
 import { drillState } from '../core/store.js';
 import { repeat } from '../tasks/speaking.js';
-import { BANK } from '../../content/index.js';
+import { BANK } from '../../content/bank.js';
 import { HARD } from '../../content/bank/hard_repeat.js';
 import { words } from '../analyzers/writing.js';
 import { listeningTabs } from './drill.js';
