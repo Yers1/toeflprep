@@ -48,7 +48,7 @@ function swap(value) {
   if (!/[A-Za-z]{2}/.test(text)) return value;
   const to = translate(text);
   if (to === undefined || to === text) { window.__untranslated?.add(text); return value; }
-  // In a right-to-left line "$2.99" turns into "2.99$" unless a left-to-right mark stands before it.
+  // In a right-to-left line "$3.99" turns into "3.99$" unless a left-to-right mark stands before it.
   return value.match(/^\s*/)[0] + (document.documentElement.dir === 'rtl' ? to.replace(/\u200e?\$(?=\d)/g, '\u200e$') : to) + value.match(/\s*$/)[0];
 }
 function one(node) {

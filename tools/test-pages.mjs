@@ -40,7 +40,7 @@ export const TEST_PAGES = {
       ['ماذا تعادل درجة 80 أو 100 على المقياس الجديد؟', 'درجة 80 من 120 تعادل 4 على المقياس الجديد، ودرجة 100 تعادل 5. تأكد من الدرجة المطلوبة لدى جامعتك نفسها.'],
       ['هل يمكنني أداء قسم واحد فقط؟', 'نعم، يمكنك أداء كل قسم من الأقسام الأربعة على حدة.'],
       ['ما مدى دقة النتيجة؟', 'هي نتيجة تدريبية تقديرية على المقياس نفسه من 1 إلى 6. الدرجة الرسمية تصدر عن ETS وحدها.'],
-      ['ما المجاني وما المدفوع؟', 'هذا الاختبار مجاني، ومعه مجموعتان من كل نوع من الأسئلة و3 تصحيحات بالذكاء الاصطناعي أسبوعيًا. أما Pro فسعره 2.99 دولار لمدة 30 يومًا، بدفعة واحدة وبدون اشتراك متجدد، ويفتح الاختبارين الثاني والثالث وكل التدريبات.'],
+      ['ما المجاني وما المدفوع؟', 'هذا الاختبار مجاني، ومعه مجموعتان من كل نوع من الأسئلة و3 تصحيحات بالذكاء الاصطناعي أسبوعيًا. أما Pro فسعره 3.99 دولار لمدة 30 يومًا، بدفعة واحدة وبدون اشتراك متجدد، ويفتح الاختبارين الثاني والثالث وكل التدريبات.'],
     ],
   },
   tr: {
@@ -82,7 +82,7 @@ export const TEST_PAGES = {
       ['Eski 80 veya 100 puan yeni ölçekte kaça denk gelir?', '120 üzerinden 80 puan yeni ölçekte 4’e, 100 puan ise 5’e denk gelir. İstenen puanı üniversitenin kendi sayfasından kontrol et.'],
       ['Sadece bir bölümü çözebilir miyim?', 'Evet. Dört bölümün her birini ayrı ayrı çözebilirsin.'],
       ['Puan ne kadar güvenilir?', '1–6 ölçeğinde tahmini bir puandır, yalnızca alıştırma içindir. Resmî puanı yalnızca ETS verir.'],
-      ['Neler ücretsiz, neler ücretli?', 'Bu sınav, her soru tipinden 2 set ve haftada 3 yapay zekâ değerlendirmesi ücretsizdir. Pro’nun 30 günlük ücreti 2,99 dolardır: tek ödeme, otomatik yenileme yok. İkinci ve üçüncü deneme sınavlarını ve tüm alıştırmaları açar.'],
+      ['Neler ücretsiz, neler ücretli?', 'Bu sınav, her soru tipinden 2 set ve haftada 3 yapay zekâ değerlendirmesi ücretsizdir. Pro’nun 30 günlük ücreti 3,99 dolardır: tek ödeme, otomatik yenileme yok. İkinci ve üçüncü deneme sınavlarını ve tüm alıştırmaları açar.'],
     ],
   },
 };

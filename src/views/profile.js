@@ -84,7 +84,7 @@ export default function profile(outlet) {
           ${getPlan() ? listRow({ href: '#/plan', ic: 'tests', title: 'Goal score', value: fmtBand(goalBand()) })
             : html`<label class="li">${icon('tests')}<span class="li-in"><span class="li-text">Goal score</span><select class="js-goal" aria-label="Goal score">${BANDS.filter((b) => b >= 3).map((b) => html`<option value="${b}" ${b === goalBand() ? 'selected' : ''}>${b.toFixed(1)}</option>`)}</select></span></label>`}
         </div>
-        <div class="card list">${listRow({ href: '#/pro', ic: 'star', title: '6climb Pro', value: isPro() ? 'On' : '$2.99' })}</div>
+        <div class="card list">${listRow({ href: '#/pro', ic: 'star', title: '6climb Pro', value: isPro() ? 'On' : '$3.99' })}</div>
         <div class="card list">
           ${listRow({ href: '#/settings', ic: 'settings', title: 'Settings' })}
           ${listRow({ href: '#/criteria', ic: 'criteria', title: 'Scoring criteria' })}

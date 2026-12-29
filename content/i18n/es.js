@@ -1766,4 +1766,5 @@ export default {
 "Add # days · $#": "Añadir # días · $#",
 "Can I get my money back?": "¿Puedo recuperar mi dinero?",
 "Yes, within # days of paying. Write to hello@#climb.com with the payment ID from your invoice, and we return the full price.": "Sí, en los # días siguientes al pago. Escribe a hello@#climb.com con el número de pago (payment ID) de tu factura y te devolvemos el importe completo.",
+"More than $# in most countries": "Más de $# en la mayoría de los países",
 };

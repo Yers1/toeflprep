@@ -212,7 +212,7 @@ export default function practiceTask(outlet, { task }, query) {
       <h2>${next ? html`Next: ${realName(next)}` : `${locked.length} more ${meta.name} sets`}</h2>
       ${peek ? html`<p class="peek" aria-hidden="true">${peek}</p>` : ''}
       <p>You have done both free ${meta.name} sets. Pro opens ${next ? `this one and ${locked.length - 1} more` : 'them all'}, every set of the other tasks and unlimited AI checks.</p>
-      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">Open with Pro · $2.99</a>
+      <a class="btn btn-primary" href="#/pro?task=${task}&from=sets_done">Open with Pro · $3.99</a>
       <p class="small muted">30 days, one payment, nothing renews.</p></div>`;
   }
   // Both free sets are done: say so and name Pro. Before, "Next set" silently gave the same sets again.

@@ -31,7 +31,7 @@ body:has(.pro-foot) .footer { display: none; }
 // A visitor gets the buy button here, a Pro member the next task.
 export const proFoot = (isPro) => html`${raw(STYLE)}<footer class="pro-foot">
   <div class="pf-in">
-    <div class="pf-top"><h2>Go one task higher</h2>${isPro ? html`<a class="btn pro-cta" href="#/practice">Do today’s task</a>` : html`<button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>`}</div>
+    <div class="pf-top"><h2>Go one task higher</h2>${isPro ? html`<a class="btn pro-cta" href="#/practice">Do today’s task</a>` : html`<button class="btn pro-cta js-jump" type="button">Get Pro · $3.99</button>`}</div>
     <nav class="pf-cols" aria-label="TOEFL tasks">${COLS.map(([h, links]) => html`<div><h3>${h}</h3>${links.map(([t, to]) => html`<a href="${to}">${t}</a>`)}</div>`)}</nav>
   </div>
   <canvas class="pro-ridge" aria-hidden="true"></canvas>

@@ -41,7 +41,7 @@ const MOUNTAIN = `<svg class="pro-mountain" viewBox="0 0 520 420" role="img" ari
 const EXAMPLE = html`<figure class="pro-example"><figcaption>Example: AI check of an email</figcaption>
   <p class="ai-fix"><del>I took all team to a small cafe</del><ins>I took the whole team to a small cafe</ins></p>
   <p>'Team' needs a determiner; 'all team' is not standard English.</p></figure>`;
-// One lunch against 30 days. "Burger meal", not "burger": in India or Indonesia one burger costs less than Pro
+// One lunch against 30 days. "Burger meal", not "burger": in India or Indonesia one burger costs less than Pro, and in Indonesia the meal does too ($3.25), so "in most countries"
 // (sources: assets/social/burger-price/README.md, Dec 2026).
 // The styles travel with the markup: a tab opened before this release gets this file but keeps its old app.css.
 const LUNCH = `<style>
@@ -63,8 +63,8 @@ const LUNCH = `<style>
   .pl-dots { height: 112px; gap: 6px; }
 }
 </style><div class="pro-lunch">
-  <div class="pl-half pl-meal"><img src="/assets/pro-burger.webp" width="520" height="415" alt=""><p>Burger meal</p><p class="pl-big">1 lunch</p><p class="pl-pay">Usually more than $2.99</p></div>
-  <div class="pl-half pl-month"><div class="pl-dots" aria-hidden="true">${'<i></i>'.repeat(30)}</div><p>6climb Pro</p><p class="pl-big">30 days</p><p class="pl-pay">$2.99,<br>paid once</p></div>
+  <div class="pl-half pl-meal"><img src="/assets/pro-burger.webp" width="520" height="415" alt=""><p>Burger meal</p><p class="pl-big">1 lunch</p><p class="pl-pay">More than $3.99 in most countries</p></div>
+  <div class="pl-half pl-month"><div class="pl-dots" aria-hidden="true">${'<i></i>'.repeat(30)}</div><p>6climb Pro</p><p class="pl-big">30 days</p><p class="pl-pay">$3.99,<br>paid once</p></div>
   <p class="pl-src">Burger meal: burger, fries and a drink. Prices from Numbeo, December 2026.</p>
 </div>`;
 const FAQ = [
@@ -134,7 +134,7 @@ export default async function proView(outlet, params, query) {
       history.replaceState(null, '', '#/pro'); // the code is a credential: keep it out of the address bar
     } catch (err) {
       if (err.used) history.replaceState(null, '', '#/pro');
-      note = err.used ? html`<p class="notice">${err.message} Pro is $2.99 for 30 days, one payment.</p>` : html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
+      note = err.used ? html`<p class="notice">${err.message} Pro is $3.99 for 30 days, one payment.</p>` : html`<p class="notice">${err.message} Your code: <code>${query.pro}</code>. Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a> with this code.</p>`;
     }
   }
   const saved = await ready;
@@ -203,7 +203,7 @@ export default async function proView(outlet, params, query) {
           <p>Every set, every test, the whole course and AI checks with no weekly limit.</p>` : html`<h1>One lunch<br>or 30 days?</h1>
           <p>Pro opens every set, all three mock tests and AI checks with no weekly limit.</p>`}
           ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
-            : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
+            : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $3.99</button>
               ${offer ? html`<span class="pro-terms">30 days, one payment, nothing renews</span></div>
               <p class="pro-anchor">The checkout may show the price in your currency.</p>
               ${/^writing_(email|discussion)$/.test(query.task) ? EXAMPLE : offer.names.length ? html`<div class="pro-next"><p>Some of the sets inside</p><ul>${offer.names.map((t) => html`<li>${raw(LOCKED)}<span>${t}</span></li>`)}</ul><p>+${offer.more - offer.names.length} more</p></div>` : ''}` : html`</div>
@@ -215,7 +215,7 @@ export default async function proView(outlet, params, query) {
         ${q.pro ? freeCol : ''}
         <article class="pro-col pro-paid" id="pro-buy">
           <span class="pro-badge">Before your test</span>
-          <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="2.99">$2.99</span> <small>/ 30 days</small></span></header>
+          <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="3.99">$3.99</span> <small>/ 30 days</small></span></header>
           <ul>${pro.map((t) => html`<li>${raw(PRO_YES)}<span>${t}</span></li>`)}</ul>
           ${q.pro || offer ? '' : EXAMPLE}
           ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p>${ending ? html`<p>Add 30 days now, and the days you have left stay.</p>` : ''}` : ''}
@@ -223,7 +223,7 @@ export default async function proView(outlet, params, query) {
           <form class="js-buy" autocomplete="off">
             <label class="field"><span>Promo code (optional)</span>
               <input name="code" type="text" spellcheck="false" autocomplete="off"></label>
-            <button class="btn pro-cta" type="submit">${ending ? 'Add 30 days · $2.99' : 'Get Pro · $2.99'}</button>
+            <button class="btn pro-cta" type="submit">${ending ? 'Add 30 days · $3.99' : 'Get Pro · $3.99'}</button>
             <p class="small">${user ? `Signed in as ${user.email}: Pro is saved to this account.` : 'No sign-up needed. After paying you can save Pro to your Google account to use it on your phone and laptop.'} One card payment through Dodo Payments, no subscription.</p>
             <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
           </form>`}
@@ -234,7 +234,7 @@ export default async function proView(outlet, params, query) {
         <h2>Questions</h2>
         ${FAQ.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}
       </section>
-      ${q.pro ? '' : html`<div class="pro-sticky"><span><strong>$2.99 · 30 days</strong><small>One payment, nothing renews</small></span><button class="btn pro-cta js-jump" type="button">Get Pro</button></div>`}
+      ${q.pro ? '' : html`<div class="pro-sticky"><span><strong>$3.99 · 30 days</strong><small>One payment, nothing renews</small></span><button class="btn pro-cta js-jump" type="button">Get Pro</button></div>`}
       ${proFoot(q.pro)}
     </section>`);
   reveal(outlet);

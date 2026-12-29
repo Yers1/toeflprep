@@ -43,7 +43,7 @@ const WHY = {
 export function askUnpaid(slot) {
   const id = openCheckout();
   if (!id || isPro() || asked() === id) return;
-  const buy = html`<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1&from=unpaid">Finish: $2.99 for 30 days</a>`;
+  const buy = html`<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1&from=unpaid">Finish: $3.99 for 30 days</a>`;
   mount(slot, html`<section class="card unpaid-card"><h2>Pro is not on yet. What stopped you?</h2>
     <div class="row gap-s wrap">${Object.entries(WHY).map(([k, [label]]) => html`<button class="btn btn-ghost btn-sm" type="button" data-why="${k}">${label}</button>`)}</div>${buy}</section>`);
   track('unpaid_shown');
@@ -73,7 +73,7 @@ export function lockScreen(what, back, isTest = false, task = '') {
         ${isTest ? html`<p>${isTest === true ? 'New questions in all 4 sections, about 75 minutes, with a band for each section.' : isTest}</p>
         <p>Pro opens it now, plus every practice set and unlimited AI checks: ${PRO_OFFER.price}, one payment, nothing renews.</p>` : html`<p>The free plan opens the first ${FREE_SETS} sets of every task type, mock test 1, all ETS practice tests and the start of the course. Pro opens everything and removes the AI check limit — ${PRO_OFFER.price}, one payment.</p>`}
         <p class="row gap-s wrap">
-          <a class="btn btn-primary" href="${pro}">Get Pro${isTest ? ' · $2.99' : ''}</a>
+          <a class="btn btn-primary" href="${pro}">Get Pro${isTest ? ' · $3.99' : ''}</a>
           <a class="btn btn-ghost" href="${pro}">I have a promo code</a>
           ${back ? html`<a class="btn btn-ghost" href="${back}">Back</a>` : ''}
         </p>

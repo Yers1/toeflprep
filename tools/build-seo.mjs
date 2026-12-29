@@ -935,7 +935,7 @@ ${r.example(p)}
     ['Is the practice test adaptive like the real one?', 'Yes. In Reading and Listening, how you do in module 1 decides whether module 2 is harder or easier, as on test day.'],
     ['Can I take only one section?', 'Yes. Each section can be taken on its own as a section test, so you can check Reading or Speaking without sitting the whole test.'],
     ['How accurate is the score?', 'It is a practice estimate on the same 1–6 scale. Writing and Speaking are rated by the ETS scoring criteria and rounded down when unsure. Only ETS issues official scores.'],
-    ['What does Pro add?', 'Pro (US$2.99 for 30 days, one payment, no subscription) adds Practice Tests 2 and 3, every practice set and the full course.'],
+    ['What does Pro add?', 'Pro (US$3.99 for 30 days, one payment, no subscription) adds Practice Tests 2 and 3, every practice set and the full course.'],
   ];
   const body = `<h1>Free TOEFL iBT 2026 practice test</h1>
 <p class="lead">A full practice test in the new TOEFL iBT format, given since January 21, 2026: all four sections, all 12 task types, adaptive Reading and Listening, and a score report on the 1–6 scale. Free, no signup, in your browser.</p>
@@ -962,7 +962,7 @@ ${r.example(p)}
   const EC = '/toefl-2026/email-checker';
   const item = xWriting.writing_email.find((x) => x.id === 'em-x-broken-tent');
   const faq = [
-    ['Is the email checker free?', 'Yes. You get 3 AI checks a week without an account. Pro (US$2.99 for 30 days, one payment, no subscription) removes the limit.'],
+    ['Is the email checker free?', 'Yes. You get 3 AI checks a week without an account. Pro (US$3.99 for 30 days, one payment, no subscription) removes the limit.'],
     ['Can I check an email I wrote for another prompt?', 'Not here. The AI rater compares your text with the three points of the task on this page, so an answer to another prompt would look off-topic. To check another email, pick its task in the <a href="/app#/practice/writing_email">Write an Email practice</a>.'],
     ['Is this my official TOEFL score?', 'No. It is a practice estimate based on the ETS scoring guide. Only ETS issues official scores.'],
     ['What happens to my text?', 'The text stays in your browser until you press <b>Check my email</b>. Then it is sent to our server and to the AI provider that scores it. See <a href="/privacy">Privacy</a>.'],
@@ -1125,7 +1125,7 @@ ${rows}
   const start = '<a class="btn" href="/app?from=writing-practice-test#/test/pt1?section=writing">Start the Writing test</a>';
   const [paper] = OFFICIAL_TESTS;
   const faq = [
-    ['Is this TOEFL Writing practice test free?', 'Yes. The full Writing section of Practice Test 1 is free and needs no account. You also get 3 free AI checks a week. The email and the discussion post use one check each. Pro (US$2.99 for 30 days, one payment, no subscription) removes the limit.'],
+    ['Is this TOEFL Writing practice test free?', 'Yes. The full Writing section of Practice Test 1 is free and needs no account. You also get 3 free AI checks a week. The email and the discussion post use one check each. Pro (US$3.99 for 30 days, one payment, no subscription) removes the limit.'],
     ['How long is the TOEFL Writing section in 2026?', 'About 23 minutes for 12 items, according to ETS: 10 Build a Sentence items, one email and one discussion post. You have 7 minutes for the email and 10 minutes for the post. Directions are not included in the 23 minutes.'],
     ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate based on the ETS scoring guide, and it can be wrong. Only ETS gives TOEFL scores. Use the corrections to find mistakes you repeat.'],
     ['How many words should I write?', 'For the discussion post, ETS says an effective response has at least 100 words. For the email, the ETS practice test gives no word count: it asks you to write as much as you can in complete sentences. Answer all three points first.'],
@@ -1239,7 +1239,7 @@ ${p.more}
 <p>${start}</p>
 <p>Other sections: ${Object.entries(SECTION_TEST).filter(([k]) => k !== sec).map(([k, u]) => `<a href="${u}">${SECTIONS[k].name}</a>`).join(', ')}, or all four in the <a href="/toefl-2026/practice-test">free practice test</a>.</p>`;
     const faq = [
-      [`Is this TOEFL ${name} practice test free?`, `Yes. The ${name} section of Practice Test 1 is free and needs no account. Pro (US$2.99 for 30 days, one payment, no subscription) adds Practice Tests 2 and 3 and every practice set.`],
+      [`Is this TOEFL ${name} practice test free?`, `Yes. The ${name} section of Practice Test 1 is free and needs no account. Pro (US$3.99 for 30 days, one payment, no subscription) adds Practice Tests 2 and 3 and every practice set.`],
       ...p.faq,
       ['Can I stop and finish later?', 'Yes, after module 1. Each finished module is saved in this browser for 7 days. Open the test again on the same device to continue. If you leave in the middle of a module, that module starts again.'],
       ['Are these real TOEFL questions?', `No. We wrote them in the 2026 format. For questions made by ETS, use the <a href="${OFFICIAL_TESTS[0].pdf}">free practice test from ETS</a>, then <a href="/toefl-2026/ets-practice-test-score">check your answers here</a>.`],
@@ -1312,7 +1312,7 @@ ${choices ? `<ul lang="en">${choices.map((c, i) => `<li>${'ABCD'[i]}. ${c}</li>`
 <p><a class="btn" href="${app('/itp/l1t1')}">Начать бесплатный тест: 115 минут</a></p>
 <p>Сегодня нет двух часов? <a href="${app('/itp/st1')}">Реши 10 вопросов по грамматике, около 6 минут</a>. Или пройди одну секцию: <a href="${app('/itp/l1t1?section=listening')}">Listening</a>, <a href="${app('/itp/l1t1?section=structure')}">Structure and Written Expression</a>, <a href="${app('/itp/l1t1?section=reading')}">Reading</a>.</p>
 <h2>Что бесплатно, а что нет</h2>
-<ul><li><b>Бесплатно:</b> полный тест на 140 вопросов и ${ITP_SETS.filter((x) => !/^l1t/.test(x.id)).length} коротких набора по грамматике, Listening и Reading.</li><li><b>С Pro:</b> второй полный тест, ещё 140 новых вопросов. Pro стоит $2.99 за 30 дней, это один платёж.</li></ul>
+<ul><li><b>Бесплатно:</b> полный тест на 140 вопросов и ${ITP_SETS.filter((x) => !/^l1t/.test(x.id)).length} коротких набора по грамматике, Listening и Reading.</li><li><b>С Pro:</b> второй полный тест, ещё 140 новых вопросов. Pro стоит $3.99 за 30 дней, это один платёж.</li></ul>
 <p>Начни с бесплатного. Второй тест нужен, когда первый уже разобран.</p>
 <h2>Формат TOEFL ITP Level 1</h2>
 <table><thead><tr><th>Секция</th><th>Вопросов</th><th>Время</th><th>Баллы</th></tr></thead><tbody>
@@ -1364,7 +1364,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
 - Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, all three mock tests, the second TOEFL ITP practice test, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
+- Pro: US$3.99 for 30 days, one payment, no subscription. Adds every set, all three mock tests, the second TOEFL ITP practice test, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
@@ -1437,7 +1437,7 @@ Last updated: 2026-12-29. 6climb (${SITE}) is practice for the new TOEFL iBT (si
 - Also free: answer sheets for the 7 free ETS practice tests, a TOEFL ITP Level 1 practice test, all guides
 
 ## Pro
-- Price: US$2.99 for 30 days
+- Price: US$3.99 for 30 days
 - Refund: the full price within 3 days of paying, by e-mail to hello@6climb.com
 - Payment: once. It is not a subscription and does not renew
 - Practice: every set of all 12 task types
