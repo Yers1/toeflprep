@@ -4,6 +4,7 @@ import { speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
 import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
 import { mcqTemplate, mcqReview, collectMcq } from '../tasks/common.js';
 import { track } from '../core/track.js';
+import { remindRow } from './remind-row.js';
 import { isPro, lockScreen } from '../core/access.js';
 import { ITP_SETS, itpSet, itpData, saveRun, runKey, scoreItp, spoken, ROLE } from '../core/itp.js';
 
@@ -268,6 +269,7 @@ function report(outlet, id) {
     <p class="small muted">This is the number of correct answers, not an ITP score. ETS turns correct answers into a score from 310 to 677 with its own table. We do not have that table, so we do not guess.</p>
     ${r.weak.length ? html`<section class="section-block"><h2>What to work on first</h2><ul class="card ets-list">${r.weak.slice(0, 6).map((w) => html`<li><strong>${r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill}</strong><span class="muted small">${w.right} of ${w.total} correct</span></li>`)}</ul></section>` : html`<p><strong>Every answer is correct.</strong></p>`}
     <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}${next.pro && !isPro() ? ' · Pro' : ''}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
+    <div class="js-remind-place"></div>
     <section class="section-block"><h2>Your answers</h2>${set.sections.filter((s) => entry.answers[s.id]).map((s) => {
       let n = 0;
       return html`<details class="card itp-review" ${r.sections.length === 1 ? 'open' : ''}><summary>${s.name}</summary>${s.screens.map((x) => {
@@ -279,4 +281,6 @@ function report(outlet, id) {
       })}</details>`;
     })}</section>
   </section>`);
+  const free = todo.find((s) => s.kind);
+  remindRow($('.js-remind-place', outlet), free ? `/itp/${free.id}` : '/itp/' + set.id, 'itp');
 }

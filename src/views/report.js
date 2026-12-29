@@ -16,6 +16,7 @@ import { NO_SERVICE } from '../tasks/speaking.js';
 import { testShareButton, shareTest } from './after-task.js';
 import { mainDial, sectionDials, weakest as lowest, PRACTICE_FOR } from './estimates.js';
 import { saveRow } from './save-result.js';
+import { remindRow } from './remind-row.js';
 import attemptView from './attempt.js'; // at the top, not on demand: a tab opened before a release then reloads itself
 
 // What to practice next, two tasks: the weakest section first, and only tasks with an open set that is not done yet.
@@ -125,6 +126,7 @@ export default async function report(outlet, { id }) {
           <div class="duo-right">
             ${detail.sections.includes('speaking') && bands.speaking == null ? html`<p class="notice">${NO_SPEECH}</p>` : ''}
             ${low ? html`<h2>Practice next</h2><div class="card list">${todo.map((x, i) => { const s = TASKS[x].section; return listRow({ href: `#/practice/${x}`, ic: s, cls: `sec-${s}`, title: TASKS[x].name, sub: i || only || s !== low ? SECTIONS[s].name : `${SECTIONS[low].name} is your lowest section` }); })}</div>` : ''}
+            <div class="js-remind-place"></div>
             ${estimateNote}
             <div class="phone-only">${share}</div>
           </div>
@@ -144,6 +146,7 @@ export default async function report(outlet, { id }) {
       if (sec === 'reading' || sec === 'listening') drawObjective(el, sec);
       else drawProductive(el, sec);
     });
+    if (low) remindRow($('.js-remind-place', outlet), `/practice/${todo[0]}`, 'test');
     if (done.length) saveRow($('.js-save-place', outlet), id, 'test');
     const show = (el) => { el.closest('details').open = true; el.scrollIntoView({ behavior: 'smooth' }); };
     const main = $('.js-ai-all, .js-ai-first', outlet);

@@ -1757,5 +1757,8 @@ export default {
 "twice": "مرتان",
 "# task types": "أنواع المهام: #",
 "sections done": "أقسام مكتملة",
+"Practice again tomorrow": "تابع التدريب غدًا",
+"Put # minutes a day into your calendar, for # days. Free, no sign-in.": "أضف # دقيقة يوميًا إلى تقويمك لمدة # أيام. مجانًا وبدون تسجيل دخول.",
+"# minutes of TOEFL practice": "# دقيقة من تدريب TOEFL",
 "{} · 6climb": "{} · 6climb",
 };

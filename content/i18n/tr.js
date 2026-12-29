@@ -1757,5 +1757,8 @@ export default {
 "twice": "iki kez",
 "# task types": "# görev türü",
 "sections done": "bölüm tamamlandı",
+"Practice again tomorrow": "Yarın devam et",
+"Put # minutes a day into your calendar, for # days. Free, no sign-in.": "Takvimine #2 gün boyunca günde #1 dakika ekle. Ücretsiz, giriş gerekmez.",
+"# minutes of TOEFL practice": "# dakika TOEFL çalışması",
 "{} · 6climb": "{} · 6climb",
 };
