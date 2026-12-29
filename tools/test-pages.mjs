@@ -1,4 +1,4 @@
-// The free practice test page in Arabic and Turkish. The task guides it links to are in English, like the app.
+// The free practice test page in Arabic and Turkish. The app has both languages; the task guides it links to are in English, like the test.
 // Same facts as /toefl-2026/practice-test; the score bands are on /toefl-2026/score-scale. Used by build-seo.mjs.
 export const TEST_PAGES = {
   ar: {
@@ -6,11 +6,11 @@ export const TEST_PAGES = {
     desc: 'اختبار TOEFL iBT تجريبي كامل بنظام 2026، مجانًا وبدون تسجيل: القراءة والاستماع والكتابة والتحدث، وأنواع الأسئلة الـ12، ونتيجة تقديرية من 1 إلى 6. المدة نحو 75 دقيقة.',
     crumb: 'اختبار تجريبي',
     h1: 'اختبار توفل تجريبي مجاني بنظام 2026',
-    lead: 'اختبار TOEFL iBT تجريبي كامل بالنظام الجديد المعمول به منذ 21 يناير 2026: الأقسام الأربعة، وأنواع الأسئلة الـ12، وقسما Reading وListening بنظام تكيفي حسب مستواك، ونتيجة من 1 إلى 6. مجانًا وبدون تسجيل، من المتصفح مباشرة.',
+    lead: 'اختبار TOEFL iBT تجريبي كامل بالنظام الجديد المعمول به منذ 21 يناير 2026: الأقسام الأربعة، وأنواع الأسئلة الـ12، وقسما Reading وListening تتكيف أسئلتهما مع مستواك، ونتيجة من 1 إلى 6. مجانًا وبدون تسجيل، من المتصفح مباشرة.',
     start: 'ابدأ الاختبار المجاني: نحو 75 دقيقة',
     stop: 'يمكنك التوقف بعد أي قسم. ليس لديك وقت اليوم؟',
     one: 'جرّب مهمة واحدة: 10 جمل في نحو 6 دقائق',
-    english: 'الموقع والأسئلة بالإنجليزية كما في الاختبار الحقيقي. وعندما يصحح الذكاء الاصطناعي كتابتك، يشرح لك قاعدة كل خطأ بالعربية، ويمكنك تغيير لغة الشرح من صفحة Settings.',
+    english: 'القوائم والشروح في الموقع بالعربية، أما الأسئلة فبالإنجليزية كما في الاختبار الحقيقي. وعندما يصحح الذكاء الاصطناعي كتابتك، يشرح لك قاعدة كل خطأ بالعربية، ويمكنك تغيير اللغة من صفحة «الإعدادات».',
     inside: 'ماذا يتضمن الاختبار؟',
     head: ['القسم', 'في الاختبار الحقيقي (ETS)', 'أنواع الأسئلة'],
     meta: {
@@ -23,7 +23,7 @@ export const TEST_PAGES = {
     tips: [
       'خصّص ساعة ونصف الساعة بعيدًا عن الهاتف. إن لم يتوفر الوقت، فابدأ بقسم واحد.',
       'استخدم سماعات الرأس. ويحتاج قسم Speaking إلى ميكروفون ومكان هادئ.',
-      'لا تستخدم المترجم، ولا توقف المقطع الصوتي في قسم Listening، فهذا غير متاح في الاختبار الحقيقي.',
+      'لا تستخدم تطبيقات الترجمة، ولا توقف المقطع الصوتي في قسم Listening، فهذا غير متاح في الاختبار الحقيقي.',
       'أجب فورًا في قسم Speaking، فلا يوجد وقت للتحضير في النظام الجديد.',
     ],
     after: 'ماذا تفعل بعد ظهور النتيجة؟',
@@ -31,16 +31,16 @@ export const TEST_PAGES = {
     next: [
       '<b>ابدأ بأضعف قسم لديك.</b> كل الأقسام لها الوزن نفسه في الدرجة الإجمالية.',
       '<b>راجع كل خطأ.</b> تُحفظ أخطاؤك في قائمة لترى أيها يتكرر.',
-      '<b>لا تُعد الاختبار نفسه في اليوم التالي.</b> ستتذكر الإجابات، فلن تعكس النتيجة مستواك.',
+      '<b>لا تُعِد الاختبار نفسه في اليوم التالي.</b> ستتذكر الإجابات، فلن تعكس النتيجة مستواك.',
     ],
     sections: 'تريد قسمًا واحدًا فقط؟',
     faq: [
       ['أين أجد اختبار توفل تجريبيًا مجانيًا بنظام 2026؟', 'يقدّم 6climb اختبارًا تجريبيًا كاملًا بنظام 2026، مجانًا وبدون تسجيل. كما تنشر ETS، الجهة المنظمة للاختبار، اختبارات تجريبية مجانية على موقعها.'],
       ['كم مدة الاختبار التجريبي؟', 'نحو 75 دقيقة على 6climb. أما في يوم الاختبار الحقيقي فتنصح ETS بتخصيص نحو ساعتين مع التعليمات.'],
-      ['ماذا تعادل درجة 80 أو 100 على المقياس الجديد؟', 'درجة 80 من 120 تقابل 4 على المقياس الجديد، ودرجة 100 تقابل 5. تأكد من الدرجة المطلوبة لدى جامعتك نفسها.'],
+      ['ماذا تعادل درجة 80 أو 100 على المقياس الجديد؟', 'درجة 80 من 120 تعادل 4 على المقياس الجديد، ودرجة 100 تعادل 5. تأكد من الدرجة المطلوبة لدى جامعتك نفسها.'],
       ['هل يمكنني أداء قسم واحد فقط؟', 'نعم، يمكنك أداء كل قسم من الأقسام الأربعة على حدة.'],
       ['ما مدى دقة النتيجة؟', 'هي نتيجة تدريبية تقديرية على المقياس نفسه من 1 إلى 6. الدرجة الرسمية تصدر عن ETS وحدها.'],
-      ['ما المجاني وما المدفوع؟', 'هذا الاختبار مجاني، ومعه مجموعتان من كل نوع من الأسئلة و3 عمليات تصحيح بالذكاء الاصطناعي أسبوعيًا. أما Pro فسعره 2.99 دولار لمدة 30 يومًا، بدفعة واحدة وبدون اشتراك متجدد، ويفتح الاختبار الثاني وكل التدريبات.'],
+      ['ما المجاني وما المدفوع؟', 'هذا الاختبار مجاني، ومعه مجموعتان من كل نوع من الأسئلة و3 تصحيحات بالذكاء الاصطناعي أسبوعيًا. أما Pro فسعره 2.99 دولار لمدة 30 يومًا، بدفعة واحدة وبدون اشتراك متجدد، ويفتح الاختبارين الثاني والثالث وكل التدريبات.'],
     ],
   },
   tr: {
@@ -52,7 +52,7 @@ export const TEST_PAGES = {
     start: 'Ücretsiz sınava başla: yaklaşık 75 dakika',
     stop: 'İstediğin bölümden sonra bırakabilirsin. Bugün vaktin yok mu?',
     one: 'Tek bir görevi dene: 10 cümle, yaklaşık 6 dakika',
-    english: 'Site ve sorular, gerçek sınavdaki gibi İngilizcedir. Yapay zekâ yazdıklarındaki hataları düzeltir, her hatanın kuralını da Türkçe açıklar. Açıklama dilini Settings sayfasından değiştirebilirsin.',
+    english: 'Sitedeki menüler ve açıklamalar Türkçe, sorular ise gerçek sınavdaki gibi İngilizcedir. Yapay zekâ yazdıklarındaki hataları düzeltir ve her hatanın kuralını Türkçe açıklar. Dili Ayarlar sayfasından değiştirebilirsin.',
     inside: 'Sınavda neler var?',
     head: ['Bölüm', 'Gerçek sınavda (ETS)', 'Soru tipleri'],
     meta: {
@@ -65,13 +65,13 @@ export const TEST_PAGES = {
     tips: [
       'Telefonunu kaldır, kendine bir buçuk saat ayır. Vaktin yoksa tek bir bölümle başla.',
       'Kulaklık kullan. Speaking için mikrofon ve sessiz bir oda gerekir.',
-      'Çeviri uygulaması açma, Listening’de kaydı durdurma. Gerçek sınavda bunlar yok.',
+      'Çeviri uygulaması açma, Listening’de kaydı durdurma. Gerçek sınavda bunları yapamazsın.',
       'Speaking’de hemen cevap ver. Yeni formatta hazırlık süresi yok.',
     ],
     after: 'Puanını gördükten sonra',
     result: (scale) => `Her bölüm için 1 ile 6 arasında bir puan ve bir genel puan görürsün. Genel puan, dört bölümün ortalamasının en yakın yarım puana yuvarlanmış hâlidir. Eski 0–120 ölçeğindeki karşılığına <a href="${scale}" hreflang="en">puan hesaplayıcıdan</a> bakabilirsin.`,
     next: [
-      '<b>En zayıf bölümünden başla.</b> Genel puanda her bölümün ağırlığı aynıdır.',
+      '<b>En zayıf olduğun bölümden başla.</b> Genel puanda her bölümün ağırlığı aynıdır.',
       '<b>Her hatanı incele.</b> Hataların bir listede toplanır, hangilerini tekrarladığını görürsün.',
       '<b>Aynı sınavı ertesi gün yeniden çözme.</b> Cevapları hatırlarsın, puan da gerçek düzeyini göstermez.',
     ],
@@ -81,8 +81,8 @@ export const TEST_PAGES = {
       ['Deneme sınavı ne kadar sürer?', '6climb’de yaklaşık 75 dakika sürer. Gerçek sınav günü için ETS, yönergeler dâhil yaklaşık iki saat ayırmanı önerir.'],
       ['Eski 80 veya 100 puan yeni ölçekte kaça denk gelir?', '120 üzerinden 80 puan yeni ölçekte 4’e, 100 puan ise 5’e denk gelir. İstenen puanı üniversitenin kendi sayfasından kontrol et.'],
       ['Sadece bir bölümü çözebilir miyim?', 'Evet. Dört bölümün her birini ayrı ayrı çözebilirsin.'],
-      ['Puan ne kadar güvenilir?', 'Aynı 1–6 ölçeğinde tahmini bir çalışma puanıdır. Resmî puanı yalnızca ETS verir.'],
-      ['Neler ücretsiz, neler ücretli?', 'Bu sınav, her soru tipinden 2 set ve haftada 3 yapay zekâ değerlendirmesi ücretsizdir. Pro 30 gün için 2,99 dolardır: tek ödeme, otomatik yenileme yok. İkinci sınavı ve tüm alıştırmaları açar.'],
+      ['Puan ne kadar güvenilir?', '1–6 ölçeğinde tahmini bir puandır, yalnızca alıştırma içindir. Resmî puanı yalnızca ETS verir.'],
+      ['Neler ücretsiz, neler ücretli?', 'Bu sınav, her soru tipinden 2 set ve haftada 3 yapay zekâ değerlendirmesi ücretsizdir. Pro’nun 30 günlük ücreti 2,99 dolardır: tek ödeme, otomatik yenileme yok. İkinci ve üçüncü deneme sınavlarını ve tüm alıştırmaları açar.'],
     ],
   },
 };

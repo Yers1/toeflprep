@@ -1382,7 +1382,7 @@ export default {
 "Plan": "Plan",
 "My errors": "Hatalarım",
 "Loading…": "Yükleniyor…",
-"Question, mistake or idea?": "Soru, hata veya fikir?",
+"Question, mistake or idea?": "Sorun, önerin ya da bulduğun bir hata mı var?",
 "#climb needs JavaScript. Turn it on in your browser settings.": "#climb için JavaScript gerekli. Tarayıcı ayarlarından aç.",
 "#climb · TOEFL iBT # practice": "#climb · TOEFL iBT # alıştırmaları",
 "Recommended as your diagnostic. Topics: coral reefs, early writing systems, urban heat, bird migration and campus life.": "Seviye tespiti için bunu öneriyoruz. Konular: mercan resifleri, ilk yazı sistemleri, kentsel ısınma, kuş göçü ve kampüs hayatı.",
@@ -1760,5 +1760,4 @@ export default {
 "Practice again tomorrow": "Yarın devam et",
 "Put # minutes a day into your calendar, for # days. Free, no sign-in.": "Takvimine #2 gün boyunca günde #1 dakika ekle. Ücretsiz, giriş gerekmez.",
 "# minutes of TOEFL practice": "# dakika TOEFL çalışması",
-"{} · 6climb": "{} · 6climb",
 };

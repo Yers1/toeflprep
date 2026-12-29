@@ -41,9 +41,9 @@ localStorage.getItem = localStorage.setItem = () => { throw new Error('blocked')
 assert.equal((await open('?from=ar-practice-test', 'en-US'))(), 'ar', 'storage blocked: the page still counts for this visit');
 // ---- the dictionaries of the interface
 const { translate, setWords } = await import('../src/core/i18n.js');
-setWords({ Home: 'Главная', '# min': '# мин', '{} of {}': '{} из {}', 'Next: {}': 'Дальше: {}', '"{}" should be "{}". {}': '«{1}» → «{2}». {3}', 'It is past.': 'Это прошлое.', 'Tasks # of # in {}': '{}: #2, #1' });
+setWords({ Home: 'Главная', '# min': '# мин', '{} of {}': '{} из {}', 'Next: {}': 'Дальше: {}', 'Practice': 'Практика', 'Practice {}': 'Тренировать {}', '"{}" should be "{}". {}': '«{1}» → «{2}». {3}', 'It is past.': 'Это прошлое.', 'Tasks # of # in {}': '{}: #2, #1' });
 for (const [from, to] of [['Home', 'Главная'], ['12 min', '12 мин'], ['3 of 10', '3 из 10'], ['The history of glass', undefined], ['Next: Home', 'Дальше: Главная'],
-  ['"build" should be "built". It is past.', '«build» → «built». Это прошлое.'], ['Tasks 2 of 7 in May', 'May: 7, 2'], ['constructor', undefined]]) assert.equal(translate(from), to, from);
+  ['"build" should be "built". It is past.', '«build» → «built». Это прошлое.'], ['Tasks 2 of 7 in May', 'May: 7, 2'], ['constructor', undefined], ['Practice · 6climb', 'Практика · 6climb']]) assert.equal(translate(from), to, from);
 for (const part of ['', '-why']) {
   const langs = await Promise.all(['ru', 'ar', 'tr', 'es', 'id'].map(async (id) => [id, (await import(`../content/i18n/${id}${part}.js`)).default]));
   const keys = Object.keys(langs[0][1]).sort().join('\n');

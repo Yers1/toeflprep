@@ -9,7 +9,7 @@ See [`docs/RESEARCH.md`](docs/RESEARCH.md) for the format/scoring research and
 
 ## What's here
 
-- **2 full adaptive mock tests** — Reading and Listening in two modules (module 2 is chosen by
+- **3 full adaptive mock tests** — Reading and Listening in two modules (module 2 is chosen by
   your module 1 score), timed Writing and Speaking, and a 1–6 score report with CEFR and an
   approximate 0–120 equivalent.
 - **All 12 January 2026 task types**, practiced individually with instant feedback:

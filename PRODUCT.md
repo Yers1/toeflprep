@@ -10,7 +10,7 @@ modules, new task types, the 1–6 scale) and feedback on Writing and Speaking t
 ## Product purpose
 
 TOEFL Prep is an independent, browser-based practice environment covering all 12 current task
-families, with two full adaptive mock tests, a rubric-based feedback system for the four
+families, with three full adaptive mock tests, a rubric-based feedback system for the four
 free-response tasks, a personal study plan, and a directory of every other practice resource
 (official and third-party) for this format.
 

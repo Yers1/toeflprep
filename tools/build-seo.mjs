@@ -25,6 +25,9 @@ const SECTION_PAGES = '2026-12-25'; // Speaking practice and the Writing practic
 const RU_UPDATED = '2026-12-16'; // both landing pages and the Russian guides
 const RU_TASKS = '2026-12-21'; // the 12 Russian task guides
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const bdi = (lang) => (a) => (lang === 'ar' ? `<bdi>${a}</bdi>` : a); // English links in an Arabic line run right to left
+// 27 Aralık 2026: a date with hyphens turns over in an Arabic line. The other languages keep 2026-12-27
+const day = (iso, lang) => (/^(ar|tr)$/.test(lang) ? new Date(iso).toLocaleDateString(`${lang}-u-nu-latn`, { dateStyle: 'long', timeZone: 'UTC' }) : iso);
 const text = (h) => h.replace(/<br>/g, '\n').replace(/<\/(p|li|div|tr)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 
 // ETS pages the facts were checked against (opened 2026-12-06).
@@ -335,8 +338,8 @@ const MORE = `<a href="${TEST.ar}" hreflang="ar" lang="ar">العربية</a><a 
 const UI = {
   en: { updated: 'Updated', checked: 'Facts checked against official ETS pages (sources at the end)', faq: 'Frequently asked questions', sources: 'Sources', nav: '<a class="hide" href="/toefl-2026">TOEFL 2026 format</a><a class="hide" href="/toefl-2026/score-scale">Score scale</a><a class="btn" href="/app">Practice free</a>', home: '/', format: 'Test format', scale: 'Score scale', test: 'Free practice test', ask: 'Question, mistake or idea?', form: 'Feedback form', other: RU_LINK + MORE, privacy: 'Privacy', legal: '6climb is an independent practice tool, not affiliated with or endorsed by ETS. TOEFL and TOEFL iBT are registered trademarks of ETS. Last updated' },
   ru: { updated: 'Обновлено', checked: 'факты сверены с документами ETS, ссылки в конце', faq: 'Частые вопросы', sources: 'Источники', nav: '<a class="hide" href="/ru/toefl-2026">Формат TOEFL 2026</a><a class="hide" href="/ru/toefl-2026/score-scale">Баллы</a><a class="btn" href="/app">Начать бесплатно</a>', home: '/ru', format: 'Формат теста', scale: 'Калькулятор баллов', test: 'Пробный тест', ask: 'Вопрос, ошибка или идея?', form: 'Форма на сайте', other: EN_LINK + MORE, privacy: 'Privacy', legal: '6climb — независимый тренажёр, не связан с ETS и не одобрен ETS. TOEFL и TOEFL iBT — зарегистрированные товарные знаки ETS. Обновлено' },
-  ar: { updated: 'آخر تحديث', checked: 'المعلومات مطابقة لوثائق ETS الرسمية (الروابط في نهاية الصفحة)', faq: 'أسئلة شائعة', sources: 'المصادر', nav: '<a class="btn" href="/app?from=ar-practice-test">ابدأ مجانًا</a>', home: '/', format: 'نظام الاختبار (بالإنجليزية)', scale: 'حاسبة الدرجات (بالإنجليزية)', test: 'اختبار تجريبي', ask: 'سؤال أو خطأ أو فكرة؟', form: 'نموذج التواصل', other: EN_LINK + RU_LINK + MORE, privacy: 'الخصوصية', legal: '6climb أداة تدريب مستقلة، غير تابعة لـ ETS ولا معتمدة منها. TOEFL وTOEFL iBT علامتان تجاريتان مسجلتان لـ ETS. آخر تحديث' },
-  tr: { updated: 'Güncellendi', checked: 'bilgiler resmî ETS belgeleriyle karşılaştırıldı, bağlantılar sayfanın sonunda', faq: 'Sık sorulan sorular', sources: 'Kaynaklar', nav: '<a class="btn" href="/app?from=tr-practice-test">Ücretsiz başla</a>', home: '/', format: 'Sınav formatı (İngilizce)', scale: 'Puan hesaplayıcı (İngilizce)', test: 'Deneme sınavı', ask: 'Soru, hata veya fikir?', form: 'İletişim formu', other: EN_LINK + RU_LINK + MORE, privacy: 'Gizlilik', legal: '6climb bağımsız bir çalışma aracıdır; ETS ile bağlantılı değildir ve ETS tarafından onaylanmamıştır. TOEFL ve TOEFL iBT, ETS’nin tescilli ticari markalarıdır. Güncellendi' },
+  ar: { updated: 'آخر تحديث:', checked: 'راجعنا المعلومات على وثائق ETS الرسمية (الروابط في نهاية الصفحة)', faq: 'أسئلة شائعة', sources: 'المصادر', nav: '<a class="btn" href="/app?from=ar-practice-test">ابدأ مجانًا</a>', home: '/', format: 'نظام الاختبار (بالإنجليزية)', scale: 'حاسبة الدرجات (بالإنجليزية)', test: 'اختبار تجريبي', ask: 'هل لديك سؤال أو اقتراح، أو وجدت خطأ؟', form: 'نموذج التواصل', other: EN_LINK + RU_LINK + MORE, privacy: 'الخصوصية', legal: '6climb أداة تدريب مستقلة، غير تابعة لـ ETS ولا معتمدة منها. TOEFL وTOEFL iBT علامتان تجاريتان مسجلتان لـ ETS. آخر تحديث:' },
+  tr: { updated: 'Son güncelleme:', checked: 'bilgiler resmî ETS belgeleriyle karşılaştırıldı, bağlantılar sayfanın sonunda', faq: 'Sık sorulan sorular', sources: 'Kaynaklar', nav: '<a class="btn" href="/app?from=tr-practice-test">Ücretsiz başla</a>', home: '/', format: 'Sınav formatı (İngilizce)', scale: 'Puan hesaplayıcı (İngilizce)', test: 'Deneme sınavı', ask: 'Sorun, önerin ya da bulduğun bir hata mı var?', form: 'İletişim formu', other: EN_LINK + RU_LINK + MORE, privacy: 'Gizlilik', legal: '6climb bağımsız bir çalışma aracıdır; ETS ile bağlantılı değildir ve ETS tarafından onaylanmamıştır. TOEFL ve TOEFL iBT, ETS’nin tescilli ticari markalarıdır. Son güncelleme:' },
 };
 
 // alt: { en, ru } paths of the same guide in both languages.
@@ -350,7 +353,7 @@ function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.
   if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) });
   const ld = { '@context': 'https://schema.org', '@graph': graph };
   const faqHtml = faq.length ? `<h2>${ui.faq}</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}` : '';
-  const srcHtml = sources.map((u) => `<a href="${u}">${u.replace('https://www.ets.org', 'ets.org').replace(/\.html$/, '')}</a>`).join(' · ');
+  const srcHtml = sources.map((u) => `<a href="${u}">${u.replace('https://www.ets.org', 'ets.org').replace(/\.html$/, '')}</a>`).map(bdi(lang)).join(' · ');
   return `<!doctype html>
 <html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -380,7 +383,7 @@ ${Object.entries(alt).map(([l, p]) => `<link rel="alternate" hreflang="${l}" hre
 <main>
 <p class="crumbs">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${n}</a>` : n)).join(' › ')}</p>
 ${body.replace('</h1>', `</h1>
-<p class="small">${ui.updated} <time datetime="${updated}">${updated}</time> · ${ui.checked}</p>`)}
+<p class="small">${ui.updated} <time datetime="${updated}">${day(updated, lang)}</time> · ${ui.checked}</p>`)}
 ${faqHtml}
 <p class="small"><b>${ui.sources}:</b> ${srcHtml}</p>
 </main>
@@ -389,7 +392,7 @@ ${faqHtml}
 <div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
 <div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a>${lang === 'en' ? `<a href="/toefl-itp/practice-test">TOEFL ITP practice test</a>` : lang === 'ru' ? `<a href="/ru/toefl-itp/practice-test">Пробный TOEFL ITP</a>` : ''}<a href="${SCALE[lang] || SCALE.en}">${ui.scale}</a>${ui.other}</div>
 ${taskLinks(lang)}</div>
-<p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
+<p class="legal">${ui.legal} ${day(updated, lang)}. <a href="/privacy">${ui.privacy}</a></p>
 </footer>
 <script type="module">import { track } from '/src/core/track.js'; track('$pageview', { route: 'guide:${slug}' });</script>
 </body>
@@ -932,7 +935,7 @@ ${r.example(p)}
     ['Is the practice test adaptive like the real one?', 'Yes. In Reading and Listening, how you do in module 1 decides whether module 2 is harder or easier, as on test day.'],
     ['Can I take only one section?', 'Yes. Each section can be taken on its own as a section test, so you can check Reading or Speaking without sitting the whole test.'],
     ['How accurate is the score?', 'It is a practice estimate on the same 1–6 scale. Writing and Speaking are rated by the ETS scoring criteria and rounded down when unsure. Only ETS issues official scores.'],
-    ['What does Pro add?', 'Pro (US$2.99 for 30 days, one payment, no subscription) adds the second full practice test, every practice set and the full course.'],
+    ['What does Pro add?', 'Pro (US$2.99 for 30 days, one payment, no subscription) adds Practice Tests 2 and 3, every practice set and the full course.'],
   ];
   const body = `<h1>Free TOEFL iBT 2026 practice test</h1>
 <p class="lead">A full practice test in the new TOEFL iBT format, given since January 21, 2026: all four sections, all 12 task types, adaptive Reading and Listening, and a score report on the 1–6 scale. Free, no signup, in your browser.</p>
@@ -1022,7 +1025,7 @@ document.getElementById('go').addEventListener('click', () => {
 }
 
 // The same test in Arabic and Turkish. Task guides, the app and the test itself are in English.
-const LANG_PAGES = '2026-12-27';
+const LANG_PAGES = '2026-12-29'; // published 2026-12-27
 for (const [lang, t] of Object.entries(TEST_PAGES)) {
   const path = TEST[lang];
   const go = (hash) => `/app?from=${lang}-practice-test#${hash}`;
@@ -1036,7 +1039,7 @@ for (const [lang, t] of Object.entries(TEST_PAGES)) {
 <div class="wide"><table><thead><tr>${t.head.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>
 ${rows}
 </tbody></table></div>
-<p>${t.sections} ${Object.entries(SECTIONS).map(([id, s]) => `<a href="${go(`/test/pt1?section=${id}`)}" lang="en">${s.name}</a>`).join(' · ')}</p>
+<p>${t.sections} ${Object.entries(SECTIONS).map(([id, s]) => `<a href="${go(`/test/pt1?section=${id}`)}" lang="en">${s.name}</a>`).map(bdi(lang)).join(' · ')}</p>
 <h2>${t.how}</h2>
 <ol>${t.tips.map((x) => `<li>${x}</li>`).join('')}</ol>
 <h2>${t.after}</h2>
@@ -1044,7 +1047,7 @@ ${rows}
 <ul>${t.next.map((x) => `<li>${x}</li>`).join('')}</ul>
 <p><a class="btn" href="${go('/test/pt1')}">${t.start}</a></p>`;
   mkdirSync(`${lang}/toefl-2026`, { recursive: true });
-  writeFileSync(`${path.slice(1)}.html`, page({ path, slug: `${lang}-practice-test`, lang, published: LANG_PAGES, updated: LANG_PAGES, alt: TEST, title: t.title, desc: t.desc, crumbs: [['6climb', '/'], [t.crumb, path]], body, faq: t.faq, sources: [ETS.content, ETS.scores, ETS.spec] }));
+  writeFileSync(`${path.slice(1)}.html`, page({ path, slug: `${lang}-practice-test`, lang, published: '2026-12-27', updated: LANG_PAGES, alt: TEST, title: t.title, desc: t.desc, crumbs: [['6climb', '/'], [t.crumb, path]], body, faq: t.faq, sources: [ETS.content, ETS.scores, ETS.spec] }));
 }
 
 // Answer sheet for the official ETS paper test. The PDFs and keys belong to ETS: links only, nothing copied.
@@ -1361,7 +1364,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - Sections: Reading (~30 min), Listening (~29 min), Writing (~23 min), Speaking (~8 min); ETS says to allow about 2 hours with directions.
 - Scores: 1–6 in half-point steps per section, aligned to CEFR; overall = average of the four, rounded to the nearest half band. A comparable 0–120 score is also reported for a two-year transition after January 2026.
 - Free plan: 2 sets of each of the 12 task types, one full mock test, answer sheets for all 7 free ETS practice tests, an offline Writing and Speaking estimate, and 3 AI checks a week. No signup.
-- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, all three mock tests, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
+- Pro: US$2.99 for 30 days, one payment, no subscription. Adds every set, all three mock tests, the second TOEFL ITP practice test, the full course and AI checks with no weekly limit. Prices as text: ${SITE}/pricing.md
 
 ## Guides
 - [Free TOEFL iBT 2026 practice test](${SITE}/toefl-2026/practice-test): a full adaptive mock test in the 2026 format, free, no signup, scored 1–6.
@@ -1424,7 +1427,7 @@ ${t.tips.map((x) => `- ${text(x)}`).join('\n')}`).join('\n\n')}
 
 writeFileSync('pricing.md', `# 6climb pricing
 
-Last updated: ${PRACTICE_SETS}. 6climb (${SITE}) is practice for the new TOEFL iBT (since January 21, 2026). It is not affiliated with ETS.
+Last updated: 2026-12-29. 6climb (${SITE}) is practice for the new TOEFL iBT (since January 21, 2026). It is not affiliated with ETS.
 
 ## Free
 - Price: US$0, no signup, no card
@@ -1438,6 +1441,7 @@ Last updated: ${PRACTICE_SETS}. 6climb (${SITE}) is practice for the new TOEFL i
 - Payment: once. It is not a subscription and does not renew
 - Practice: every set of all 12 task types
 - Mock tests: 3 full tests
+- TOEFL ITP: Practice Test 2, 140 questions
 - AI checks of Writing and Speaking: no weekly limit
 - Course: all modules
 

@@ -1382,7 +1382,7 @@ export default {
 "Plan": "الخطة",
 "My errors": "أخطائي",
 "Loading…": "جارٍ التحميل…",
-"Question, mistake or idea?": "سؤال أو خطأ أو فكرة؟",
+"Question, mistake or idea?": "هل لديك سؤال أو اقتراح، أو وجدت خطأ؟",
 "#climb needs JavaScript. Turn it on in your browser settings.": "يحتاج #climb إلى JavaScript. فعّله من إعدادات المتصفح.",
 "#climb · TOEFL iBT # practice": "#climb · تدريب TOEFL iBT #",
 "Recommended as your diagnostic. Topics: coral reefs, early writing systems, urban heat, bird migration and campus life.": "ننصح به كاختبار تشخيصي. المواضيع: الشعاب المرجانية، وأنظمة الكتابة القديمة، وحرارة المدن، وهجرة الطيور، والحياة الجامعية.",
@@ -1760,5 +1760,4 @@ export default {
 "Practice again tomorrow": "تابع التدريب غدًا",
 "Put # minutes a day into your calendar, for # days. Free, no sign-in.": "أضف # دقيقة يوميًا إلى تقويمك لمدة # أيام. مجانًا وبدون تسجيل دخول.",
 "# minutes of TOEFL practice": "# دقيقة من تدريب TOEFL",
-"{} · 6climb": "{} · 6climb",
 };

@@ -19,6 +19,8 @@ const fill = (text, nums, parts) => {
 };
 export function translate(text) {
   if (Object.hasOwn(words, text)) return words[text];
+  // The tab title: without this "Practice {}" takes "Practice · 6climb" as practice of "· 6climb".
+  if (text.endsWith(' · 6climb')) return `${translate(text.slice(0, -9)) ?? text.slice(0, -9)} · 6climb`;
   const nums = text.match(NUM) || [];
   const key = text.replace(NUM, '#');
   if (nums.length && Object.hasOwn(words, key)) return fill(words[key], nums, []);

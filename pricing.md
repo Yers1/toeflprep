@@ -1,6 +1,6 @@
 # 6climb pricing
 
-Last updated: 2026-12-28. 6climb (https://6climb.com) is practice for the new TOEFL iBT (since January 21, 2026). It is not affiliated with ETS.
+Last updated: 2026-12-29. 6climb (https://6climb.com) is practice for the new TOEFL iBT (since January 21, 2026). It is not affiliated with ETS.
 
 ## Free
 - Price: US$0, no signup, no card
@@ -14,6 +14,7 @@ Last updated: 2026-12-28. 6climb (https://6climb.com) is practice for the new TO
 - Payment: once. It is not a subscription and does not renew
 - Practice: every set of all 12 task types
 - Mock tests: 3 full tests
+- TOEFL ITP: Practice Test 2, 140 questions
 - AI checks of Writing and Speaking: no weekly limit
 - Course: all modules
 
