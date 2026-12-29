@@ -1490,6 +1490,18 @@ button.me { cursor: pointer; }
 @media (min-width: 921px) { .head:has(.exam-switch) h1 { min-width: 11.5rem; } .head .exam-switch { margin-inline-end: auto; } } /* the switch does not move between iBT and ITP */
 @media (min-width: 921px) and (max-width: 1180px) { .head:has(.exam-switch) { flex-wrap: wrap; } .head .exam-switch { order: 3; flex: 0 0 380px; } .head:has(.exam-switch) h1 { flex: 1 0 calc(100% - 200px); } }
 
+/* first visit: iBT or ITP */
+.choose { max-width: 760px; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.choose-logo { color: var(--ink); margin-bottom: 1.6rem; }
+.choose h1 { margin: 0 0 .4rem; } .choose > p { margin: 0; }
+.choose nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 1.6rem 0; }
+.choose .card { display: block; margin: 0; padding: 22px 20px; border: 2px solid transparent; color: var(--text); text-align: start; text-decoration: none; }
+.choose .card:hover, .choose .card:focus-visible { border-color: var(--accent); }
+.choose .card:active { transform: scale(.985); }
+.choose strong { display: block; color: var(--ink); font-size: 1.45rem; } .choose b { display: block; margin: .1rem 0 .9rem; color: var(--muted); font-weight: 500; }
+.choose span { display: flex; gap: 10px; align-items: flex-start; margin-top: .55rem; line-height: 1.4; } .choose i { font-style: normal; } .choose span svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
+@media (max-width: 620px) { .choose nav { grid-template-columns: 1fr; gap: 12px; } }
+
 /* leaderboard: a podium of ice on a night stage */
 .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .board-head p { margin: 0; font-weight: 600; }
 .sky { position: relative; overflow: hidden; height: 600px; border-radius: var(--radius-lg); background: linear-gradient(#9cc4f0, #e4f0fc); }

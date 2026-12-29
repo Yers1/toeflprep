@@ -1800,4 +1800,6 @@ export default {
 " (# not heard, not counted)": " (duyulmayan ve hesaba katılmayan: #)",
 "no score": "puan yok",
 "/ # across {} question{}": "/ # · soru sayısı: {1}{2}",
+"We remember your choice. You can change it on Home.": "Seçimini hatırlarız. İstersen ana sayfadan değiştirebilirsin.",
+"Take the test that your school or program names.": "Okulunun veya programının istediği sınava gir.",
 };

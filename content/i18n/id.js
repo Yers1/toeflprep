@@ -1800,4 +1800,6 @@ export default {
 " (# not heard, not counted)": " (tidak terdengar dan tidak dihitung: #)",
 "no score": "tidak ada skor",
 "/ # across {} question{}": "/ # dari {} pertanyaan{}",
+"We remember your choice. You can change it on Home.": "Pilihanmu kami simpan. Kamu bisa mengubahnya di Beranda.",
+"Take the test that your school or program names.": "Ikuti tes yang diminta kampus atau programmu.",
 };

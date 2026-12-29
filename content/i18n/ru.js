@@ -1800,4 +1800,6 @@ export default {
 " (# not heard, not counted)": " (не услышали и не засчитали: #)",
 "no score": "нет балла",
 "/ # across {} question{}": "/ #, вопросов: {}{}",
+"We remember your choice. You can change it on Home.": "Мы запомним твой выбор. Поменять его можно на главной.",
+"Take the test that your school or program names.": "Сдавай тот тест, который назвал твой вуз или программа.",
 };

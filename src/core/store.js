@@ -222,6 +222,7 @@ export function mergeData(parsed, { silent = false } = {}) {
   d.external = [...fresh(d.external, kept(parsed.external)), ...d.external];
   d.custom.push(...fresh(d.custom, parsed.custom));
   if (!d.plan && parsed.plan) d.plan = parsed.plan;
+  if (!d.settings.examPicked && parsed.settings?.examPicked) Object.assign(d.settings, { exam: parsed.settings.exam, examPicked: true }); // iBT or ITP: asked once per account, not per device
   // The same card, lesson or course error on both devices: the later state wins, not this device's.
   const later = (mine, theirs, stamp) => { for (const [id, v] of Object.entries(theirs || {})) if (mine[id] && stamp(v) > stamp(mine[id])) mine[id] = v; };
   const byTime = (x) => x.at || (x.due || 0) / 1e6; // entries from before `at` lose to stamped ones

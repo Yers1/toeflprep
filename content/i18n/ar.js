@@ -1800,4 +1800,6 @@ export default {
 " (# not heard, not counted)": " (لم تُسمع ولم تُحسب: #)",
 "no score": "لا توجد درجة",
 "/ # across {} question{}": "من # · عدد الأسئلة: {1}{2}",
+"We remember your choice. You can change it on Home.": "سنتذكر اختيارك. يمكنك تغييره من الصفحة الرئيسية.",
+"Take the test that your school or program names.": "قدّم الاختبار الذي تحدده جامعتك أو برنامجك.",
 };

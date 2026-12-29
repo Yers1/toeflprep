@@ -45,6 +45,8 @@ const routes = [
   { path: /^\/settings\/?$/, view: () => import('./views/settings.js'), nav: 'settings', title: 'Settings' },
 ];
 
+const CHOOSE = { path: /^\/$/, view: () => import('./views/choose.js'), nav: 'choose', title: 'Choose your test', focus: true };
+
 let cleanup = null;
 let navToken = 0;
 
@@ -58,13 +60,16 @@ export function go(path) {
   location.hash = path.startsWith('#') ? path : `#${path}`;
 }
 
-// iBT or ITP: the switch puts ?exam= in the address, and someone who arrives at the ITP first has chosen it too.
-// After that Home opens the chosen test. false = the address has changed, draw that page instead.
+// iBT or ITP: the switch and the first screen put ?exam= in the address, and Home opens the chosen test from then on.
+// A visit to an ITP page is not a choice: until 30 Dec 2026 it was saved as one, so an 'itp' without examPicked is asked again.
+const examKnown = () => settings().examPicked || settings().exam === 'ibt';
+// false = the address has changed, draw that page instead.
 function pickExam(path, query) {
-  const exam = ['ibt', 'itp'].includes(query.exam) ? query.exam : !settings().exam && path.startsWith('/itp') ? 'itp' : '';
-  if (exam && exam !== settings().exam) { updateSettings({ exam }); track('exam_chosen', { exam }); }
+  const exam = ['ibt', 'itp'].includes(query.exam) ? query.exam : '';
+  const examPicked = !!settings().examPicked || (!!exam && !path.startsWith('/again')); // the link to "Your mistakes" is not a choice either
+  if (exam && (exam !== settings().exam || examPicked !== !!settings().examPicked)) { updateSettings({ exam, examPicked }); track('exam_chosen', { exam }); }
   if (query.exam) history.replaceState(null, '', `#${path}`);
-  if (path !== '/' || settings().exam !== 'itp') return true;
+  if (path !== '/' || settings().exam !== 'itp' || !examKnown()) return true;
   location.replace('#/itp');
   return false;
 }
@@ -73,7 +78,7 @@ async function render() {
   const { path, query } = parseHash();
   if (!pickExam(path, query)) return;
   const token = ++navToken;
-  const route = routes.find((r) => r.path.test(path));
+  const route = path === '/' && !examKnown() ? CHOOSE : routes.find((r) => r.path.test(path));
   const outlet = $('#main');
   if (typeof cleanup === 'function') { try { cleanup(); } catch { /* ignore */ } }
   cleanup = null;
@@ -83,7 +88,7 @@ async function render() {
   $('.nav-me').classList.toggle('is-near', ['settings', 'help', 'criteria', 'pro'].includes(route?.nav)); // on a phone these open from Me
   document.body.classList.toggle('focus-mode', !!route?.focus);
   proButton(route);
-  clip(['/', '/practice', '/leaders'].includes(path)); // not where it would lie on a button
+  clip(route !== CHOOSE && ['/', '/practice', '/leaders'].includes(path)); // not where it would lie on a button
 
   if (!route) {
     mount(outlet, html`<section class="page"><h1>Page not found</h1><p><a href="#/">Back to Home</a></p></section>`);
