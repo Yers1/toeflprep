@@ -93,6 +93,10 @@ assert.ok((await call({ buy: '1', code: 'IG30XNRWC' })).url.includes(`pro=TP-${n
 assert.equal((await call({ buy: '1', code: 'TG5' })).url, 'https://checkout.example/1', 'an ended free code gives no Pro');
 Date.now = () => Date.parse('2027-01-01T00:01:00+05:00');
 assert.equal((await call({ buy: '1', code: 'IG30XNRWC' })).url, 'https://checkout.example/1', 'the gift ends with the year');
+Date.now = () => Date.parse('2027-01-04T16:59:00+05:00');
+assert.match((await call({ buy: '1', code: 'FREE14' })).url, /pro=TP-\d{8}-free14-/, 'the New Year gift works until 3 January ends');
+Date.now = () => Date.parse('2027-01-04T17:01:00+05:00');
+assert.equal((await call({ buy: '1', code: 'FREE14' })).url, 'https://checkout.example/1');
 Date.now = () => Date.parse('2027-01-15T23:59:00+05:00');
 assert.match((await call({ buy: '1', code: 'GROUP7' })).url, /pro=TP-\d{8}-group7-/, 'works until the last minute');
 Date.now = () => Date.parse('2027-01-16T00:01:00+05:00');

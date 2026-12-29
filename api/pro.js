@@ -17,7 +17,7 @@ const PRO_DAYS = 30;
 // Free Pro for followers, no payment: code -> [days from activation, when the code stops working].
 // Anyone can use a code until then: activations are not counted.
 const FREE = new Map([
-  ['FREE14', [14, '2027-01-01T00:00:00+05:00']],
+  ['FREE14', [14, '2027-01-04T17:00:00+05:00']], // New Year gift: 3 January ends everywhere on Earth
   ['IG30XNRWC', [30, '2027-01-01T00:00:00+05:00']], // Instagram giveaway, sent by hand in DMs
   ['TG5', [5, '2026-12-26T00:00:00+05:00']], // Telegram group
   ['GROUP7', [7, '2027-01-16T00:00:00+05:00']], // groups of centres and teachers
