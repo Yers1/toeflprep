@@ -298,6 +298,8 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
   check(saved('speaking_repeat', rep, { rubric: null }, { transcripts: ['', ''] }).response === null, 'attempt: Speaking in which nothing was heard');
   const iv = BANK.speaking_interview[0];
   const r2 = saved('speaking_interview', iv, { rubric: 3 }, { transcripts: ['I like tea'], items: [{ overall: 3, criteria: {} }] });
+  const r3 = saved('speaking_interview', iv, { rubric: 3 }, { transcripts: ['I like tea', ''], items: [{ overall: 3, criteria: {} }, { overall: 0, lost: true }] });
+  check(r3.result.items[1].lost && !r3.result.items[0].lost, 'attempt: History knows which answer the speech service lost');
   check(r2.result.overall === 3 && r2.result.items.length === iv.questions.length && r2.result.items[0].metrics.words === 3, 'attempt: an old interview without metrics');
   check(r2.result.items[0].metrics.wpm === undefined && !r2.result.items[0].notes.length, 'attempt: no pace or advice made up from a missing recording');
   const gone = saved('writing_email', { id: 'removed-set' }, { rubric: 3 }, { response: 'Hi', result: ai });

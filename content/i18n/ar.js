@@ -1793,4 +1793,11 @@ export default {
 "Reading, Listening, and Speaking to go": "المتبقي: Reading، Listening، Speaking",
 "Reading, Writing, and Speaking to go": "المتبقي: Reading، Writing، Speaking",
 "Listening, Writing, and Speaking to go": "المتبقي: Listening، Writing، Speaking",
+"The browser lost its speech service during this answer, so there are no words to score. This is not your mistake, and the answer is not counted. Check your internet connection and take this interview again.": "فقد المتصفح الاتصال بخدمة التعرف على الكلام أثناء هذه الإجابة، فلا توجد كلمات لتقييمها. هذا ليس خطأك، ولن تُحسب هذه الإجابة. تحقق من اتصالك بالإنترنت وأجرِ المقابلة مرة أخرى.",
+" (# not recognized)": " (لم يتم التعرف عليها: #)",
+" (# not counted)": " (لم تُحسب: #)",
+" (# not recognized) (# not counted)": " (لم يتم التعرف عليها: #1، لم تُحسب: #2)",
+" (# not heard, not counted)": " (لم تُسمع ولم تُحسب: #)",
+"no score": "لا توجد درجة",
+"/ # across {} question{}": "من # · عدد الأسئلة: {1}{2}",
 };

@@ -116,6 +116,35 @@ for (const [w, want] of [[{ loud: true, error: 'network' }, true], [{ loud: fals
   assert.equal(r.noService, want, JSON.stringify(w));
 }
 
+// Almaty, Edge, 29 Dec 2026: the service dropped out in two answers of four, 20 seconds of voice each, and they counted as 0.
+// Such an answer is left out of the average, in practice and in a test. Silence still counts as 0, as on the real test.
+{
+  const { interview, repeat } = await import('../src/tasks/speaking.js');
+  const { scoreTest, productiveBlocks } = await import('../src/core/testmodel.js');
+  const { TESTS } = await import('../content/tests.js');
+  const said = { transcript: 'I think parks are important because people can rest there. For example, my family walks in a park every weekend.' };
+  const lost = { transcript: '', noService: true }, silent = { transcript: '' };
+  const blocks = productiveBlocks(TESTS[0], 'speaking');
+  const iv = blocks.find((b) => b.task === 'speaking_interview').item, rep = blocks.find((b) => b.task === 'speaking_repeat').item;
+  const only = interview.assessOne(iv.questions[0], said).overall;
+  assert.equal(interview.assess(iv, [said, lost, lost, lost]).overall, only, 'interview: a lost answer is not counted');
+  assert.ok(interview.assess(iv, [said, silent, silent, silent]).overall < only, 'interview: silence counts as 0');
+  assert.equal(interview.assess(iv, [lost, lost, lost, lost]).overall, null, 'interview: nothing but lost answers is no score');
+  const perfect = rep.sentences.map((s) => ({ transcript: s }));
+  assert.equal(repeat.assess(rep, [...perfect.slice(0, -1), lost]).overall, 5, 'repeat in a test: a lost sentence is not counted');
+  assert.ok(repeat.assess(rep, [...perfect.slice(0, -1), silent]).overall < 5, 'repeat in a test: silence counts as 0');
+  const section = (last) => {
+    const detail = { sections: ['speaking'], responses: {}, assess: {} };
+    for (const { ref, task, item } of blocks) {
+      detail.responses[ref] = task === 'speaking_repeat' ? [...perfect.slice(0, -1), last] : [said, last, last, last];
+      detail.assess[ref] = { items: (task === 'speaking_repeat' ? repeat : interview).assess(item, detail.responses[ref]).items };
+    }
+    return scoreTest(TESTS[0], detail).sections.speaking;
+  };
+  assert.equal(section(lost).items, rep.sentences.length, 'test report: lost answers are not counted');
+  assert.ok(section(silent).avg < section(lost).avg, 'test report: silence counts as 0');
+}
+
 // The microphone was unplugged: the next answer gets a new stream, a living one is kept.
 browser('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0.0.0');
 const dead = await import('../src/core/audio.js?dead');

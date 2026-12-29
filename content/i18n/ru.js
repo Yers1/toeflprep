@@ -1793,4 +1793,11 @@ export default {
 "Reading, Listening, and Speaking to go": "Осталось: Reading, Listening, Speaking",
 "Reading, Writing, and Speaking to go": "Осталось: Reading, Writing, Speaking",
 "Listening, Writing, and Speaking to go": "Осталось: Listening, Writing, Speaking",
+"The browser lost its speech service during this answer, so there are no words to score. This is not your mistake, and the answer is not counted. Check your internet connection and take this interview again.": "Во время этого ответа браузер потерял связь со службой распознавания, поэтому слов для оценки нет. Это не твоя ошибка, и ответ не засчитывается. Проверь интернет и пройди интервью ещё раз.",
+" (# not recognized)": " (не распознано: #)",
+" (# not counted)": " (не засчитано: #)",
+" (# not recognized) (# not counted)": " (не распознано: #1; не засчитано: #2)",
+" (# not heard, not counted)": " (не услышали и не засчитали: #)",
+"no score": "нет балла",
+"/ # across {} question{}": "/ #, вопросов: {}{}",
 };

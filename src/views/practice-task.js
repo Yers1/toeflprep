@@ -436,7 +436,7 @@ function slim(result) {
 function interviewDetail(response, result) {
   return {
     transcripts: response.map((r) => r?.transcript || ''),
-    items: result.items.map((r) => ({ ...slim(r), metrics: r.metrics, method: r.method || 'local' })), // with the comments: History shows them again
+    items: result.items.map((r) => ({ ...slim(r), metrics: r.metrics, lost: r.lost, method: r.method || 'local' })), // with the comments: History shows them again
   };
 }
 

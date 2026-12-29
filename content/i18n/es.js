@@ -1793,4 +1793,11 @@ export default {
 "Reading, Listening, and Speaking to go": "Falta: Reading, Listening, Speaking",
 "Reading, Writing, and Speaking to go": "Falta: Reading, Writing, Speaking",
 "Listening, Writing, and Speaking to go": "Falta: Listening, Writing, Speaking",
+"The browser lost its speech service during this answer, so there are no words to score. This is not your mistake, and the answer is not counted. Check your internet connection and take this interview again.": "El navegador perdió la conexión con su servicio de voz durante esta respuesta, así que no hay palabras que puntuar. No es tu error y esta respuesta no se cuenta. Revisa tu conexión a internet y haz esta entrevista otra vez.",
+" (# not recognized)": " (no reconocidas: #)",
+" (# not counted)": " (no contadas: #)",
+" (# not recognized) (# not counted)": " (no reconocidas: #1; no contadas: #2)",
+" (# not heard, not counted)": " (no oídas y no contadas: #)",
+"no score": "sin puntaje",
+"/ # across {} question{}": "/ # · preguntas: {1}{2}",
 };

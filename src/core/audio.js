@@ -493,7 +493,7 @@ export class Capture {
       // There was a voice, but the browser could not reach its speech service: not the microphone, not the learner.
       noService: !transcript && this.asrError === 'network' && !(timing.speech <= 0.3),
       // For analytics only (no words): why recognition did or did not work.
-      diag: { mode: this.mode, asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
+      diag: { mode: this.mode, asr: this.useAsr, started: !!this.asrStarted, error: this.asrError || '', errors: this.asrErrors || 0, bytes: raw?.size || 0, mime: blob?.type || '', peak: Math.round(Math.max(0, ...this.frames) * 1000) / 1000 },
       confidence: conf,
       timing,
     };

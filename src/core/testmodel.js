@@ -116,7 +116,7 @@ export function scoreTest(test, detail) {
     const scores = [];
     productiveBlocks(test, 'speaking').forEach(({ ref }) => {
       const a = detail.assess?.[ref];
-      (a?.items || []).forEach((r) => scores.push(r.score ?? r.overall ?? 0));
+      (a?.items || []).forEach((r) => { if (!r.lost) scores.push(r.score ?? r.overall ?? 0); }); // lost: the speech service failed, not the learner
     });
     const avg = scores.length ? scores.reduce((x, y) => x + y, 0) / scores.length : 0;
     // Not one word recognized in the whole section means the browser cannot turn speech into text

@@ -395,9 +395,9 @@ export default function testRunner(outlet, { id }, query) {
         }
         const a = TASKS[task].engine.assess(item, detail.responses[ref] || (section === 'writing' ? '' : []));
         detail.assess[ref] = task === 'speaking_repeat'
-          ? { overall: a.overall, items: a.items.map((r) => ({ score: r.score })), method: 'local' }
+          ? { overall: a.overall, items: a.items.map((r) => ({ score: r.score, lost: r.lost })), method: 'local' }
           : task === 'speaking_interview'
-            ? { overall: a.overall ?? 0, items: a.items.map((r) => ({ overall: r.overall, criteria: r.criteria, metrics: r.metrics, notes: r.notes, method: 'local' })), method: 'local' }
+            ? { overall: a.overall ?? 0, items: a.items.map((r) => ({ overall: r.overall, criteria: r.criteria, metrics: r.metrics, notes: r.notes, lost: r.lost, method: 'local' })), method: 'local' }
             : { overall: a.overall, criteria: a.criteria, notes: a.notes, method: 'local' };
       });
     }

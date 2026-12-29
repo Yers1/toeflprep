@@ -13,15 +13,20 @@ export const INTERVIEW_SECONDS = 45;
 
 // Silence counts as 0, as on the real test. Only when no answer was recognized at
 // all is there no score: then it is almost surely the microphone, not the speaker.
+// lost = there was a voice, but the browser's speech service did not answer: left out, in a test too.
+const isLost = (cap) => !!cap?.noService && !cap.transcript?.trim();
 export const heard = (r) => r.metrics?.words > 0;
-export const average = (items) => (items.some(heard)
-  ? Math.round((items.reduce((a, r) => a + r.overall, 0) / items.length) * 10) / 10
-  : null);
+export const average = (items) => {
+  const counted = items.filter((r) => !r.lost);
+  return counted.some(heard) ? Math.round((counted.reduce((a, r) => a + r.overall, 0) / counted.length) * 10) / 10 : null;
+};
 const NOT_HEARD = html`<p class="notice" role="status">No speech was recognized in this answer, so it counts as 0. Run the microphone check again before your next interview: it shows at once whether this browser hears you. Chrome and Edge recognize speech best.</p>`;
 // Brave, Vivaldi and others look like Chrome but have no access to Google's speech service.
 export const NO_SERVICE = 'This browser could not reach its speech service, so your words were not turned into text. This is not your mistake. Open 6climb in Google Chrome itself: Brave, Vivaldi and other browsers built on Chrome often cannot do this. Already in Chrome? Turn off your VPN or ad blocker and try again.';
-const noServiceNote = html`<p class="notice" role="status">${NO_SERVICE}</p>`;
-const notHeard = (cap) => (cap?.noService ? noServiceNote : NOT_HEARD);
+const noServiceNote = html`<p class="notice speak-help" role="status">${NO_SERVICE}</p>`;
+// The other answers were heard, so the browser can do it: advice to change the browser would be wrong here.
+const LOST_ONE = html`<p class="notice" role="status">The browser lost its speech service during this answer, so there are no words to score. This is not your mistake, and the answer is not counted. Check your internet connection and take this interview again.</p>`;
+const notHeard = (r, others) => (!r.lost ? NOT_HEARD : others ? LOST_ONE : noServiceNote);
 const NO_RECORDING = 'This browser understands you only when we do not record. You cannot play your answers back, and pauses are not measured.';
 const CHECK_SECONDS = 6;
 
@@ -271,11 +276,12 @@ export const repeat = {
     };
   },
 
-  // In a test an unheard sentence is 0. In practice it is left out: most likely the microphone failed, not the learner.
+  // In a test an unheard sentence is 0, unless the speech service failed. In practice it is left out: most likely the microphone failed, not the learner.
   assess(item, response, { practice = false } = {}) {
     const items = item.sentences.map((s, i) => {
       const said = response?.[i]?.transcript || '';
-      return practice && !said.trim() ? { score: null, ops: [] } : scoreRepeat(s, said, response?.[i]?.alts);
+      const lost = isLost(response?.[i]);
+      return lost || (practice && !said.trim()) ? { score: null, ops: [], lost } : scoreRepeat(s, said, response?.[i]?.alts);
     });
     const scored = items.filter((r) => r.score != null);
     const avg = scored.reduce((a, r) => a + r.score, 0) / scored.length;
@@ -374,7 +380,7 @@ export const interview = {
       const sound = ok || cap.timing.speech > 0.3;
       const next = micChecked(cap);
       mount(stage, html`
-        <div class="stage-card">
+        <div class="stage-card speak-help">
           ${ok ? html`<p role="status"><strong>Microphone works.</strong> We heard: “${cap.transcript}”</p>${cap.noRecording ? html`<p class="small muted">${NO_RECORDING}</p>` : ''}`
             : cap.noService ? noServiceNote
             : cap.diag.mode === 'alone_try' ? html`<p class="notice" role="status">Still no words. The browser may be listening to another microphone. In Chrome, open Settings → Privacy and security → Site settings → Microphone and choose the one you use. Choose the same one in your computer’s sound settings, then check again.</p>`
@@ -467,7 +473,7 @@ export const interview = {
   },
 
   assessOne(question, cap) {
-    return scoreInterview(question, cap?.transcript || '', cap || {});
+    return { ...scoreInterview(question, cap?.transcript || '', cap || {}), lost: isLost(cap) };
   },
 
   assess(item, response) {
@@ -479,9 +485,11 @@ export const interview = {
   review(item, response, result, { saved = false } = {}) {
     const res = result || interview.assess(item, response);
     const n = res.items.filter(heard).length;
+    const lost = res.items.filter((r) => r.lost).length;
+    const silent = res.items.length - n - lost;
     return html`
       <div class="interview-review">
-        <p class="lead">${res.overall == null ? 'No answer was recognized, so there is no score yet.' : html`Average: <strong>${res.overall}</strong> / 5 across ${item.questions.length} questions${n < item.questions.length ? ` (${item.questions.length - n} not recognized)` : ''}`}</p>
+        <p class="lead">${res.overall == null ? 'No answer was recognized, so there is no score yet.' : html`Average: <strong>${res.overall}</strong> / 5 across ${item.questions.length - lost} question${item.questions.length - lost === 1 ? '' : 's'}${silent ? ` (${silent} not recognized)` : ''}${lost ? ` (${lost} not counted)` : ''}`}</p>
         ${item.questions.map((q, i) => {
           const cap = response?.[i];
           const r = res.items[i];
@@ -500,7 +508,7 @@ export const interview = {
                   <div><dt>Start delay</dt><dd>${m.latency != null ? `${m.latency.toFixed(1)}s` : '—'}</dd></div>
                   <div><dt>Connectors</dt><dd>${m.connectors}</dd></div>
                 </dl>` : ''}
-              <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : notHeard(cap)}</div>
+              <div class="js-result">${heard(r) ? rubricResult('speaking_interview', r) : notHeard(r, n)}</div>
               ${heard(r) && !saved ? html`<div class="row gap-s"><button class="btn btn-primary js-ai" type="button" data-i="${i}">AI feedback</button></div>` : ''}
             </section>`;
         })}
@@ -543,7 +551,7 @@ export function bindInterviewReview(root, item, response, result, onChange = () 
       }
       btn.textContent = 'AI scored';
     }
-    mount(section.querySelector('.js-result'), heard(result.items[i]) ? rubricResult('speaking_interview', result.items[i]) : notHeard(response[i]));
+    mount(section.querySelector('.js-result'), heard(result.items[i]) ? rubricResult('speaking_interview', result.items[i]) : notHeard(result.items[i], result.items.some(heard)));
     recompute();
   });
 }

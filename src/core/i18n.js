@@ -5,7 +5,8 @@
 // (translated too when it has its own entry; {1}, {2} to change the order).
 import { explainLang } from './ai.js';
 
-const REVIEW = '.review-q,.listen-review,.review-ctw,.bas-review,.split-review,.repeat-review,.interview-review';
+// .speak-help: why the microphone or the browser does not hear you. It is not the exam, so it is translated during a task too.
+const REVIEW = '.speak-help,.review-q,.listen-review,.review-ctw,.bas-review,.split-review,.repeat-review,.interview-review';
 const SKIP = `script,style,textarea,code,del,ins,[translate="no"],.passage,.mcq,.review-q-title,.review-choices,.insert-sentence,.itp-text p,.itp-text h3,.transcript,.transcript-box p,.ctw-text,.prompt-card,.prose,.target,.question-text,.diff,.exam-bar,.task-bar,.itp-foot,.vocab${globalThis.CSS?.supports?.('selector(:has(a))') ? `,.task-body:not(:has(${REVIEW}))` : ''}`;
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
 const NUM = /\d+(?:[.,:]\d+)*/g;
