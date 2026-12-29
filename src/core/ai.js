@@ -14,12 +14,12 @@ export async function aiReady() {
   return up;
 }
 
-// The Arabic and Turkish practice test pages promise explanations in their language,
+// The Arabic and Turkish practice test pages and the Russian ITP page promise explanations in their language,
 // also to a learner whose browser is in English. Kept for the next visits, which come without the label.
 const PAGE_LANG = 'tp3:page-lang';
 let pageLang = '';
 try {
-  pageLang = new URLSearchParams(location.search).get('from')?.match(/^(ar|tr)-practice-test$/)?.[1] || '';
+  pageLang = new URLSearchParams(location.search).get('from')?.match(/^(ar|tr|ru(?=-itp))(?:-itp)?-practice-test$/)?.[1] || '';
   if (pageLang) localStorage.setItem(PAGE_LANG, pageLang);
   else pageLang = localStorage.getItem(PAGE_LANG) || '';
 } catch { /* storage blocked: the label counts for this visit */ }

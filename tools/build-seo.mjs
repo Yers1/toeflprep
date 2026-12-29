@@ -8,7 +8,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { OFFICIAL_TESTS } from '../src/data/official.js';
 import xWriting from '../content/bank/extra_writing.js';
 import { TEST_PAGES } from './test-pages.mjs';
-import { itpSet } from '../src/core/itp.js';
+import { ITP_SETS, itpSet } from '../src/core/itp.js';
 import { practice, nextSet } from './seo-practice.mjs';
 import { sectionMinutes } from '../src/core/testmodel.js';
 import { TESTS } from '../content/index.js';
@@ -340,8 +340,8 @@ const UI = {
 };
 
 // alt: { en, ru } paths of the same guide in both languages.
-function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores], lang = 'en', published = PUBLISHED, updated = UPDATED, alt }) {
-  const ui = UI[lang];
+function page({ path, title, desc, crumbs, body, slug, faq = [], sources = [ETS.content, ETS.scores], lang = 'en', published = PUBLISHED, updated = UPDATED, alt, checked }) {
+  const ui = checked ? { ...UI[lang], checked } : UI[lang];
   const url = SITE + path;
   const graph = [
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) },
@@ -387,7 +387,7 @@ ${faqHtml}
 <footer>
 <div class="contact"><p>${ui.ask} <a href="mailto:hello@6climb.com">hello@6climb.com</a></p>
 <div><a href="/app#/feedback">${ui.form}</a><a href="https://t.me/sixclimb">Telegram</a><a href="https://www.instagram.com/6climb.toefl/">Instagram</a><a href="https://www.tiktok.com/@6climb">TikTok</a><a href="https://www.youtube.com/@6climb">YouTube</a></div></div>
-<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a>${lang === 'en' ? `<a href="/toefl-itp/practice-test">TOEFL ITP practice test</a>` : ''}<a href="${SCALE[lang] || SCALE.en}">${ui.scale}</a>${ui.other}</div>
+<div class="guides"><div><b>TOEFL 2026</b><a href="${lang === 'ru' ? '/ru' : ''}/toefl-2026">${ui.format}</a><a href="${TEST[lang]}">${ui.test}</a>${lang === 'en' ? `<a href="/toefl-itp/practice-test">TOEFL ITP practice test</a>` : lang === 'ru' ? `<a href="/ru/toefl-itp/practice-test">Пробный TOEFL ITP</a>` : ''}<a href="${SCALE[lang] || SCALE.en}">${ui.scale}</a>${ui.other}</div>
 ${taskLinks(lang)}</div>
 <p class="legal">${ui.legal} ${updated}. <a href="/privacy">${ui.privacy}</a></p>
 </footer>
@@ -1249,6 +1249,7 @@ ${p.more}
 
 // TOEFL ITP Level 1: another exam, so it has its own folder. Numbers from ETS "Test Content", samples from content/itp.
 const ITP = '/toefl-itp/practice-test';
+const ITP_ALT = { en: ITP, ru: '/ru/toefl-itp/practice-test' };
 const ITP_DATE = '2026-12-27';
 {
   const src = ['https://www.ets.org/toefl/itp/test-content.html', 'https://www.ets.org/toefl/itp/scoring.html', 'https://www.ets.org/toefl/itp/about.html', 'https://www.ets.org/toefl/itp/prepare.html'];
@@ -1265,6 +1266,7 @@ ${q.sentence ? '' : `<ul>${q.choices.map((c, i) => `<li>${'ABCD'[i]}. ${c}</li>`
     ['Do wrong answers lower the score?', 'ETS says that section scores are determined by the number of correct answers. So it makes sense to answer every question, even when you are not sure.'],
   ];
   const body = `<h1>Free TOEFL ITP practice test (Level 1)</h1>
+<p class="small"><a href="${ITP_ALT.ru}" hreflang="ru" lang="ru">Эта страница на русском</a></p>
 <p class="lead">All three sections of the TOEFL ITP Level 1 with the real number of questions and time limits: Listening Comprehension, Structure and Written Expression, Reading Comprehension. Free, no signup, in your browser. The questions are our own, not from ETS.</p>
 <p><a class="btn" href="${app('/itp/l1t1')}">Start the free test: 115 minutes</a></p>
 <p>Not enough time today? <a href="${app('/itp/str1')}">Take 20 grammar questions in about 12 minutes</a>, or one section: <a href="${app('/itp/l1t1?section=listening')}">Listening</a>, <a href="${app('/itp/l1t1?section=structure')}">Structure and Written Expression</a>, <a href="${app('/itp/l1t1?section=reading')}">Reading</a>.</p>
@@ -1283,7 +1285,68 @@ ${samples.map(pick).join('\n')}
 <ol><li>Listening is played once. The questions are spoken, and you see only the answer choices.</li><li>In Structure and in Reading you can go back to earlier questions until the time is over.</li><li>You can stop at any time. Your answers and the time left are saved in your browser.</li><li>At the end you see the correct answers in each section, the skills to work on first, and a short reason for every answer.</li></ol>
 <p>Preparing for the TOEFL iBT instead? Take the <a href="/toefl-2026/practice-test">free iBT practice test</a> in the 2026 format.</p>`;
   mkdirSync('toefl-itp', { recursive: true });
-  writeFileSync(`${ITP.slice(1)}.html`, page({ path: ITP, slug: 'itp-practice-test', title: 'Free TOEFL ITP Practice Test with Answers (Level 1) | 6climb', desc: 'Take a free TOEFL ITP Level 1 practice test online: 140 questions, 115 minutes, Listening with audio, and an explanation for every answer. No signup.', crumbs: [['6climb', '/'], ['TOEFL ITP practice test', ITP]], body, faq, published: ITP_DATE, updated: ITP_DATE, sources: src }));
+  writeFileSync(`${ITP.slice(1)}.html`, page({ path: ITP, alt: ITP_ALT, slug: 'itp-practice-test', title: 'Free TOEFL ITP Practice Test with Answers (Level 1) | 6climb', desc: 'Take a free TOEFL ITP Level 1 practice test online: 140 questions, 115 minutes, Listening with audio, and an explanation for every answer. No signup.', crumbs: [['6climb', '/'], ['TOEFL ITP practice test', ITP]], body, faq, published: ITP_DATE, updated: '2026-12-29', sources: src }));
+}
+
+// The same test for Russian speakers. Admission rules read on adilet.zan.kz, the pause on interpress.kz, both on 29 Dec 2026.
+// When InterPress announces dates, change the first paragraph under "Где в Казахстане" the same day.
+{
+  const src = ['https://www.ets.org/toefl/itp/test-content.html', 'https://www.ets.org/toefl/itp/scoring.html', 'https://www.ets.org/toefl/itp/about.html', 'https://www.ets.org/content/dam/ets-org/pdfs/toefl-itp-test-taker-handbook.pdf', 'https://adilet.zan.kz/rus/docs/V1800017650', 'https://www.interpress.kz/exams_centre/ets/toefl-itp/'];
+  const app = (hash) => `/app?from=ru-itp-practice-test#${hash}`;
+  const q = (text, choices, answer) => `<p lang="en"><b>${text}</b></p>
+${choices ? `<ul lang="en">${choices.map((c, i) => `<li>${'ABCD'[i]}. ${c}</li>`).join('')}</ul>` : ''}<details><summary>Показать ответ</summary><p>${answer}</p></details>`;
+  const faq = [
+    ['Где пройти пробный TOEFL ITP бесплатно?', 'На 6climb: полный тест Level 1 на 140 вопросов, без регистрации. У ETS тоже есть <a href="https://www.ets.org/toefl/itp/prepare.html">бесплатные примеры заданий</a>, их стоит решить обязательно.'],
+    ['Сколько длится TOEFL ITP?', 'Level 1 идёт 115 минут: Listening 35, Structure and Written Expression 25, Reading 55. Level 2 идёт 70 минут. Инструкции и регистрация в центре займут ещё время.'],
+    ['Как считают балл TOEFL ITP?', 'Верные ответы в каждой секции ETS переводит в шкалу. Три балла складывают, умножают на 10 и делят на 3. Пример из справочника ETS: 48 + 56 + 52 = 156, итог 520. За ошибки баллы не снимают, поэтому отвечай на все вопросы.'],
+    ['Покажет ли этот тест мой балл от 310 до 677?', 'Нет. Он покажет, сколько верных ответов в каждой секции. ETS пересчитывает баллы для каждой версии экзамена отдельно, и для нашего теста такой таблицы нет. Придумывать балл мы не будем.'],
+    ['Какой балл TOEFL ITP нужен?', 'ETS проходного балла не ставит, его выбирает тот, кто просит сертификат. В Казахстане для PhD в правилах стоит 417, для пересчёта в баллы ЕНТ нужно от 433.'],
+    ['Сколько действует сертификат TOEFL ITP?', 'Два года со дня экзамена.'],
+  ];
+  const body = `<h1>Пробный TOEFL ITP: бесплатный тест онлайн (Level 1)</h1>
+<p class="small"><a href="${ITP}" hreflang="en" lang="en">This page in English</a></p>
+<p class="lead">Пробный TOEFL ITP Level 1 можно пройти здесь бесплатно и без регистрации. В нём 140 вопросов на 115 минут, как на экзамене: Listening, Structure and Written Expression и Reading. Вопросы наши, не от ETS, и к каждому ответу есть объяснение.</p>
+<p><a class="btn" href="${app('/itp/l1t1')}">Начать бесплатный тест: 115 минут</a></p>
+<p>Сегодня нет двух часов? <a href="${app('/itp/st1')}">Реши 10 вопросов по грамматике, около 6 минут</a>. Или пройди одну секцию: <a href="${app('/itp/l1t1?section=listening')}">Listening</a>, <a href="${app('/itp/l1t1?section=structure')}">Structure and Written Expression</a>, <a href="${app('/itp/l1t1?section=reading')}">Reading</a>.</p>
+<h2>Что бесплатно, а что нет</h2>
+<ul><li><b>Бесплатно:</b> полный тест на 140 вопросов и ${ITP_SETS.filter((x) => !/^l1t/.test(x.id)).length} коротких набора по грамматике, Listening и Reading.</li><li><b>С Pro:</b> второй полный тест, ещё 140 новых вопросов. Pro стоит $2.99 за 30 дней, это один платёж.</li></ul>
+<p>Начни с бесплатного. Второй тест нужен, когда первый уже разобран.</p>
+<h2>Формат TOEFL ITP Level 1</h2>
+<table><thead><tr><th>Секция</th><th>Вопросов</th><th>Время</th><th>Баллы</th></tr></thead><tbody>
+<tr><td><b>Listening</b></td><td>50</td><td>35&nbsp;мин</td><td>31–68</td></tr>
+<tr><td><b>Structure, Written Expression</b></td><td>40</td><td>25&nbsp;мин</td><td>31–68</td></tr>
+<tr><td><b>Reading</b></td><td>50</td><td>55&nbsp;мин</td><td>31–67</td></tr>
+<tr><td><b>Всего</b></td><td>140</td><td>115&nbsp;мин</td><td>310–677</td></tr></tbody></table>
+<p>Есть и Level 2, он легче и короче: 95 вопросов, 70 минут, от 200 до 500 баллов. Наш тест для Level 1.</p>
+<h2>Где в Казахстане нужен TOEFL ITP</h2>
+<p><b>Сначала главное: сейчас сдать ITP в Казахстане, похоже, нельзя.</b> Центр InterPress в Алматы пишет, что ETS Global приостановил этот экзамен в стране до 2027 года. Новости о датах он обещает с декабря 2026 по январь 2027. Мы смотрели <a href="https://www.interpress.kz/exams_centre/ets/toefl-itp/">его страницу</a> 29 декабря 2026 года. Перед оплатой спроси у своего центра.</p>
+<p>Вот что <a href="https://adilet.zan.kz/rus/docs/V1800017650">типовые правила приёма</a> говорят о самом сертификате:</p>
+<table><thead><tr><th>Куда</th><th>Что говорят правила</th></tr></thead><tbody>
+<tr><td><b>Бакалавриат, ЕНТ</b></td><td>Сертификат можно засчитать вместо предмета «Английский язык». 498 и выше это 50 баллов ЕНТ, 460–497 это 46, 433–459 это 42. Если есть и ЕНТ, и ITP, берут лучший результат</td></tr>
+<tr><td><b>Магистратура</b></td><td>Среди сертификатов по английскому, с которыми можно не сдавать блок иностранного языка, ITP нет. Там IELTS Academic и TOEFL iBT</td></tr>
+<tr><td><b>Докторантура PhD</b></td><td>Нужно не меньше 417. С сертификатом ITP сдают ещё дополнительный тест: 100 вопросов, допуск от 75 баллов</td></tr></tbody></table>
+<p>У вуза могут быть свои условия, а на некоторых сайтах остались старые цифры. Спроси приёмную комиссию, примет ли она TOEFL ITP и из какого центра.</p>
+<h2>Чем TOEFL ITP отличается от TOEFL iBT</h2>
+<table><thead><tr><th></th><th>ITP, Level 1</th><th>iBT</th></tr></thead><tbody>
+<tr><td><b>Кто проводит</b></td><td>Вузы и другие организации</td><td>ETS: в центре или дома</td></tr>
+<tr><td><b>Грамматика</b></td><td>Отдельная секция, 40 вопросов</td><td>Отдельной секции нет</td></tr>
+<tr><td><b>Writing</b></td><td>Нет</td><td>Есть</td></tr>
+<tr><td><b>Speaking</b></td><td>Отдельный тест, только с цифровой версией</td><td>Есть</td></tr>
+<tr><td><b>Время</b></td><td>115 минут</td><td>Около двух часов</td></tr>
+<tr><td><b>Баллы</b></td><td>310–677</td><td>1–6, пока рядом есть и балл 0–120</td></tr></tbody></table>
+<p>ETS пишет, что ITP не заменяет iBT. Если программа просит TOEFL iBT, готовься к нему: вот <a href="${TEST.ru}">бесплатный пробный iBT</a>.</p>
+<h2>Попробуй: 4 вопроса с ответами</h2>
+<p>В Structure ты заканчиваешь предложение, в Written Expression ищешь одну подчёркнутую часть с ошибкой.</p>
+${q('Only after the printing press was introduced ______ affordable to many people.', ['books became', 'did books become', 'books did become', 'became books'], '<b>B.</b> Если предложение начинается с Only after, в главной части порядок слов как в вопросе: did books become.')}
+${q('______ is known about the early life of William Shakespeare.', ['Little', 'Small', 'A few', 'Few'], '<b>A.</b> После пропуска стоит is, значит, нужно слово для единственного числа. Little значит «мало». Few и a few требуют are.')}
+${q('The <u>oldest</u> (A) known individual trees on Earth <u>is</u> (B) bristlecone pines, some <u>of which</u> (C) are <u>more than</u> (D) 4,000 years old.', null, '<b>B.</b> Нужно are. Подлежащее здесь trees, а не Earth, которое стоит рядом с глаголом.')}
+${q('<u>In spite</u> (A) their size, hippopotamuses <u>can run</u> (B) <u>surprisingly</u> (C) fast on <u>land</u> (D).', null, '<b>A.</b> Нужно in spite of. Без of эта фраза не работает.')}
+<p><a class="btn" href="${app('/itp/st1')}">Ещё 10 вопросов, около 6 минут</a></p>
+<h2>Как проходит пробный тест</h2>
+<ol><li>Каждая запись в Listening звучит один раз. Вопрос ты слышишь, а на экране видишь только варианты.</li><li>В Structure и Reading можно вернуться к прошлым вопросам, пока идёт время.</li><li>Можно остановиться и продолжить позже. Ответы и время сохраняются в этом браузере.</li><li>В конце видно, сколько верных в каждой секции, что подтянуть первым и почему каждый ответ такой.</li></ol>
+<p>Вопросы на английском, как на экзамене. Объяснения есть и на русском.</p>`;
+  mkdirSync('ru/toefl-itp', { recursive: true });
+  writeFileSync(`${ITP_ALT.ru.slice(1)}.html`, page({ path: ITP_ALT.ru, alt: ITP_ALT, lang: 'ru', checked: 'факты сверены с источниками, ссылки в конце', slug: 'ru-itp-practice-test', title: 'Пробный TOEFL ITP бесплатно онлайн, с ответами | 6climb', desc: 'Пройди пробный TOEFL ITP Level 1 бесплатно и без регистрации: 140 вопросов, 115 минут, Listening с озвучкой и объяснение к каждому ответу.', crumbs: [['6climb', '/ru'], ['Пробный TOEFL ITP', ITP_ALT.ru]], body, faq, published: '2026-12-29', updated: '2026-12-29', sources: src }));
 }
 
 // llms.txt (index for AI assistants, llmstxt.org) and llms-full.txt (every guide as plain text).
@@ -1306,6 +1369,7 @@ Key facts (checked against ETS on ${UPDATED}):
 - [Free TOEFL iBT 2026 practice test in Arabic (اختبار توفل تجريبي مجاني)](${SITE}${TEST.ar}): the same free test for Arabic speakers; AI corrections of Writing come with the rules in Arabic.
 - [Free TOEFL iBT 2026 practice test in Turkish (ücretsiz TOEFL deneme sınavı)](${SITE}${TEST.tr}): the same free test for Turkish speakers; AI corrections of Writing come with the rules in Turkish.
 - [Free TOEFL ITP Level 1 practice test](${SITE}${ITP}): a different exam from the iBT; 140 questions in 115 minutes, Listening with audio, Structure and Written Expression, Reading, every answer explained; free, no signup, gives correct answers and not a 310–677 score.
+- [Free TOEFL ITP Level 1 practice test in Russian](${SITE}${ITP_ALT.ru}): the same free test for Russian speakers, with what Kazakhstan's admission rules say about ITP certificates.
 - [TOEFL 2026 Reading practice test](${SITE}${SECTION_TEST.reading}): a whole adaptive Reading section, all 3 task types, a 1–6 band and every answer explained; free, no signup.
 - [TOEFL 2026 Listening practice test](${SITE}${SECTION_TEST.listening}): a whole adaptive Listening section with audio, all 4 task types, a 1–6 band and every answer explained; free, no signup.
 - [TOEFL 2026 Writing practice test](${SITE}/toefl-2026/writing-practice-test): the whole Writing section, 23 minutes, with AI feedback on the email and the discussion post; free, no signup.
@@ -1382,10 +1446,10 @@ Questions: hello@6climb.com
 `);
 
 // Sitemap
-const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, TEST.ar, TEST.tr, ITP, '/app', ...out, '/privacy'];
+const urls = ['/', '/ru', FORMAT.ru, SCALE.ru, ...ruOut, TEST.ar, TEST.tr, ITP, ITP_ALT.ru, '/app', ...out, '/privacy'];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${Object.values(SECTION_TEST).slice(0, 2).includes(u) || u === '/toefl-2026' || TASKS.some((t) => u === `/toefl-2026/${t.slug}` && practice(t)) ? PRACTICE_SETS : u === ITP ? ITP_DATE : u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
+${urls.map((u) => `  <url><loc>${SITE}${u === '/' ? '/' : u}</loc><lastmod>${Object.values(SECTION_TEST).slice(0, 2).includes(u) || u === '/toefl-2026' || TASKS.some((t) => u === `/toefl-2026/${t.slug}` && practice(t)) ? PRACTICE_SETS : u === ITP || u === ITP_ALT.ru ? '2026-12-29' : u === TEST.ar || u === TEST.tr ? LANG_PAGES : u === SCALE.en || TASKS.some((t) => u === `/toefl-2026/${t.slug}`) ? RETITLED : /^\/toefl-2026\/(speaking-practice|writing-practice-test)$/.test(u) ? SECTION_PAGES : /^\/toefl-2026\/(email-checker|ets-practice-test-score|listen-and-repeat|take-an-interview)$/.test(u) ? CHECKER : u === TEST.en ? CHECKER : u === TEST.ru || u === '/toefl-2026' || u === '/toefl-2026/write-an-email' ? '2026-12-22' : ruOut.includes(u) ? RU_TASKS : u === '/' || u.startsWith('/ru') ? RU_UPDATED : UPDATED}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-console.log(`wrote ${out.length + ruOut.length + 5} pages + pricing.md + sitemap.xml (${urls.length} urls)`);
+console.log(`wrote ${out.length + ruOut.length + 6} pages + pricing.md + sitemap.xml (${urls.length} urls)`);

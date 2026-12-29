@@ -18,7 +18,7 @@ async function open(search, language) { // a page load: the module runs again, s
 }
 const fresh = () => { for (const k in box) delete box[k]; updateSettings({ explainLang: '' }); };
 
-for (const [from, browser, want] of [['ar', 'en-US', 'ar'], ['tr', 'en-GB', 'tr'], ['ar', 'ru-RU', 'ar'], ['tr', 'tr-TR', 'tr']]) {
+for (const [from, browser, want] of [['ar', 'en-US', 'ar'], ['tr', 'en-GB', 'tr'], ['ar', 'ru-RU', 'ar'], ['tr', 'tr-TR', 'tr'], ['ru-itp', 'en-US', 'ru']]) {
   fresh();
   assert.equal((await open(`?from=${from}-practice-test`, browser))(), want, `from /${from}/, browser ${browser}`);
   assert.equal((await open('', browser))(), want, `/${from}/ is remembered on the next load`);
@@ -29,7 +29,7 @@ updateSettings({ explainLang: 'en' });
 assert.equal(lang(), 'en', 'English chosen in Settings wins at once');
 assert.equal((await open('?from=tr-practice-test', 'ru-RU'))(), 'en', 'and on the next visit from another page');
 
-for (const from of ['practice-test', 'ru-practice-test', 'ets-practice-test-score', 'xx-practice-test', 'AR-practice-test', 'ar', '__proto__', '']) {
+for (const from of ['practice-test', 'ru-practice-test', 'itp-practice-test', 'ets-practice-test-score', 'xx-practice-test', 'AR-practice-test', 'ar', '__proto__', '']) {
   fresh();
   assert.equal((await open(`?from=${from}`, 'en-US'))(), 'en', `from=${from} changes nothing`);
 }
