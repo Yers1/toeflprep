@@ -1764,4 +1764,6 @@ export default {
 "Add # days now, and the days you have left stay.": "أضف # يومًا الآن، وستبقى الأيام المتبقية لك.",
 "Add # days": "أضف # يومًا",
 "Add # days · $#": "أضف # يومًا · $#",
+"Can I get my money back?": "هل يمكنني استرداد المبلغ؟",
+"Yes, within # days of paying. Write to hello@#climb.com with the payment ID from your invoice, and we return the full price.": "نعم، خلال # أيام من الدفع. راسلنا على hello@#climb.com واذكر رقم الدفعة (payment ID) الموجود في الفاتورة، وسنعيد لك المبلغ كاملًا.",
 };

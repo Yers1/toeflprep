@@ -1764,4 +1764,6 @@ export default {
 "Add # days now, and the days you have left stay.": "Tambah # hari sekarang, dan sisa harimu tetap ada.",
 "Add # days": "Tambah # hari",
 "Add # days · $#": "Tambah # hari · $#",
+"Can I get my money back?": "Bisakah uang saya dikembalikan?",
+"Yes, within # days of paying. Write to hello@#climb.com with the payment ID from your invoice, and we return the full price.": "Bisa, dalam # hari setelah pembayaran. Kirim email ke hello@#climb.com dengan ID pembayaran (payment ID) dari invoice, dan kami kembalikan seluruh harganya.",
 };

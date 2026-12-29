@@ -1764,4 +1764,6 @@ export default {
 "Add # days now, and the days you have left stay.": "Şimdi # gün ekle, kalan günlerin de sende kalır.",
 "Add # days": "# gün ekle",
 "Add # days · $#": "# gün ekle · $#",
+"Can I get my money back?": "Paramı geri alabilir miyim?",
+"Yes, within # days of paying. Write to hello@#climb.com with the payment ID from your invoice, and we return the full price.": "Evet, ödemeden sonraki # gün içinde. Faturadaki ödeme numarasını (payment ID) hello@#climb.com adresine yaz, ücretin tamamını iade edelim.",
 };

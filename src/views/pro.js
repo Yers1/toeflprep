@@ -69,6 +69,7 @@ const LUNCH = `<style>
 </div>`;
 const FAQ = [
   ['Will it charge me again?', 'No. One payment for 30 days. Nothing renews; when it ends, the free plan stays.'],
+  ['Can I get my money back?', 'Yes, within 3 days of paying. Write to hello@6climb.com with the payment ID from your invoice, and we return the full price.'],
   ['Which cards work?', 'Visa and Mastercard from most banks, plus Apple Pay and Google Pay. Cards issued in Russia are not accepted by our payment provider.'],
   ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate against the ETS criteria, made to show your repeating mistakes. Only ETS gives official scores.'],
   ['Can I use Pro on my phone too?', 'Yes. After you pay, press “Save Pro to my Google account”, then sign in with the same account on any device; your progress comes along. No Google account? Type your Pro code on the other device.'],
