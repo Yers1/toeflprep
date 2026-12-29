@@ -1764,5 +1764,4 @@ export default {
 "Add # days now, and the days you have left stay.": "Добавь # дней сейчас: оставшиеся дни сохранятся.",
 "Add # days": "Добавить # дней",
 "Add # days · $#": "Добавить # дней · $#",
-"{} · 6climb": "{} · 6climb",
 };

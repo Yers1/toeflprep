@@ -1559,3 +1559,4 @@ html:not(.board-up) :is(.nav, .b-tools, .more, .sheet) a[href="#/leaders"] { dis
 .ets-list li > .small { white-space: nowrap; }
 /* Turkish capitals turn the English i into İ: 6CLİMB, WRİTİNG */
 html:lang(tr) :is(.eyebrow, .fc-pos, .table th, .doc-kind, .note-crit, .metrics dt, .exam-where strong, .theory-model strong, .set-group, .pro-kicker, .pro-badge) { text-transform: none; }
+.js-itp2 { margin-top: 20px; }

@@ -2,6 +2,7 @@
 // Of the first four buyers all four came back on another day before paying; of the people who never came back, none paid (Dec 2026).
 import { html, mount, $, icon } from '../core/ui.js';
 import { track } from '../core/track.js';
+import { onSeen } from './on-seen.js';
 import { translate } from '../core/i18n.js';
 
 const OFF = 'tp3:remind-off';
@@ -29,11 +30,5 @@ export function remindRow(el, to, where) {
   </div>`);
   $('.js-remind', el).addEventListener('click', () => { track('remind_clicked', { where }); setOff(); });
   $('.save-x', el).addEventListener('click', () => { track('remind_closed', { where }); setOff(); el.replaceChildren(); });
-  if (seen || !('IntersectionObserver' in window)) return;
-  setTimeout(() => new IntersectionObserver(([e], io) => { // on the screen, above the bottom menu; once per visit
-    if (!e.isIntersecting || seen) return;
-    seen = true;
-    io.disconnect();
-    track('remind_shown', { where });
-  }, { threshold: 1, rootMargin: '0px 0px -90px' }).observe(el), 1500);
+  onSeen(el, () => { if (!seen) track('remind_shown', { where }); seen = true; }); // once per visit
 }

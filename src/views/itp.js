@@ -5,6 +5,7 @@ import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
 import { mcqTemplate, mcqReview, collectMcq } from '../tasks/common.js';
 import { track } from '../core/track.js';
 import { remindRow } from './remind-row.js';
+import { onSeen } from './on-seen.js';
 import { isPro, lockScreen } from '../core/access.js';
 import { ITP_SETS, itpSet, itpData, saveRun, runKey, scoreItp, spoken, ROLE } from '../core/itp.js';
 
@@ -255,6 +256,7 @@ function run(outlet, set, query) {
   return () => { save(); over = true; quiet(); clock?.stop(); window.removeEventListener('pagehide', save); };
 }
 
+let sawOffer = false;
 function report(outlet, id) {
   const entry = itpData().done.find((d) => d.id === id);
   const set = entry && itpSet(entry.setId);
@@ -262,6 +264,8 @@ function report(outlet, id) {
   const r = scoreItp(set, entry.answers);
   const todo = ITP_SETS.filter((s) => s.id !== set.id && !itpData().done.some((d) => d.setId === s.id));
   const next = (set.kind && (todo.find((s) => s.kind === set.kind) || todo.find((s) => s.kind))) || todo[0]; // after a short set comes another short set
+  const second = itpSet('l1t2');
+  const offer = !isPro() && set !== second && next !== second; // Next stays free; the paid test is one quiet row under it
   mount(outlet, html`<section class="page">
     <header class="page-head"><h1>Your result</h1><p class="muted">${set.title}, ${fmtDate(entry.ts)}</p></header>
     <div class="test-grid">${r.sections.map((s) => html`<article class="test-card itp-score"><h2>${s.name}</h2>
@@ -269,6 +273,7 @@ function report(outlet, id) {
     <p class="small muted">This is the number of correct answers, not an ITP score. ETS turns correct answers into a score from 310 to 677 with its own table. We do not have that table, so we do not guess.</p>
     ${r.weak.length ? html`<section class="section-block"><h2>What to work on first</h2><ul class="card ets-list">${r.weak.slice(0, 6).map((w) => html`<li><strong>${r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill}</strong><span class="muted small">${w.right} of ${w.total} correct</span></li>`)}</ul></section>` : html`<p><strong>Every answer is correct.</strong></p>`}
     <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}${next.pro && !isPro() ? ' · Pro' : ''}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
+    ${offer ? html`<div class="card list js-itp2">${listRow({ href: `#/itp/${second.id}`, ic: 'tests', title: 'Practice Test 2', sub: `${total(second)} new questions, ${minutes(second.sections)} min`, value: 'Pro' })}</div>` : ''}
     <div class="js-remind-place"></div>
     <section class="section-block"><h2>Your answers</h2>${set.sections.filter((s) => entry.answers[s.id]).map((s) => {
       let n = 0;
@@ -281,6 +286,8 @@ function report(outlet, id) {
       })}</details>`;
     })}</section>
   </section>`);
+  const row = $('.js-itp2', outlet);
+  if (row) onSeen(row, () => { if (!sawOffer) track('itp_pro_seen', { set: set.id }); sawOffer = true; }); // once per visit
   const free = todo.find((s) => s.kind);
   remindRow($('.js-remind-place', outlet), free ? `/itp/${free.id}` : '/itp/' + set.id, 'itp');
 }

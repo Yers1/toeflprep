@@ -1764,5 +1764,4 @@ export default {
 "Add # days now, and the days you have left stay.": "Tambah # hari sekarang, dan sisa harimu tetap ada.",
 "Add # days": "Tambah # hari",
 "Add # days · $#": "Tambah # hari · $#",
-"{} · 6climb": "{} · 6climb",
 };

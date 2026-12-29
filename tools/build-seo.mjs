@@ -1291,10 +1291,10 @@ ${samples.map(pick).join('\n')}
   writeFileSync(`${ITP.slice(1)}.html`, page({ path: ITP, alt: ITP_ALT, slug: 'itp-practice-test', title: 'Free TOEFL ITP Practice Test with Answers (Level 1) | 6climb', desc: 'Take a free TOEFL ITP Level 1 practice test online: 140 questions, 115 minutes, Listening with audio, and an explanation for every answer. No signup.', crumbs: [['6climb', '/'], ['TOEFL ITP practice test', ITP]], body, faq, published: ITP_DATE, updated: '2026-12-29', sources: src }));
 }
 
-// The same test for Russian speakers. Admission rules read on adilet.zan.kz, the pause on interpress.kz, both on 29 Dec 2026.
-// When InterPress announces dates, change the first paragraph under "Где в Казахстане" the same day.
+// The same test for Russian speakers. Admission rules read on adilet.zan.kz, dates on bilim.egi.edu.kz, the pause on interpress.kz, all on 29 Dec 2026.
+// Look at both centres again on 5 and 12 Jan 2027 and change the first paragraph under "Где в Казахстане" the same day.
 {
-  const src = ['https://www.ets.org/toefl/itp/test-content.html', 'https://www.ets.org/toefl/itp/scoring.html', 'https://www.ets.org/toefl/itp/about.html', 'https://www.ets.org/content/dam/ets-org/pdfs/toefl-itp-test-taker-handbook.pdf', 'https://adilet.zan.kz/rus/docs/V1800017650', 'https://www.interpress.kz/exams_centre/ets/toefl-itp/'];
+  const src = ['https://www.ets.org/toefl/itp/test-content.html', 'https://www.ets.org/toefl/itp/scoring.html', 'https://www.ets.org/toefl/itp/about.html', 'https://www.ets.org/content/dam/ets-org/pdfs/toefl-itp-test-taker-handbook.pdf', 'https://adilet.zan.kz/rus/docs/V1800017650', 'https://www.interpress.kz/exams_centre/ets/toefl-itp/', 'https://bilim.egi.edu.kz/languages'];
   const app = (hash) => `/app?from=ru-itp-practice-test#${hash}`;
   const q = (text, choices, answer) => `<p lang="en"><b>${text}</b></p>
 ${choices ? `<ul lang="en">${choices.map((c, i) => `<li>${'ABCD'[i]}. ${c}</li>`).join('')}</ul>` : ''}<details><summary>Показать ответ</summary><p>${answer}</p></details>`;
@@ -1322,7 +1322,7 @@ ${choices ? `<ul lang="en">${choices.map((c, i) => `<li>${'ABCD'[i]}. ${c}</li>`
 <tr><td><b>Всего</b></td><td>140</td><td>115&nbsp;мин</td><td>310–677</td></tr></tbody></table>
 <p>Есть и Level 2, он легче и короче: 95 вопросов, 70 минут, от 200 до 500 баллов. Наш тест для Level 1.</p>
 <h2>Где в Казахстане нужен TOEFL ITP</h2>
-<p><b>Сначала главное: сейчас сдать ITP в Казахстане, похоже, нельзя.</b> Центр InterPress в Алматы пишет, что ETS Global приостановил этот экзамен в стране до 2027 года. Новости о датах он обещает с декабря 2026 по январь 2027. Мы смотрели <a href="https://www.interpress.kz/exams_centre/ets/toefl-itp/">его страницу</a> 29 декабря 2026 года. Перед оплатой спроси у своего центра.</p>
+<p><b>Сначала главное: даты в Казахстане есть, но центры пишут разное.</b> Евразийский гуманитарный институт в Астане <a href="https://bilim.egi.edu.kz/languages">объявил экзамены</a> на 16 января, 13 февраля и 13 марта 2027 года, цена 75 000 тенге. Центр InterPress в Алматы <a href="https://www.interpress.kz/exams_centre/ets/toefl-itp/">пишет</a>, что ETS Global приостановил этот экзамен в стране до 2027 года. Обе страницы мы смотрели 29 декабря 2026 года. До оплаты спроси у центра, состоится ли экзамен в твой день.</p>
 <p>Вот что <a href="https://adilet.zan.kz/rus/docs/V1800017650">типовые правила приёма</a> говорят о самом сертификате:</p>
 <table><thead><tr><th>Куда</th><th>Что говорят правила</th></tr></thead><tbody>
 <tr><td><b>Бакалавриат, ЕНТ</b></td><td>Сертификат можно засчитать вместо предмета «Английский язык». 498 и выше это 50 баллов ЕНТ, 460–497 это 46, 433–459 это 42. Если есть и ЕНТ, и ITP, берут лучший результат</td></tr>
