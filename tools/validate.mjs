@@ -358,6 +358,7 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
 // ---- TOEFL ITP Level 1 (its own sections, no iBT bands) ---------------------
 {
   const { ITP_SETS, scoreItp, spoken, ROLE } = await import('../src/core/itp.js');
+  const { weakSet } = await import('../src/views/itp-weak.js');
   const { clipKey } = await import('../src/core/audio.js');
   const recorded = new Set(JSON.parse(readFileSync('audio/manifest.json', 'utf8')).clips);
   const full = ITP_SETS[0].sections.map((s) => `${s.id} ${s.total}/${s.minutes}`).join();
@@ -387,7 +388,17 @@ check(slips('I came late. then I walked.').includes('capital'), 'lowercase sente
     check(all.sections.every((s) => s.correct === s.total) && !all.weak.length, `ITP ${set.id}: right answers must give a full result`);
     const none = scoreItp(set, Object.fromEntries(set.sections.map((s) => [s.id, Array(s.total).fill(null)])));
     check(none.sections.every((s) => s.correct === 0) && none.weak.length > 0, `ITP ${set.id}: empty answers must give 0`);
+    // a weak place opens a free set that has it: a new one first, then the one done longest ago
+    for (const w of none.weak) {
+      const go = weakSet(w, []);
+      if (!go) continue;
+      check(!go.pro && go.sections[0].id === w.section && go.sections[0].screens.some((x) => x.questions.some((q) => q.skill === w.skill)), `ITP weak place ${w.skill}: wrong set ${go.id}`);
+      const same = ITP_SETS.filter((s) => s.kind && s.sections[0].id === w.section && s.sections[0].screens.some((x) => x.questions.some((q) => q.skill === w.skill)));
+      check(same.length < 2 || weakSet(w, [{ setId: go.id, ts: 9 }]).id !== go.id, `ITP weak place ${w.skill}: a done set came before a new one`);
+      check(weakSet(w, same.map((s, i) => ({ setId: s.id, ts: 9 - i }))).id === same.at(-1).id, `ITP weak place ${w.skill}: not the oldest set`);
+    }
   }
+  check(ITP_SETS[0].sections.every((s) => scoreItp(ITP_SETS[0], { [s.id]: Array(s.total).fill(null) }).weak.slice(0, 6).every((w) => weakSet(w, []))), 'ITP: a main weak place has no set to practise');
 }
 
 // ---- scoring calibration --------------------------------------------------

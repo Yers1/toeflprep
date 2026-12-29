@@ -1,4 +1,5 @@
 // TOEFL ITP Level 1: list of sets, the test itself, and the result with every answer explained.
+import { weakRows, weakSeen } from './itp-weak.js';
 import { html, mount, $, on, fmtDate, confirmDialog, uid, pct, dial, listRow, examSwitch } from '../core/ui.js';
 import { speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
 import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
@@ -19,7 +20,8 @@ const shown = (questions, blind) => questions.map((q) => ({ ...q, q: blind ? 'Ch
 export default function itp(outlet, params, query = {}) {
   if (params.report) return report(outlet, params.report);
   if (params.id) return run(outlet, itpSet(params.id), query);
-  return hub(outlet);
+  hub(outlet);
+  return weakSeen(outlet, 'home');
 }
 
 // Icon and colour of each section; the grammar section borrows the pen of Writing.
@@ -46,7 +48,7 @@ function hub(outlet) {
   const taken = Object.values(latest).filter(Boolean);
   const sum = (list, k) => list.reduce((n, s) => n + s[k], 0);
   const share = taken.length === 3 ? pct(sum(taken, 'correct'), sum(taken, 'total')) : null;
-  const weak = results[0]?.r.weak.slice(0, 3) || [];
+  const weak = weakRows(results[0]?.r.weak || [], 3, (w) => w.skill);
   const value = (s) => (s ? `${s.correct} of ${s.total}` : undefined);
   // One row for each part of the test; it opens the first set that is not done yet.
   const parts = PARTS.map(([kind, title, sub]) => {
@@ -84,7 +86,7 @@ function hub(outlet) {
         </section>
         ${results.length ? html`<section class="home-col">
           ${weak.length ? html`<div><h2>What to work on first</h2>
-            <div class="card list">${weak.map((w) => listRow({ href: `#/itp/report/${results[0].d.id}`, ic: LOOK[w.section], title: w.skill, sub: `${w.right} of ${w.total} correct in your last test`, cls: `sec-${LOOK[w.section]}` }))}</div></div>` : ''}
+            <div class="card list">${weak}</div></div>` : ''}
           <div><h2>Your results</h2>
             <div class="card list">${results.slice(0, 5).map(({ d, set, r }) => listRow({ href: `#/itp/report/${d.id}`, ic: 'tests', title: set.kind || set.pro ? set.title : set !== test ? `Grammar set ${sets.indexOf(set) + 1}` : r.sections.length === 3 ? 'Full practice test' : r.sections.map(short).join(', '), sub: fmtDate(d.ts), value: `${sum(r.sections, 'correct')} of ${sum(r.sections, 'total')}` }))}</div></div>
         </section>` : ''}
@@ -135,7 +137,7 @@ function run(outlet, set, query) {
     </div></section>`);
     $('.js-start', outlet).addEventListener('click', () => {
       unlockAudio();
-      if (st.left == null) { st.left = s.minutes * 60; st.answers[s.id] = Array(s.total).fill(null); track('itp_started', { set: set.id, section: s.id }); }
+      if (st.left == null) { st.left = s.minutes * 60; st.answers[s.id] = Array(s.total).fill(null); track('itp_started', { set: set.id, section: s.id, from: query.from }); }
       frame();
       clock = new Countdown(st.left, { onTick: (l) => { const t = $('.js-timer', outlet); if (t) timerPill(t, l, s.minutes * 60); }, onEnd: endSection });
       clock.start();
@@ -264,12 +266,13 @@ function report(outlet, id) {
   const next = (set.kind && (todo.find((s) => s.kind === set.kind) || todo.find((s) => s.kind))) || todo[0]; // after a short set comes another short set
   const second = itpSet('l1t2');
   const offer = !isPro() && set !== second && next !== second; // Next stays free; the paid test is one quiet row under it
+  const weak = weakRows(r.weak, 6, (w) => (r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill));
   mount(outlet, html`<section class="page">
     <header class="page-head"><h1>Your result</h1><p class="muted">${set.title}, ${fmtDate(entry.ts)}</p></header>
     <div class="test-grid">${r.sections.map((s) => html`<article class="test-card itp-score"><h2>${s.name}</h2>
       <p class="itp-num">${s.correct}<small> of ${s.total}</small></p><div class="meter"><span style="width:${pct(s.correct, s.total)}%"></span></div></article>`)}</div>
     <p class="small muted">This is the number of correct answers, not an ITP score. ETS turns correct answers into a score from 310 to 677 with its own table. We do not have that table, so we do not guess.</p>
-    ${r.weak.length ? html`<section class="section-block"><h2>What to work on first</h2><ul class="card ets-list">${r.weak.slice(0, 6).map((w) => html`<li><strong>${r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill}</strong><span class="muted small">${w.right} of ${w.total} correct</span></li>`)}</ul></section>` : html`<p><strong>Every answer is correct.</strong></p>`}
+    ${r.weak.length ? weak.length ? html`<section class="section-block"><h2>What to work on first</h2><div class="card list">${weak}</div></section>` : '' : html`<p><strong>Every answer is correct.</strong></p>`}
     <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}${next.pro && !isPro() ? ' · Pro' : ''}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
     ${offer ? html`<div class="card list js-itp2">${listRow({ href: `#/itp/${second.id}`, ic: 'tests', title: 'Practice Test 2', sub: `${total(second)} new questions, ${minutes(second.sections)} min`, value: 'Pro' })}</div>` : ''}
     ${againNote(Object.values(entry.answers).flat().filter((v) => v != null).length > r.sections.reduce((n, s) => n + s.correct, 0))}
@@ -285,6 +288,7 @@ function report(outlet, id) {
       })}</details>`;
     })}</section>
   </section>`);
+  weakSeen(outlet, 'result');
   const row = $('.js-itp2', outlet);
   if (row) onSeen(row, () => { if (!sawOffer) track('itp_pro_seen', { set: set.id }); sawOffer = true; }); // once per visit
   const free = todo.find((s) => s.kind);
