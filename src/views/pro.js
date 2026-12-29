@@ -3,7 +3,7 @@
 // code (TP-…) turns Pro on here; a discount code goes to
 // the Dodo checkout.
 import { html, raw, mount, $, toast } from '../core/ui.js';
-import { aiQuota, proCode, FREE_AI_PER_WEEK } from '../core/store.js';
+import { aiQuota, attempts, proCode, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
@@ -143,7 +143,9 @@ export default async function proView(outlet, params, query) {
   // Pro is new here: one next step instead of the price page. On a phone the old message sat under
   // the bottom menu, and none of the 3 browsers with a code did a task after it (Dec 2026).
   if (on) {
-    const task = wanted();
+    // No task from the paywall: the one practised last. A buyer who only did Speaking was told to
+    // write an email and started nothing (29 Dec 2026).
+    const task = wanted() || attempts().find((a) => TASKS[a.task])?.task;
     const bought = await taskOffer(task);
     mount(outlet, html`
       <section class="page narrow">
@@ -172,6 +174,7 @@ export default async function proView(outlet, params, query) {
     [`Mock test ${FREE_TESTS} and answer sheets for all ${OFFICIAL_TESTS.length} ETS tests`, true],
     [`First ${FREE_MODULES} modules of the writing course`, true],
     [`${FREE_AI_PER_WEEK} AI checks a week`, true],
+    ['Error tracker and Listening Drill', true],
     ['Mock tests 2 and 3', false],
     ['Unlimited AI checks', false],
   ];
@@ -181,7 +184,6 @@ export default async function proView(outlet, params, query) {
     'TOEFL ITP Practice Test 2: 140 questions',
     `All ${ALL_MODULES} modules of the writing course`,
     'Unlimited AI checks with corrections',
-    'Error tracker and Listening Drill',
     ...(boardUp() ? ['Eight balloon designs for the Leaders page'] : []),
     'Nothing renews: it ends after 30 days',
   ];
