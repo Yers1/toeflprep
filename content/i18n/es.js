@@ -1741,7 +1741,7 @@ export default {
 "Listening review": "Revisión de Listening",
 "Writing review": "Revisión de Writing",
 "Speaking review": "Revisión de Speaking",
-"{} is ready for you": "{}: ya puedes empezar",
+"{} is ready for you": "{} se abre con Pro",
 "{} is part of Pro": "{}: parte de Pro",
 "Start the full test · # min": "Empezar simulacro completo · # min",
 "Attempts, tests, plan and settings in this browser": "Intentos, simulacros, plan y ajustes en este navegador",
@@ -1756,5 +1756,6 @@ export default {
 "# times": "# veces",
 "twice": "dos veces",
 "# task types": "tipos de tareas: #",
+"sections done": "secciones hechas",
 "{} · 6climb": "{} · 6climb",
 };

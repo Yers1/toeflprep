@@ -1741,7 +1741,7 @@ export default {
 "Listening review": "Разбор Listening",
 "Writing review": "Разбор Writing",
 "Speaking review": "Разбор Speaking",
-"{} is ready for you": "{}: можно начинать",
+"{} is ready for you": "{} откроется с Pro",
 "{} is part of Pro": "{}: входит в Pro",
 "Start the full test · # min": "Начать полный тест · # мин",
 "Attempts, tests, plan and settings in this browser": "Попытки, тесты, план и настройки в этом браузере",
@@ -1756,5 +1756,6 @@ export default {
 "# times": "раз: #",
 "twice": "два раза",
 "# task types": "типов заданий: #",
+"sections done": "секций пройдено",
 "{} · 6climb": "{} · 6climb",
 };

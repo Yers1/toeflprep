@@ -60,7 +60,7 @@ function aiCard(own) {
   const fix = own || { original: 'He gave me many advices.', corrected: 'He gave me a lot of advice.' };
   return html`<section class="card ai-card" data-block="ai">
     <h2>${own ? 'A mistake from your writing' : 'See what to fix in your writing'}</h2>
-    <p class="ai-fix"><del>${fix.original}</del><ins>${fix.corrected}</ins></p>
+    <p class="ai-fix"><del dir="ltr">${fix.original}</del><ins dir="ltr">${fix.corrected}</ins></p>
     <p>${own ? 'Write a new email and check that it is gone.' : 'Write one email in 7 minutes. AI marks the mistakes and shows how to fix them.'}</p>
     <a class="btn btn-primary" href="#/practice/writing_email">Write an email</a>
     <small>${pro ? 'Unlimited AI checks with your Pro' : left ? `${left} free AI check${left === 1 ? '' : 's'} left this week` : `${FREE_AI_PER_WEEK} new free AI checks on Monday`}</small></section>`;

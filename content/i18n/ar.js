@@ -1741,7 +1741,7 @@ export default {
 "Listening review": "مراجعة Listening",
 "Writing review": "مراجعة Writing",
 "Speaking review": "مراجعة Speaking",
-"{} is ready for you": "جاهز لك: {}",
+"{} is ready for you": "يُفتح مع Pro: {}",
 "{} is part of Pro": "{}: ضمن Pro",
 "Start the full test · # min": "بدء الاختبار الكامل · # د",
 "Attempts, tests, plan and settings in this browser": "المحاولات والاختبارات والخطة والإعدادات في هذا المتصفح",
@@ -1756,5 +1756,6 @@ export default {
 "# times": "عدد المرات: #",
 "twice": "مرتان",
 "# task types": "أنواع المهام: #",
+"sections done": "أقسام مكتملة",
 "{} · 6climb": "{} · 6climb",
 };

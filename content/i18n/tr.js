@@ -1741,7 +1741,7 @@ export default {
 "Listening review": "Listening incelemesi",
 "Writing review": "Writing incelemesi",
 "Speaking review": "Speaking incelemesi",
-"{} is ready for you": "{} senin için hazır",
+"{} is ready for you": "{} Pro ile açılır",
 "{} is part of Pro": "{} Pro’ya dâhil",
 "Start the full test · # min": "Tam sınava başla · # dk",
 "Attempts, tests, plan and settings in this browser": "Bu tarayıcıdaki çözümler, sınavlar, plan ve ayarlar",
@@ -1756,5 +1756,6 @@ export default {
 "# times": "# kez",
 "twice": "iki kez",
 "# task types": "# görev türü",
+"sections done": "bölüm tamamlandı",
 "{} · 6climb": "{} · 6climb",
 };

@@ -204,6 +204,7 @@ html { scroll-padding-top: calc(var(--bar-h) + 12px); }
   .pro-top { position: absolute; z-index: 6; top: 28px; inset-inline-end: max(32px, calc((100% - 1180px) / 2 + 32px)); min-height: 44px; padding-inline: 1.25rem; }
   .shell-main .page { padding-top: 28px; }
   .head, .page-head { padding-inline-end: 116px; } /* room for Get Pro */
+  html:not([lang="en"]) :is(.head, .page-head) { padding-inline-end: 168px; } /* the button is longer in other languages */
 }
 @media (max-width: 920px) {
   :root { --dock-h: 92px; }

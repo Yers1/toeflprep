@@ -23,10 +23,10 @@ export default function snowOn(page) {
     });
     // the snowman stands in the free place of the header, never on a button: between the title and the switch, on a phone above the switch
     const box = (q) => page.querySelector(q)?.getBoundingClientRect(), sw = box('.exam-switch'), h1 = page.querySelector('h1'), pill = box('.head-pill');
-    const text = document.createRange(); text.selectNodeContents(h1); const end = text.getBoundingClientRect().right;
+    const text = document.createRange(); text.selectNodeContents(h1); const title = text.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
     const under = sw && sw.top > h1.getBoundingClientRect().bottom - 8, floor = under ? sw.top : R.top + Math.min(...caps.map((c) => c.y));
-    const left = under ? sw.right - 96 : end + 6, right = under ? sw.right : sw ? sw.left : R.right;
-    man.hidden = !caps.length || right - left < man.offsetWidth || (under && pill?.width > 0 && pill.right > left && pill.top < floor);
+    const left = under ? (rtl ? sw.left : sw.right - 96) : rtl ? (sw ? sw.right : R.left) : title.right + 6, right = under ? (rtl ? sw.left + 96 : sw.right) : rtl ? title.left - 6 : sw ? sw.left : R.right;
+    man.hidden = !caps.length || right - left < man.offsetWidth || (under && pill?.width > 0 && pill.right > left && pill.left < right && pill.top < floor);
     man.style.top = `${floor - R.top - man.offsetHeight}px`; man.style.left = `${left - R.left + (right - left - man.offsetWidth) / 2}px`;
     draw();
   }

@@ -1741,7 +1741,7 @@ export default {
 "Listening review": "Ulasan Listening",
 "Writing review": "Ulasan Writing",
 "Speaking review": "Ulasan Speaking",
-"{} is ready for you": "{} sudah siap untukmu",
+"{} is ready for you": "{} terbuka dengan Pro",
 "{} is part of Pro": "{} termasuk dalam Pro",
 "Start the full test · # min": "Mulai tes lengkap · # menit",
 "Attempts, tests, plan and settings in this browser": "Percobaan, tes, rencana, dan pengaturan di browser ini",
@@ -1756,5 +1756,6 @@ export default {
 "# times": "# kali",
 "twice": "dua kali",
 "# task types": "# jenis soal",
+"sections done": "bagian selesai",
 "{} · 6climb": "{} · 6climb",
 };
