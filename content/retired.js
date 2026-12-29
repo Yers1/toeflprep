@@ -2,7 +2,7 @@
 import ets from './bank/ets_writing.js';
 
 // Rewritten under the same id on this date: an attempt made earlier shows the text the learner answered.
-export const REWRITTEN = Date.parse('2026-12-28T22:11Z');
+export const REWRITTEN = Date.parse('2026-12-29T09:00Z');
 const before = {
  "listening_academic": [
   {

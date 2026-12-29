@@ -318,7 +318,7 @@ export default function testRunner(outlet, { id }, query) {
   function runProductive(block) {
     return new Promise((resolve) => {
       const task = TASKS[block.task];
-      where.textContent = `${SECTIONS[task.section].name} · ${task.name}`;
+      where.innerHTML = `<span class="not-phone">${SECTIONS[task.section].name} · </span>${task.name}`; // the name alone fits a phone next to the clock
       countEl.textContent = '';
       const speaking = task.section === 'speaking';
       timerEl.hidden = speaking;
