@@ -4,6 +4,7 @@
     "supabase-keepalive": { "schedule": "0 4 * * *", "path": "/api/keepalive", "requestMethod": "GET" }
   },
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "www.6climb.com" }], "destination": "https://6climb.com/", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.6climb.com" }], "destination": "https://6climb.com/:path*", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "toeflprep-omega.vercel.app" }], "destination": "https://6climb.com/:path*", "permanent": true },
     { "source": "/src/views/:path*", "destination": "/src/old-tab.js", "permanent": false },
