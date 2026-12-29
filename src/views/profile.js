@@ -13,7 +13,7 @@ import signInWindow from './sign-in.js';
 
 const WEEKS = 13; // about 3 months
 const level = (n) => (n === undefined ? 0 : n === 0 ? 1 : n < 3 ? 2 : n < 6 ? 3 : 4);
-const fmt = (day, opts) => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', opts);
+const fmt = (day, opts) => new Date(`${day}T12:00:00`).toLocaleDateString(document.documentElement.lang, opts);
 const nice = (day) => fmt(day, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 

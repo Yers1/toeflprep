@@ -48,7 +48,7 @@ function dayCell(p, day, today) {
   const isToday = day.date === today;
   const past = day.date < today;
   const d = new Date(`${day.date}T12:00:00`);
-  const label = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  const label = d.toLocaleDateString(document.documentElement.lang, { weekday: 'short', day: 'numeric', month: 'short' });
   if (day.rest) return html`<div class="day rest ${isToday ? 'today' : ''}"><p class="day-label">${label}</p><p class="muted small">Rest</p></div>`;
   const doneCount = day.items.filter((_, i) => itemDone(p, day, i)).length;
   const mins = day.items.reduce((s, x) => s + (x.minutes || 0), 0);

@@ -47,7 +47,7 @@ const payload = (event, props) => JSON.stringify({
   api_key: KEY,
   event,
   distinct_id: uid(),
-  properties: { ...source(), ...props, $current_url: location.href.replace(/([?&]pro=)TP-[^&]*/, '$1TP-hidden'), $process_person_profile: false },
+  properties: { ...source(), lang: globalThis.document?.documentElement.lang, ...props, $current_url: location.href.replace(/([?&]pro=)TP-[^&]*/, '$1TP-hidden'), $process_person_profile: false },
 });
 
 export function track(event, props = {}) {

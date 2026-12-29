@@ -61,6 +61,8 @@ export const EXPLAIN = {
   ru: ['Русский', 'a Russian/Kazakh speaker', 'simple Russian'],
   ar: ['العربية', 'an Arabic speaker', 'simple Modern Standard Arabic'],
   tr: ['Türkçe', 'a Turkish speaker', 'simple Turkish'],
+  es: ['Español', 'a Spanish speaker', 'simple Latin American Spanish'],
+  id: ['Bahasa Indonesia', 'an Indonesian speaker', 'simple Indonesian'],
 };
 
 export function buildPrompt({ task, item, response, metrics, lang }) {

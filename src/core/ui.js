@@ -53,7 +53,7 @@ export function fmtClock(seconds) {
 }
 
 export function fmtDate(ts) {
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(ts).toLocaleDateString(document.documentElement.lang, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export function fmtDateTime(ts) {

@@ -3,6 +3,7 @@
 import { html, mount, $, $$, shuffle } from '../core/ui.js';
 import { cardState, gradeCard, customCards, addCustomCard } from '../core/store.js';
 import { speak, support } from '../core/audio.js';
+import { explainLang } from '../core/ai.js';
 import { VOCAB, DECKS } from '../../content/vocab.js';
 
 const NEW_PER_SESSION = 10;
@@ -60,6 +61,7 @@ function showDecks(outlet) {
       <div class="deck-grid section-block">
         ${DECKS.map((d) => {
           const s = deckStats(d.id);
+          if (['articles', 'phrases'].includes(d.id) && explainLang() !== 'ru' && !s.learned) return ''; // written in Russian
           return html`<a class="feature deck-card" href="#/flashcards?deck=${d.id}">
             <h3>${d.name}</h3>
             <p>${d.blurb}</p>

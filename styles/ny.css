@@ -6,7 +6,7 @@
 .ny .hero { margin-top: -90px; padding-top: 90px; background: #2f5185; --ink: #fff; --text: #f1f6fd; --muted: #dbe7f7; --reading: #b5d2ff; --listening: #d9c9ff; --writing: #ffcf9c; --speaking: #ffb8cf; }
 .ny .hero::before, .ny .hero .score { display: none; }
 .ny-glass { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-.ny .hero-inner { position: relative; pointer-events: none; align-items: flex-start; justify-content: flex-end; text-align: left; min-height: clamp(520px, 100svh - 250px, 760px); }
+.ny .hero-inner { position: relative; pointer-events: none; align-items: flex-start; justify-content: flex-end; text-align: start; min-height: clamp(520px, 100svh - 250px, 760px); }
 .ny .hero-inner a { pointer-events: auto; } .ny .hero-actions { justify-content: flex-start; }
 .ny .hero .lead { max-width: 40rem; font-weight: 600; } .ny .hero .fine { font-weight: 600; }
 .ny .hero .btn { --ink: #031f42; --navy: #031f42; } .ny .hero .btn-ghost { background: #fff; color: #031f42; }
@@ -36,6 +36,6 @@ html.ny[data-theme=light]:has(.page.home) { background: #b9d3ee; --muted: #40526
 /* a Santa hat on the profile picture */
 .ny .nav-me, .ny .card.me { position: relative; }
 .ny .nav-me::after, .ny .card.me::after { content: ''; position: absolute; pointer-events: none; aspect-ratio: 64 / 48; background: url(/assets/ny/hat.svg) center / contain no-repeat; transform: rotate(14deg); }
-@media (min-width: 901px) { .ny .nav-me::after { width: 34px; left: 27px; top: 0; } }
+@media (min-width: 901px) { .ny .nav-me::after { width: 34px; inset-inline-start: 27px; top: 0; } }
 @media (max-width: 900px) { .ny .nav-me::after { display: none; } }
-.ny .card.me::after { width: 46px; left: 40px; top: 2px; }
+.ny .card.me::after { width: 46px; inset-inline-start: 40px; top: 2px; }

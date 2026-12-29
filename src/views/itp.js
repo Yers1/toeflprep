@@ -4,6 +4,7 @@ import { speakScript, stopSpeaking, unlockAudio, wait } from '../core/audio.js';
 import { Countdown, timerPill, hideTimeButton } from '../core/timer.js';
 import { mcqTemplate, mcqReview, collectMcq } from '../tasks/common.js';
 import { track } from '../core/track.js';
+import { isPro, lockScreen } from '../core/access.js';
 import { ITP_SETS, itpSet, itpData, saveRun, runKey, scoreItp, spoken, ROLE } from '../core/itp.js';
 
 const LETTERS = 'ABCD';
@@ -39,7 +40,8 @@ const short = (s) => s.name.replace(' Comprehension', '');
 function hub(outlet) {
   const { runs, done } = itpData();
   const [test, ...rest] = ITP_SETS;
-  const sets = rest.filter((s) => !s.kind);
+  const sets = rest.filter((s) => !s.kind && !s.pro);
+  const second = rest.find((s) => s.pro);
   const open = Object.values(runs).filter((r) => itpSet(r.setId));
   const results = done.map((d) => ({ d, set: itpSet(d.setId), r: scoreItp(itpSet(d.setId), d.answers) }));
   const latest = Object.fromEntries(test.sections.map((s) => [s.id, results.filter((x) => x.set === test).flatMap((x) => x.r.sections).find((x) => x.id === s.id)]));
@@ -75,6 +77,9 @@ function hub(outlet) {
         <section class="home-col">
           <div><h2>Full sections with a timer</h2>
             <div class="card list">${test.sections.map((s) => listRow({ href: sectionHref(s.id), ic: LOOK[s.id], title: short(s), sub: `${s.total} questions, ${s.minutes} min`, value: value(latest[s.id]), cls: `sec-${LOOK[s.id]}` }))}</div></div>
+          <div><h2>One more full test</h2>
+            <div class="card list">${listRow({ href: `#/itp/${second.id}`, ic: 'tests', title: 'Practice Test 2', sub: `${total(second)} new questions, ${minutes(second.sections)} min`, value: isPro() ? '' : 'Pro' })}
+              ${second.sections.map((s) => listRow({ href: `#/itp/${second.id}?section=${s.id}`, ic: LOOK[s.id], title: short(s), sub: `${s.total} questions, ${s.minutes} min`, value: isPro() ? '' : 'Pro', cls: `sec-${LOOK[s.id]}` }))}</div></div>
           <div><h2>Mixed grammar sets</h2>
             <div class="card list">${sets.map((s, i) => listRow({ href: `#/itp/${s.id}`, ic: 'writing', title: `Grammar set ${i + 1}`, sub: `${total(s)} questions, ${minutes(s.sections)} min, a rule for every answer`, value: value(results.find((x) => x.set === s)?.r.sections[0]), cls: 'sec-writing' }))}</div></div>
         </section>
@@ -82,7 +87,7 @@ function hub(outlet) {
           ${weak.length ? html`<div><h2>What to work on first</h2>
             <div class="card list">${weak.map((w) => listRow({ href: `#/itp/report/${results[0].d.id}`, ic: LOOK[w.section], title: w.skill, sub: `${w.right} of ${w.total} correct in your last test`, cls: `sec-${LOOK[w.section]}` }))}</div></div>` : ''}
           <div><h2>Your results</h2>
-            <div class="card list">${results.slice(0, 5).map(({ d, set, r }) => listRow({ href: `#/itp/report/${d.id}`, ic: 'tests', title: set.kind ? set.title : set !== test ? `Grammar set ${sets.indexOf(set) + 1}` : r.sections.length === 3 ? 'Full practice test' : r.sections.map(short).join(', '), sub: fmtDate(d.ts), value: `${sum(r.sections, 'correct')} of ${sum(r.sections, 'total')}` }))}</div></div>
+            <div class="card list">${results.slice(0, 5).map(({ d, set, r }) => listRow({ href: `#/itp/report/${d.id}`, ic: 'tests', title: set.kind || set.pro ? set.title : set !== test ? `Grammar set ${sets.indexOf(set) + 1}` : r.sections.length === 3 ? 'Full practice test' : r.sections.map(short).join(', '), sub: fmtDate(d.ts), value: `${sum(r.sections, 'correct')} of ${sum(r.sections, 'total')}` }))}</div></div>
         </section>` : ''}
         <section class="card itp-which ${results.length ? '' : 'is-wide'}"><h2>ITP or iBT?</h2>
           <p>Take the test that your school or program names. ETS says that the ITP does not replace the iBT.</p>
@@ -97,6 +102,7 @@ function hub(outlet) {
 
 function run(outlet, set, query) {
   if (!set) { mount(outlet, html`<section class="page"><h1>Test not found</h1><p><a href="#/itp">Back to TOEFL ITP</a></p></section>`); return undefined; }
+  if (set.pro && !isPro()) { mount(outlet, lockScreen('ITP Practice Test 2', '#/itp', `${total(set)} new questions in all 3 sections, ${minutes(set.sections)} minutes, with a reason for every answer.`)); return undefined; }
   const only = query.section || '';
   const key = runKey(set.id, only);
   const sections = set.sections.filter((s) => !only || s.id === only);
@@ -261,7 +267,7 @@ function report(outlet, id) {
       <p class="itp-num">${s.correct}<small> of ${s.total}</small></p><div class="meter"><span style="width:${pct(s.correct, s.total)}%"></span></div></article>`)}</div>
     <p class="small muted">This is the number of correct answers, not an ITP score. ETS turns correct answers into a score from 310 to 677 with its own table. We do not have that table, so we do not guess.</p>
     ${r.weak.length ? html`<section class="section-block"><h2>What to work on first</h2><ul class="card ets-list">${r.weak.slice(0, 6).map((w) => html`<li><strong>${r.sections.length > 1 ? `${r.sections.find((s) => s.id === w.section).name.split(' ')[0]}: ${w.skill.toLowerCase()}` : w.skill}</strong><span class="muted small">${w.right} of ${w.total} correct</span></li>`)}</ul></section>` : html`<p><strong>Every answer is correct.</strong></p>`}
-    <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
+    <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}${next.pro && !isPro() ? ' · Pro' : ''}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
     <section class="section-block"><h2>Your answers</h2>${set.sections.filter((s) => entry.answers[s.id]).map((s) => {
       let n = 0;
       return html`<details class="card itp-review" ${r.sections.length === 1 ? 'open' : ''}><summary>${s.name}</summary>${s.screens.map((x) => {

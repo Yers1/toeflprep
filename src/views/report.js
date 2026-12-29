@@ -112,7 +112,7 @@ export default async function report(outlet, { id }) {
 
     mount(outlet, html`
       <section class="page report">
-        <header class="head"><div><h1>${attempt.title}</h1><p class="muted">${new Date(attempt.ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}${minutes ? `, ${minutes} min` : ''}</p></div>${share}</header>
+        <header class="head"><div><h1>${attempt.title}</h1><p class="muted">${new Date(attempt.ts).toLocaleDateString(document.documentElement.lang, { month: 'short', day: 'numeric' })}${minutes ? `, ${minutes} min` : ''}</p></div>${share}</header>
         <div class="duo ${done.length ? 'has-checked' : ''}">
           ${mainDial(bands, foot, only)}
           <div class="duo-left">

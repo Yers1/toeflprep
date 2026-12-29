@@ -44,7 +44,7 @@ const EXAMPLE = html`<figure class="pro-example"><figcaption>Example: AI check o
 // (sources: assets/social/burger-price/README.md, Dec 2026).
 // The styles travel with the markup: a tab opened before this release gets this file but keeps its old app.css.
 const LUNCH = `<style>
-.pro-lunch { flex: 1 1 380px; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; color: #031f42; padding-top: 34px; }
+.pro-lunch { flex: 1 1 380px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; color: #031f42; padding-top: 34px; }
 .pro-lunch p { color: inherit; font-size: 1rem; line-height: 1.35; max-width: none; }
 .pl-half { border-radius: 22px; padding: 18px; display: flex; flex-direction: column; min-height: 330px; }
 .pl-meal { background: #fff; }
@@ -52,7 +52,7 @@ const LUNCH = `<style>
 .pl-meal img { width: 118%; max-width: none; height: 200px; object-fit: contain; margin: -50px -9% 0; transform: rotate(-5deg); filter: drop-shadow(0 12px 14px rgba(3, 31, 66, .25)); }
 .pl-dots { height: 150px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-content: center; justify-items: center; }
 .pl-dots i { width: 100%; max-width: 22px; aspect-ratio: 1; border-radius: 50%; background: #031f42; }
-.pro-lunch .pl-big { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.03em; word-spacing: .12em; line-height: 1.1; margin: .2rem 0 .5rem; white-space: nowrap; }
+.pro-lunch .pl-big { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.03em; word-spacing: .12em; line-height: 1.1; margin: .2rem 0 .5rem; }
 .pro-lunch .pl-pay { margin-top: auto; font-weight: 700; }
 .pro-lunch .pl-src { grid-column: 1 / -1; font-size: .86rem; color: #9fb3cf; }
 @media (max-width: 760px) {
@@ -147,7 +147,7 @@ export default async function proView(outlet, params, query) {
       <section class="page narrow">
         <div class="card pro-on" role="status">
           <h1>Pro is on</h1>
-          <p>Every set and test is open until ${new Date(q.proUntil).toLocaleDateString()}.</p>
+          <p>Every set and test is open until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p>
           ${bought ? html`<p><strong>${bought.more} more ${bought.name} sets are open.</strong></p>
           <a class="btn btn-primary" href="#/practice/${task}?set=${encodeURIComponent(bought.next)}">Start the next set</a>` : html`<p><strong>Start with one email.</strong> The AI rater scores it and explains your mistakes. 7 minutes.</p>
           <a class="btn btn-primary" href="#/practice/writing_email">Write an email</a>`}
@@ -174,7 +174,8 @@ export default async function proView(outlet, params, query) {
   ];
   const pro = [
     'Every set of all 12 task types',
-    'All three mock tests',
+    'All three TOEFL iBT mock tests',
+    'TOEFL ITP Practice Test 2: 140 questions',
     `All ${ALL_MODULES} modules of the writing course`,
     'Unlimited AI checks with corrections',
     'Error tracker and Listening Drill',
@@ -198,7 +199,7 @@ export default async function proView(outlet, params, query) {
           <p>Pro opens them now, plus ${offer.others} other sets and unlimited AI checks.</p>` : q.pro ? html`<h1>Climb all six.<br>Nothing locked.</h1>
           <p>Every set, every test, the whole course and AI checks with no weekly limit.</p>` : html`<h1>One lunch<br>or 30 days?</h1>
           <p>Pro opens every set, all three mock tests and AI checks with no weekly limit.</p>`}
-          ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString()}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
+          ${q.pro ? html`<p class="pro-active">Pro is active until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p><a class="btn pro-cta" href="#/practice/writing_email">Write an email</a>`
             : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $2.99</button>
               ${offer ? html`<span class="pro-terms">30 days, one payment, nothing renews</span></div>
               <p class="pro-anchor">The checkout may show the price in your currency.</p>
@@ -214,7 +215,7 @@ export default async function proView(outlet, params, query) {
           <header><h2>Pro</h2><span class="pro-price"><span class="js-count" data-to="2.99">$2.99</span> <small>/ 30 days</small></span></header>
           <ul>${pro.map((t) => html`<li>${raw(PRO_YES)}<span>${t}</span></li>`)}</ul>
           ${q.pro || offer ? '' : EXAMPLE}
-          ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString()}.</p>` : html`
+          ${q.pro ? html`<p class="pro-active">Active until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang)}.</p>` : html`
           <form class="js-buy" autocomplete="off">
             <label class="field"><span>Promo code (optional)</span>
               <input name="code" type="text" spellcheck="false" autocomplete="off"></label>

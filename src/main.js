@@ -5,6 +5,7 @@ import { findPaidCheckout } from './core/ai.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
 import { clip } from './core/clip.js';
+import { startLanguage } from './core/i18n.js';
 import { track } from './core/track.js';
 import { ready, currentUser } from './core/account.js'; // optional Google account: starts syncing if this browser signed in before
 import { checkIn, workedToday } from './core/streak.js';
@@ -208,7 +209,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openNav(fa
 
 applyTheme();
 checkIn(); // today counts before anything is drawn
-render();
+startLanguage().finally(render); // the dictionary first, so the first screen is already in the learner's language
 findPaidCheckout();
 window.addEventListener('pageshow', (e) => { if (e.persisted) findPaidCheckout(); }); // Back from the checkout
 import('./views/help.js').then((h) => h.checkReplies()).then((dot) => dot && $$('[data-nav="help"], .nav-me').forEach((el) => el.classList.add('has-dot')));

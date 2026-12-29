@@ -2,6 +2,7 @@
 // objective review, rubric result rendering.
 
 import { html, raw, esc, dirOf, $$ } from '../core/ui.js';
+import { translate } from '../core/i18n.js';
 import { RUBRICS } from '../data/rubrics.js';
 import { photoOf } from '../data/photos.js';
 
@@ -98,7 +99,7 @@ export function mcqReview(questions, answers, { startIndex = 0 } = {}) {
         ${q.insert ? html`<blockquote class="insert-sentence">${q.insert}</blockquote>` : ''}
         <ul class="review-choices">
           ${q.choices.map((c, ci) => html`<li class="${ci === q.answer ? 'is-answer' : ''} ${ci === chosen && !ok ? 'is-chosen' : ''}">
-            ${c}${ci === q.answer ? raw(' <em>correct answer</em>') : ''}${ci === chosen && !ok ? raw(' <em>your answer</em>') : ''}</li>`)}
+            ${c}${ci === q.answer ? html` <em>${translate('correct answer')}</em>` : ''}${ci === chosen && !ok ? html` <em>${translate('your answer')}</em>` : ''}</li>`)}
         </ul>
         ${chosen == null ? html`<p class="muted small">Not answered.</p>` : ''}
         ${q.explanation ? html`<p class="explain">${q.explanation}</p>` : ''}

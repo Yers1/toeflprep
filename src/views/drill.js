@@ -36,7 +36,7 @@ function last14Days() {
 }
 
 function fmtDay(iso) {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(document.documentElement.lang, { month: 'short', day: 'numeric' });
 }
 
 export default function drillView(outlet, params, query) {

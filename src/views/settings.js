@@ -44,7 +44,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
         <div>
           <h2>${q.pro ? 'Pro' : 'Free plan'}</h2>
           <p>${q.pro
-            ? `Unlimited AI checks until ${new Date(q.proUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+            ? `Unlimited AI checks until ${new Date(q.proUntil).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric' })}.`
             : `${q.left} of ${FREE_AI_PER_WEEK} AI checks left this week.`}</p>
         </div>
         ${q.pro ? '' : html`<span class="set-checks" aria-hidden="true">${Array.from({ length: FREE_AI_PER_WEEK }, (_, i) => html`<i class="${i < q.left ? 'is-left' : ''}"></i>`)}</span><a class="btn btn-ghost" href="#/pro">See Pro</a>`}
@@ -52,8 +52,8 @@ export default async function settingsView(outlet, params = {}, query = {}) {
 
       <form class="card set-rows js-prefs" autocomplete="off">
         <h2>Preferences</h2>
-        <div class="pref"><p><strong>Explain my mistakes in</strong><span>The rule under each correction</span></p>
-          ${choice('explainLang', 'Explain my mistakes in', [['en', 'English'], ...Object.entries(EXPLAIN).map(([id, [name]]) => [id, name])], explainLang())}</div>
+        <div class="pref"><p><strong>Language</strong><span>Menus and explanations. The tasks stay in English, as in the test.</span></p>
+          <select name="explainLang" aria-label="Language" translate="no">${[['en', ['English']], ...Object.entries(EXPLAIN)].map(([id, [name]]) => html`<option value="${id}" ${id === explainLang() ? 'selected' : ''}>${name}</option>`)}</select></div>
         <div class="pref"><p><strong>Theme</strong></p>
           ${choice('theme', 'Theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'Auto']], st.theme)}</div>
         <div class="pref"><p><strong>Audio speed</strong><span>1.00 is the original recording</span></p>
@@ -77,6 +77,7 @@ export default async function settingsView(outlet, params = {}, query = {}) {
   prefs.addEventListener('input', (e) => { if (e.target.name === 'rate') $('output', prefs).textContent = Number(e.target.value).toFixed(2); });
   prefs.addEventListener('change', ({ target: t }) => {
     updateSettings({ [t.name]: t.type === 'checkbox' ? t.checked : t.name === 'rate' ? Number(t.value) : t.value });
+    if (t.name === 'explainLang') { location.reload(); return; }
     toast('Saved');
   });
   $('.js-sample', outlet).addEventListener('click', async (e) => {

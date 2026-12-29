@@ -6,7 +6,12 @@ import { TEST1, SET1, SET2 } from '../../content/itp/structure.js';
 import READING from '../../content/itp/reading.js';
 import { PART_A as MORE_A, LONG as MORE_LONG } from '../../content/itp/practice-listening.js';
 import { STRUCTURE, WRITTEN } from '../../content/itp/practice-structure.js';
+import { PART_A as A3, LONG as LONG3 } from '../../content/itp/more-listening.js';
+import { STRUCTURE as STRUCTURE3, WRITTEN as WRITTEN3 } from '../../content/itp/more-structure.js';
 import MORE_READING from '../../content/itp/practice-reading.js';
+import { PART_A as A2, LONG as LONG2 } from '../../content/itp/test2-listening.js';
+import { TEST2 } from '../../content/itp/test2-structure.js';
+import READING2 from '../../content/itp/test2-reading.js';
 import { seededOrder } from '../tasks/common.js';
 
 // The right answer is written first in content. On the screen its place comes from its number, so A-D are
@@ -53,23 +58,28 @@ const structure = (s) => [
   ...chunk(s.written.map(written), 5).map((q) => screen('W', q)),
 ];
 
-const readingMcq = mcqs('reading');
 const sec = (id, name, minutes, screens) => ({ id, name, minutes, screens, total: screens.reduce((n, s) => n + s.questions.length, 0) });
 const part = ({ id, title }, kind, secId, name, min, screens) => ({ id, title, kind, sections: [sec(secId, name, min, screens)] });
+const fullTest = (id, title, a, long, s, reading, tag = '') => {
+  const readingMcq = mcqs(`reading${tag}`);
+  return { id, title, sections: [
+    sec('listening', 'Listening Comprehension', 35, listening(a, long, `listening${tag}`)),
+    sec('structure', 'Structure and Written Expression', 25, structure(s)),
+    sec('reading', 'Reading Comprehension', 55, reading.map((p) => screen('R', p.questions.map((q) => readingMcq(q)), { passage: p }))),
+  ] };
+};
 export const ITP_SETS = [
-  { id: 'l1t1', title: 'TOEFL ITP Level 1 practice test', sections: [
-    sec('listening', 'Listening Comprehension', 35, listening(PART_A, LONG, 'listening')),
-    sec('structure', 'Structure and Written Expression', 25, structure(TEST1)),
-    sec('reading', 'Reading Comprehension', 55, READING.map((p) => screen('R', p.questions.map((q) => readingMcq(q)), { passage: p }))),
-  ] },
+  fullTest('l1t1', 'TOEFL ITP Level 1 practice test', PART_A, LONG, TEST1, READING),
   { id: 'str1', title: 'Structure and Written Expression, set 1', sections: [sec('structure', 'Structure and Written Expression', 12.5, structure(SET1))] },
   { id: 'str2', title: 'Structure and Written Expression, set 2', sections: [sec('structure', 'Structure and Written Expression', 12.5, structure(SET2))] },
   // Practice by part: short sets of one kind (kind = the row on the ITP home). New sets go to the end.
-  ...STRUCTURE.map((s) => part(s, 'S', 'structure', 'Structure', 6, chunk(s.items.map(mcqs(s.id)), 5).map((q) => screen('S', q)))),
-  ...WRITTEN.map((s) => part(s, 'W', 'structure', 'Written Expression', 6, chunk(s.items.map(written), 5).map((q) => screen('W', q)))),
+  ...[...STRUCTURE, ...STRUCTURE3].map((s) => part(s, 'S', 'structure', 'Structure', 6, chunk(s.items.map(mcqs(s.id)), 5).map((q) => screen('S', q)))),
+  ...[...WRITTEN, ...WRITTEN3].map((s) => part(s, 'W', 'structure', 'Written Expression', 6, chunk(s.items.map(written), 5).map((q) => screen('W', q)))),
   ...MORE_READING.map((p) => part({ id: p.id, title: `Reading: ${p.title}` }, 'R', 'reading', 'Reading Comprehension', 11, [screen('R', p.questions.map(mcqs(p.id)), { passage: p })])),
-  ...MORE_A.map((s) => part(s, 'A', 'listening', 'Listening, Part A', 7, listening(s.items, [], s.id))),
+  ...[...MORE_A, ...A3].map((s) => part(s, 'A', 'listening', 'Listening, Part A', 7, listening(s.items, [], s.id))),
   ...['B', 'C'].map((k) => part({ id: `l${k.toLowerCase()}`, title: `Listening Part ${k}` }, k, 'listening', `Listening, Part ${k}`, 6, listening([], MORE_LONG.filter((l) => l.part === k), `l${k}`))),
+  ...['B', 'C'].map((k) => part({ id: `l${k.toLowerCase()}-2`, title: `Listening Part ${k}, set 2` }, k, 'listening', `Listening, Part ${k}`, 6, listening([], LONG3.filter((l) => l.part === k), `l${k}2`))),
+  { ...fullTest('l1t2', 'TOEFL ITP Practice Test 2', A2, LONG2, TEST2, READING2, '2'), pro: true }, // the only ITP set that Pro opens
 ];
 export const itpSet = (id) => ITP_SETS.find((s) => s.id === id);
 
