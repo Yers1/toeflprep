@@ -90,9 +90,9 @@ export default function practiceTask(outlet, { task }, query) {
     check = JSON.parse(localStorage.getItem('tp3:check'));
     localStorage.removeItem('tp3:check');
   } catch { /* storage blocked */ }
-  // A link to a set that has left the bank opens a free one. A text already written for such a set still opens with its own task.
+  // A link to a set that has left the bank opens a free one. Our videos link to the lunch email: its place takes the other complaint. A text already written for such a set still opens with its own task.
   const mine = wanted < 0 && draft?.text && draft.id;
-  const item = (wanted < 0 && retired(task, check?.id || mine)) || pickSet(task, wanted < 0 ? mine : query.set, open);
+  const item = (wanted < 0 && retired(task, check?.id || mine)) || pickSet(task, wanted < 0 ? mine || (query.set === 'em-ets-2-lunch' && 'em-x-bike-repair') : query.set, open);
   const sent = check && check.id === item?.id ? check.text : '';
   const base = `#/practice/${task}?${focus ? 'focus=inference&' : ''}set=`;
   let controller = null;
