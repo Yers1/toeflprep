@@ -1,6 +1,15 @@
-# TOEFL Prep 2026
+# 6climb
 
-A free, independent practice platform for the TOEFL iBT format used since **January 21, 2026**.
+Practice for the TOEFL iBT format used since **January 21, 2026**, and for TOEFL ITP, in the
+browser: **[6climb.com](https://6climb.com)**. Independent, not affiliated with ETS.
+
+Two parts may be useful in other language-learning projects:
+
+- **Grammar checks for learner English** ([`src/analyzers/grammar.js`](src/analyzers/grammar.js)):
+  patterns for common learner errors, tuned to stay quiet on correct sentences. No network, no model.
+- **Offline scoring of essays and spoken answers** ([`src/analyzers/`](src/analyzers)) with a
+  [calibration check](tools/calibration.mjs) that fails when weak answers score too high or model
+  answers too low.
 
 Full rebuild (v3): a from-scratch research pass on the new ETS format and official scoring
 guides, then a new architecture built around rubric-based feedback for Writing and Speaking.
@@ -39,7 +48,7 @@ See [`docs/RESEARCH.md`](docs/RESEARCH.md) for the format/scoring research and
   days is visible.
 - Local history, JSON export/import, and a log for tests you take elsewhere (ETS, Magoosh, etc.).
 
-Live app: https://toeflprep-omega.vercel.app (landing at `/`, the app at `/app`)
+Live app: https://6climb.com (landing at `/`, the app at `/app`)
 
 ## Run locally
 
@@ -111,8 +120,8 @@ Writing/Speaking task work with **no key at all**.
 
 ## Content policy
 
-All practice questions, mock tests, model answers and rubric summaries in `content/` and
-`src/data/` are original, written for this project from the public ETS format and scoring-guide
+The practice questions, mock tests, model answers and rubric summaries offered in the app are
+original, written for this project from the public ETS format and scoring-guide
 descriptions. No ETS (or other publisher's) questions are reproduced. `docs/RESEARCH.md` lists
 the official sources used and links to the original ETS Writing and Speaking Scoring Guides.
 
@@ -128,13 +137,24 @@ study, never an official result. Only ETS can issue TOEFL scores.
 
 ## Privacy
 
-Progress, plan and history live only in this browser's `localStorage`. If a PostHog key is set in
+Without an account, progress, plan and history live only in this browser's `localStorage`. Signing
+in with Google is optional and stores the same data, including the text of answers, in the user's
+own database row (Supabase), so it appears on other devices. If a PostHog key is set in
 `src/core/track.js`, the app sends anonymous usage events (page, task type, AI check used) with a
 random per-browser id; never response text or recordings. Messages typed into the Feedback form
 (and the optional contact) are sent the same way, so we can read them. Recordings made during
 Speaking practice stay in memory for the current tab and are never uploaded; only the text sent
 for optional AI feedback leaves your device.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-MIT
+- **Code:** [MIT](LICENSE).
+- **Practice content, recordings, the 6climb name and logo:** not MIT, see
+  [content/LICENSE.md](content/LICENSE.md).
+- **Third-party files:** sounds are CC0 and the video packer is MIT
+  ([sources](assets/sfx/SOURCES.md)); the photos in `assets/people/` are from Pexels under its own
+  licence.

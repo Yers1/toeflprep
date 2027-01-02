@@ -2,6 +2,8 @@
   "name": "toeflprep-2026",
   "version": "3.0.0",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://6climb.com",
   "type": "module",
   "scripts": {
     "start": "python tools/serve.py",

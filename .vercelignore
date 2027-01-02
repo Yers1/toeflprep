@@ -12,3 +12,7 @@ docs/memos
 tools
 design
 DESIGN.md
+.github
+CONTRIBUTING.md
+/LICENSE
+content/LICENSE.md
