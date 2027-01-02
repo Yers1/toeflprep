@@ -1,7 +1,7 @@
 // App entry: hash router, shell navigation, theme.
 
 import { settings, updateSettings, aiQuota } from './core/store.js';
-import { findPaidCheckout } from './core/ai.js';
+import { findPaidCheckout, checkRefund } from './core/ai.js';
 import { stopSpeaking } from './core/audio.js';
 import { html, mount, $, $$ } from './core/ui.js';
 import { clip } from './core/clip.js';
@@ -218,5 +218,6 @@ checkIn(); // today counts before anything is drawn
 routes.find((r) => r.path.test(parseHash().path))?.view().catch(() => {}); // the screen loads next to the dictionary, not after it; render() handles a failure
 startLanguage().finally(render); // the dictionary first, so the first screen is already in the learner's language
 findPaidCheckout();
+ready.then(checkRefund);
 window.addEventListener('pageshow', (e) => { if (e.persisted) findPaidCheckout(); }); // Back from the checkout
 import('./views/help.js').then((h) => h.checkReplies()).then((dot) => dot && $$('[data-nav="help"], .nav-me').forEach((el) => el.classList.add('has-dot')));

@@ -1462,7 +1462,7 @@ Last updated: 2026-12-29. 6climb (${SITE}) is practice for the new TOEFL iBT (si
 
 ## Pro
 - Price: US$3.99 for 30 days
-- Refund: the full price within 3 days of paying, by e-mail to hello@6climb.com
+- Refund: everything you paid, within 3 days of paying, by e-mail to hello@6climb.com
 - Payment: once. It is not a subscription and does not renew
 - Practice: every set of all 12 task types
 - Mock tests: 3 full tests

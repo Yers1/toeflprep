@@ -30,12 +30,14 @@ export function proEnded() {
   return pro || !proUntil ? '' : html`<p class="pro-ended"><strong>Your Pro ended on ${new Date(proUntil).toLocaleDateString(document.documentElement.lang)}.</strong> Your progress is saved.</p>`;
 }
 
-// The checkout was opened, but Pro never came: ask why, once per checkout, and offer the way back.
+// The checkout was opened, but Pro never came: ask why, once per checkout (seen on one page, it is not
+// repeated on the next), and offer the way back.
 // 3 of 3 people left at the payment form in Dec 2026 and we could not tell what stopped them.
 const ASKED = 'tp3:asked';
 const asked = (id) => { try { if (id) localStorage.setItem(ASKED, id); return localStorage.getItem(ASKED); } catch { return ''; } };
 const WHY = {
   card: ['My card did not work', html`Apple Pay, Google Pay, Visa and Mastercard work at the checkout. Cards issued in Russia do not. Need help? Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.`],
+  method: ['No payment method I can use', html`The checkout takes Apple Pay, Google Pay, Visa and Mastercard. What do you usually pay with? Write to <a href="mailto:hello@6climb.com">hello@6climb.com</a>.`],
   price: ['Too expensive', 'Thank you, that helps us. The free sets stay open.'],
   unsure: ['Not sure what I get', 'Every practice set, all three mock tests and unlimited AI checks for 30 days. Nothing renews.'],
   later: ['Not now', 'No problem. The free sets stay open.'],
@@ -46,11 +48,13 @@ export function askUnpaid(slot) {
   const buy = html`<a class="btn btn-primary" href="#/pro?buy=1&keepScroll=1&from=unpaid">Finish: $3.99 for 30 days</a>`;
   mount(slot, html`<section class="card unpaid-card"><h2>Pro is not on yet. What stopped you?</h2>
     <div class="row gap-s wrap">${Object.entries(WHY).map(([k, [label]]) => html`<button class="btn btn-ghost btn-sm" type="button" data-why="${k}">${label}</button>`)}</div>${buy}</section>`);
-  track('unpaid_shown');
+  let seen = () => { seen = () => {}; asked(id); track('unpaid_shown'); };
+  const card = slot.firstElementChild;
+  import('../views/on-seen.js').then((m) => m.onSeen(card, () => seen())).catch(() => {});
   on(slot, 'click', '[data-why]', (e, b) => {
     const why = b.dataset.why;
+    seen(); // answered before it was counted
     track('unpaid_reason', { why });
-    asked(id);
     mount(slot, html`<section class="card unpaid-card" role="status"><p>${WHY[why][1]}</p>${why === 'card' || why === 'unsure' ? buy : ''}</section>`);
   });
 }

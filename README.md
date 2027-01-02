@@ -113,7 +113,8 @@ Writing and Speaking can be scored by an AI rater on the server: set `DEEPSEEK_A
    `PRO_SECRET=… node tools/make-pro-code.mjs <days> <id>`. Pro is sold through Dodo Payments: set
    `DODO_API_KEY` and `DODO_PRODUCT_ID` (copied from the Dodo dashboard; `DODO_MODE=test` for test
    mode). `/api/pro?buy=1` opens the checkout; Dodo returns to `/api/pro`, which checks the payment
-   with Dodo and turns Pro on.
+   with Dodo and turns Pro on. A full refund in Dodo turns its code off within about 10 minutes.
+   The help chats at `#/admin` open with `ADMIN_KEY` (24 characters or more, not the same as `PRO_SECRET`).
 
 Objective tasks (Reading, Listening, Build a Sentence) and a solid offline estimate for every
 Writing/Speaking task work with **no key at all**.

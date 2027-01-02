@@ -1250,6 +1250,7 @@ input.me-name:hover { border-color: var(--line-strong); }
 .unpaid-card { display: grid; gap: 14px; justify-items: start; margin-bottom: 14px; padding: 18px 20px; }
 .unpaid-card :is(h2, p) { margin: 0; }
 .unpaid-card h2 { font-size: 1.15rem; }
+.row + .js-unpaid > * { margin-top: 14px; } /* under the buttons of the ITP report */
 
 .checked h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 14px !important; font-size: 1.25rem !important; }
 .checked h2 .ic { width: 22px; height: 22px; color: var(--sec-ink); }

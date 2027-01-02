@@ -126,6 +126,49 @@ const { redeemPro } = await import('../src/core/ai.js');
 globalThis.fetch = async () => ({ ok: true, json: async () => ({ pro: true, until: Date.now() + 7 * day }) });
 assert.equal(await redeemPro('TP-20270101-group7-abcdefghijkl'), 'TP-paid', 'the page shows the longer, paid code');
 
+// A full refund turns the code off; a partial one, a free code and a silent Dodo do not.
+{
+  const { default: evaluate, makeProCode, isRefunded } = await import('../api/evaluate.js');
+  const { adminOk } = await import('../api/support.js');
+  const back = 'A'.repeat(20), part = 'B'.repeat(20);
+  const code = makeProCode(30, back, 's'), kept = makeProCode(30, part, 's');
+  const ask = async (c) => { const o = {}; const res = { setHeader() {}, status(n) { o.code = n; return res; }, json(j) { return Object.assign(o, j); } }; await evaluate({ method: 'GET', query: { code: c }, headers: {} }, res); return o; };
+  let calls = 0;
+  const realNow2 = Date.now;
+  globalThis.fetch = async () => { calls++; throw new Error('down'); };
+  assert.equal((await ask(code)).pro, true, 'Dodo is silent: Pro stays');
+  Date.now = () => realNow2() + 61_000;
+  globalThis.fetch = async () => { calls++; return { ok: true, json: async () => ({ items: [{ payment_id: `pay_${back}xy`, is_partial: false }, { payment_id: `pay_${part}xy`, is_partial: true }] }) }; };
+  const r = await ask(code);
+  assert.deepEqual([r.code, r.pro, r.until, r.refunded], [403, false, null, true]);
+  assert.equal((await ask(kept)).pro, true, 'a partial refund keeps Pro');
+  assert.equal(await isRefunded(makeProCode(7, 'group7', 's')), false);
+  assert.equal(calls, 2, 'the list is asked once, not at every check');
+  Date.now = realNow2;
+
+  // In the browser: Pro goes off and the account copy does not bring it back.
+  const { checkRefund } = await import('../src/core/ai.js');
+  const before = box['tp3:data'];
+  const until = Date.now() + 90 * day;
+  store.setPro(code, until);
+  const copy = JSON.parse(box['tp3:data']);
+  globalThis.fetch = async () => { throw new Error('offline'); };
+  await checkRefund();
+  assert.ok(store.aiQuota().pro, 'offline: Pro stays');
+  globalThis.fetch = async () => ({ ok: false, json: async () => ({ pro: false, refunded: true }) });
+  await checkRefund();
+  assert.equal(store.aiQuota().pro, false, 'refunded: Pro is off');
+  store.mergeData(copy, { silent: true });
+  assert.equal(store.aiQuota().pro, false, 'the account copy does not bring it back');
+  store.setPro('TP-new', until);
+  assert.ok(store.aiQuota().pro, 'a new purchase works');
+  box['tp3:data'] = before;
+  window.dispatchEvent(new Event('storage'));
+
+  const k = 'k'.repeat(24);
+  assert.deepEqual([adminOk(k, k), adminOk('x'.repeat(24), k), adminOk('', k), adminOk('', ''), adminOk('short', 'short')], [true, false, false, false, false]);
+}
+
 // The page in place of a locked test says what is inside, with the price; the other locks stay as they were.
 const { lockScreen, testLocked } = await import('../src/core/access.js');
 const { mount, examSwitch } = await import('../src/core/ui.js');

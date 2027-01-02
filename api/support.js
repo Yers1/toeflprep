@@ -3,12 +3,19 @@
 // Supabase table support_messages (RLS on, no policies: only this server reads it).
 // GET  /api/support?thread=…                    -> { messages }
 // POST /api/support { thread, text, where }      -> { messages } (adds the AI answer)
-// Admin (header x-admin-key = PRO_SECRET):
+// Admin (header x-admin-key = ADMIN_KEY):
 // GET  /api/support?admin=1                     -> { threads }
 // GET  /api/support?admin=1&thread=…            -> { messages }
 // POST /api/support { admin: true, thread, text }
 
-const { SUPABASE_URL: SB, SUPABASE_SERVICE_ROLE_KEY: KEY, DEEPSEEK_API_KEY: DEEPSEEK, PRO_SECRET } = process.env;
+import { timingSafeEqual } from 'node:crypto';
+
+const { SUPABASE_URL: SB, SUPABASE_SERVICE_ROLE_KEY: KEY, DEEPSEEK_API_KEY: DEEPSEEK, ADMIN_KEY = '' } = process.env;
+// Its own key, not PRO_SECRET: whoever reads the chats must not be able to make Pro codes. Under 24 characters: admin stays closed.
+export const adminOk = (given, want = ADMIN_KEY) => {
+  const a = Buffer.from(String(given || '')), b = Buffer.from(want);
+  return b.length >= 24 && a.length === b.length && timingSafeEqual(a, b);
+};
 const AI_PER_DAY = 20;
 const THREAD = /^[\w-]{16,64}$/;
 // A new thread id resets the daily AI cap, so also cap messages per IP.
@@ -77,7 +84,7 @@ export default async function handler(req, res) {
   if (!SB || !KEY) return res.status(503).json({ error: 'Chat is not set up.' });
   const b = req.method === 'POST' ? body(req) : {};
   const isAdmin = req.query?.admin != null || b.admin;
-  if (isAdmin && (!PRO_SECRET || req.headers['x-admin-key'] !== PRO_SECRET)) return res.status(403).json({ error: 'Wrong key.' });
+  if (isAdmin && !adminOk(req.headers['x-admin-key'])) return res.status(403).json({ error: 'Wrong key.' });
   const id = String(req.query?.thread || b.thread || '');
 
   try {

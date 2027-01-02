@@ -1,6 +1,6 @@
 // Rubric-based AI feedback from /api/evaluate. The key stays on the server.
 
-import { settings, aiQuota, useAiCheck, setPro, proCode, FREE_AI_PER_WEEK } from './store.js';
+import { settings, aiQuota, useAiCheck, setPro, endPro, proCode, FREE_AI_PER_WEEK } from './store.js';
 import { track } from './track.js';
 import { normalizeResult, EXPLAIN } from '../shared/prompt.js';
 
@@ -48,6 +48,7 @@ export async function redeemPro(code) {
   // Only the public codes are named in events: an id made by hand may be a learner's name.
   const free = /^(free14|tg5|group7)$/.test(id) ? { code: id } : {};
   track('pro_code_entered', { ok: !!j.pro, ...free });
+  if (j.refunded) { endPro(code.trim()); throw new Error('This payment was refunded, so Pro is off.'); }
   if (!j.pro) throw new Error('This code is not valid or has expired.');
   // A shorter code adds nothing: keep the longer one, on the page too, and count no activation.
   if (aiQuota().proUntil >= j.until) return proCode() || code.trim();
@@ -75,6 +76,20 @@ export async function findPaidCheckout() {
   } catch { /* offline: the next visit asks again */ }
 }
 
+// Once a day: was the payment behind this Pro refunded? No answer changes nothing.
+const CHECKED = 'tp3:pro-checked';
+export async function checkRefund() {
+  const code = proCode();
+  if (!aiQuota().pro || code.split('-')[2]?.length !== 20) return;
+  try {
+    const mark = `${code} ${new Date().toISOString().slice(0, 10)}`;
+    if (localStorage.getItem(CHECKED) === mark) return;
+    const j = await (await fetch(`/api/evaluate?code=${encodeURIComponent(code)}`)).json();
+    if (j.refunded) endPro(code);
+    else if (j.pro) localStorage.setItem(CHECKED, mark);
+  } catch { /* offline: the next visit asks again */ }
+}
+
 // payload: { task, item, response, metrics, local }; auto: started by the app, not by the button
 export async function evaluate(payload, auto = false) {
   const q = aiQuota();
@@ -92,6 +107,7 @@ export async function evaluate(payload, auto = false) {
   }).catch(() => null);
   if (!r) throw fail('network', 'No connection to the AI rater. Your answer is saved: check the internet and try again.');
   const j = await r.json().catch(() => ({}));
+  if (j.refunded) endPro(proCode());
   if (!r.ok) throw fail(String(r.status), j.error || `Server error ${r.status}`);
   // Without a score the learner would see 0 out of 5 for a good text.
   if (j.score == null || !Number.isFinite(Number(j.score))) throw fail('no_score', 'The AI rater did not return a score. Try again: this check was not counted.');

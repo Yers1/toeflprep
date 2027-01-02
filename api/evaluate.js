@@ -1,7 +1,7 @@
 // Server-side AI scoring for Vercel, so learners need no API key.
 // Uses DEEPSEEK_API_KEY if set, otherwise ANTHROPIC_API_KEY.
 // GET  /api/evaluate          -> { enabled }
-// GET  /api/evaluate?code=…   -> { pro, until } (checks a Pro code)
+// GET  /api/evaluate?code=…   -> { pro, until, refunded } (checks a Pro code)
 // POST /api/evaluate          -> normalized rubric result
 // Spend cap: the DeepSeek account is prepaid, so the worst case is its balance.
 
@@ -43,6 +43,29 @@ export function checkProCode(code, secret, now = new Date()) {
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
   const until = Date.UTC(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6, 8), 23, 59, 59);
   return until > now.getTime() ? until : null;
+}
+
+// Full refunds at Dodo turn their Pro code off. The code holds the first 20 characters of the payment id.
+// Dodo silent: the last known list stays, so a buyer never loses Pro because of an outage.
+// ponytail: the last 100 refunds of 100 days; add pages when there are more.
+let refunds = { next: 0, ids: new Set() };
+export async function isRefunded(code) {
+  const id = String(code).trim().split('-')[2] || '';
+  if (id.length !== 20 || !process.env.DODO_API_KEY) return false; // free and hand-made codes have no payment
+  if (Date.now() > refunds.next) {
+    refunds.next = Date.now() + 60_000;
+    try {
+      const base = process.env.DODO_MODE === 'test' ? 'https://test.dodopayments.com' : 'https://live.dodopayments.com';
+      const since = new Date(Date.now() - 100 * 86400000).toISOString();
+      const r = await fetch(`${base}/refunds?status=succeeded&page_size=100&created_at_gte=${since}`, {
+        headers: { authorization: `Bearer ${process.env.DODO_API_KEY}` }, signal: AbortSignal.timeout(4000),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      const ids = (await r.json()).items.filter((x) => !x.is_partial).map((x) => x.payment_id.slice(4, 24));
+      refunds = { next: Date.now() + 600_000, ids: new Set(ids) };
+    } catch (e) { console.error('dodo refunds', e.message); }
+  }
+  return refunds.ids.has(id);
 }
 
 // One DeepSeek call; returns { json, usage }, or null when it fails, hangs or
@@ -102,7 +125,9 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     if (req.query?.code != null) {
       const until = checkProCode(req.query.code, process.env.PRO_SECRET);
-      return res.status(until ? 200 : 403).json({ pro: !!until, until });
+      const refunded = !!until && await isRefunded(req.query.code);
+      const pro = !!until && !refunded;
+      return res.status(pro ? 200 : 403).json({ pro, until: pro ? until : null, refunded });
     }
     return res.status(200).json({ enabled });
   }
@@ -113,7 +138,9 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { body = {}; }
   const { task, item, response, metrics, lang, code } = body;
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (limited(ip, checkProCode(code, process.env.PRO_SECRET) ? LIMIT_PER_HOUR : FREE_PER_HOUR)) return res.status(429).json({ error: 'Hourly limit reached. Try again later.' });
+  const paid = checkProCode(code, process.env.PRO_SECRET);
+  if (limited(ip, paid ? LIMIT_PER_HOUR : FREE_PER_HOUR)) return res.status(429).json({ error: 'Hourly limit reached. Try again later.' });
+  if (paid && await isRefunded(code)) return res.status(403).json({ refunded: true, error: 'This payment was refunded, so Pro is off.' });
   if (!RUBRICS[task]) return res.status(400).json({ error: 'Unknown task.' });
   if (!item || typeof response !== 'string') return res.status(400).json({ error: 'Missing item or response.' });
   if (response.length > 8000) return res.status(413).json({ error: 'Response is too long.' });

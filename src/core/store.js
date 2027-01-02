@@ -127,6 +127,14 @@ export function setPro(code, until) {
   persist();
 }
 
+// The payment was refunded. The code is remembered, or the account copy would bring Pro back.
+export function endPro(code) {
+  const ai = (load().ai ||= {});
+  if (ai.code !== code) return;
+  Object.assign(ai, { code: '', proUntil: 0, off: code });
+  persist();
+}
+
 export function updateAttempt(id, patch) {
   const a = load().attempts.find((x) => x.id === id);
   if (a) { Object.assign(a, patch); persist(); }
@@ -231,7 +239,7 @@ export function mergeData(parsed, { silent = false } = {}) {
   later(d.course.lessons ||= {}, parsed.course?.lessons, (l) => (l.done ? 1000 : 0) + (l.best || 0));
   for (const k of ['cards', 'drill', 'course', 'official', 'seen', 'days', 'awards']) if (parsed[k]) d[k] = fill(d[k] || {}, parsed[k]);
   for (const [id, w] of Object.entries(d.course.wrong)) if ((gone[`wrong:${id}`] || 0) >= (w.at || 1)) delete d.course.wrong[id];
-  if ((parsed.ai?.proUntil || 0) > (d.ai?.proUntil || 0)) Object.assign((d.ai ||= {}), { code: parsed.ai.code, proUntil: parsed.ai.proUntil });
+  if ((parsed.ai?.proUntil || 0) > (d.ai?.proUntil || 0) && parsed.ai.code !== d.ai?.off) Object.assign((d.ai ||= {}), { code: parsed.ai.code, proUntil: parsed.ai.proUntil });
   if (silent) save(); else persist();
   return incoming.length;
 }

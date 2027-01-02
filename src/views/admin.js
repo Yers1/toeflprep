@@ -1,5 +1,5 @@
 // Hidden page #/admin: read every help chat and reply as "6climb team".
-// The key (PRO_SECRET) is asked once and kept in this browser only.
+// The key (ADMIN_KEY) is asked once and kept in this browser only.
 import { html, mount, $, toast, fmtDateTime } from '../core/ui.js';
 
 const KEY = '6climb-admin-key';

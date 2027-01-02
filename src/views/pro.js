@@ -7,7 +7,7 @@ import { aiQuota, attempts, proCode, FREE_AI_PER_WEEK } from '../core/store.js';
 import { redeemPro, rememberCheckout } from '../core/ai.js';
 import { ready, currentUser, signIn, IN_APP } from '../core/account.js';
 import { track } from '../core/track.js';
-import { proEnded, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES, realName } from '../core/access.js';
+import { proEnded, askUnpaid, FREE_SETS, FREE_TESTS, FREE_MODULES, ALL_TESTS, ALL_MODULES, realName } from '../core/access.js';
 import { proEnding } from '../core/ending.js';
 import { OFFICIAL_TESTS } from '../data/official.js';
 import { TASKS } from '../tasks/index.js';
@@ -67,15 +67,23 @@ const LUNCH = `<style>
   <div class="pl-half pl-month"><div class="pl-dots" aria-hidden="true">${'<i></i>'.repeat(30)}</div><p>6climb Pro</p><p class="pl-big">30 days</p><p class="pl-pay">$3.99,<br>paid once</p></div>
   <p class="pl-src">Burger meal: burger, fries and a drink. Prices from Numbeo, December 2026.</p>
 </div>`;
+const REFUND = 'Not for you? Full refund within 3 days of paying.'; // the promise from FAQ, next to both buttons
 const FAQ = [
   ['Will it charge me again?', 'No. One payment for 30 days. Nothing renews; when it ends, the free plan stays.'],
-  ['Can I get my money back?', 'Yes, within 3 days of paying. Write to hello@6climb.com with the payment ID from your invoice, and we return the full price.'],
+  ['Can I get my money back?', 'Yes, within 3 days of paying. Write to hello@6climb.com with the payment ID from your invoice, and we return everything you paid.'],
   ['Which cards work?', 'Visa and Mastercard from most banks, plus Apple Pay and Google Pay. Cards issued in Russia are not accepted by our payment provider.'],
   ['Is the AI score my real TOEFL score?', 'No. It is a practice estimate against the ETS criteria, made to show your repeating mistakes. Only ETS gives official scores.'],
   ['Can I use Pro on my phone too?', 'Yes. After you pay, press “Save Pro to my Google account”, then sign in with the same account on any device; your progress comes along. No Google account? Type your Pro code on the other device.'],
   ['I paid, but Pro is not on', 'Open 6climb in the browser you paid from: it finds your payment by itself. In another browser, type the payment ID (it starts with pay_) from your invoice in the promo field. Still no Pro? Write to hello@6climb.com.'],
   ['I already have a code', 'Type it in the promo field: a Pro code turns Pro on at once, a discount code is applied at checkout.'],
 ];
+
+// Pro lives in the browser that paid, so a new browser asks for money again, and a second payment there adds almost no days (Dec 2026).
+// The styles travel with the markup, like LUNCH.
+const had = (user) => html`${raw(`<style>
+.pro-had { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0; font-size: .95rem; color: #c9d6e8; }
+.pro-had .link-btn { min-height: 44px; font-size: inherit; font-weight: 600; color: #fff; }
+</style>`)}<div class="pro-had"><span>${user ? 'Already paid? This account has no Pro.' : 'Already paid?'}</span>${user || IN_APP ? '' : html`<button class="link-btn js-had-google" type="button">Sign in with Google</button>`}<button class="link-btn js-had-code" type="button">Enter your code</button></div>`;
 
 // Fade cards in as they scroll into view and count the price up once.
 // Skipped entirely for people who ask the system for less motion.
@@ -110,7 +118,7 @@ export async function taskOffer(task) {
     return { name: TASKS[task].name, more: locked.length, others: all - locked.length, next: locked[0].id, names: names.length > 2 ? names : [] };
   } catch { return null; } // the sets did not load: the page must still sell
 }
-const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report', 'unpaid', 'ending']; // the links that lead here
+const FROM = ['sets_done', 'locked_set', 'unlock', 'after_ai', 'ai_limit', 'report', 'unpaid', 'ending', 'itp2', 'balloon']; // the links that lead here
 const LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const WANTED = 'tp3:wanted'; // the task whose sets the buyer came for: the checkout forgets it
 const wanted = (task) => { try { if (task !== undefined) localStorage.setItem(WANTED, task); return localStorage.getItem(WANTED) || ''; } catch { return ''; } };
@@ -166,7 +174,7 @@ export default async function proView(outlet, params, query) {
     return;
   }
   const offer = q.pro ? null : await taskOffer(query.task);
-  const from = FROM.includes(query.from) ? query.from : '';
+  let from = FROM.includes(query.from) ? query.from : '';
   const ending = proEnding();
   if (!q.pro || ending) track('pro_shown', { from, task: offer ? query.task : '' });
   const free = [
@@ -197,6 +205,7 @@ export default async function proView(outlet, params, query) {
   mount(outlet, html`
     <section class="pro-page">
       ${note}
+      <div class="js-unpaid"></div>
       <div class="pro-hero ${offer ? 'has-sets' : ''}">
         <div class="pro-hero-text">
           <p class="pro-kicker">6climb Pro</p>
@@ -208,8 +217,10 @@ export default async function proView(outlet, params, query) {
             : html`${proEnded()}<div class="pro-cta-row"><button class="btn pro-cta js-jump" type="button">Get Pro · $3.99</button>
               ${offer ? html`<span class="pro-terms">30 days, one payment, nothing renews</span></div>
               <p class="pro-anchor">The checkout may show the price in your currency.</p>
+              <p class="pro-anchor">${REFUND}</p>
               ${/^writing_(email|discussion)$/.test(query.task) ? EXAMPLE : offer.names.length ? html`<div class="pro-next"><p>Some of the sets inside</p><ul>${offer.names.map((t) => html`<li>${raw(LOCKED)}<span>${t}</span></li>`)}</ul><p>+${offer.more - offer.names.length} more</p></div>` : ''}` : html`</div>
-              <p class="pro-anchor">One payment, nothing renews. The checkout may show the price in your currency.</p>`}`}
+              <p class="pro-anchor">One payment, nothing renews. The checkout may show the price in your currency.</p>
+              <p class="pro-anchor">${REFUND}</p>`}${had(user)}`}
         </div>
         ${raw(q.pro || offer ? MOUNTAIN : LUNCH)}
       </div>
@@ -226,7 +237,9 @@ export default async function proView(outlet, params, query) {
             <label class="field"><span>Promo code (optional)</span>
               <input name="code" type="text" spellcheck="false" autocomplete="off"></label>
             <button class="btn pro-cta" type="submit">${ending ? 'Add 30 days · $3.99' : 'Get Pro · $3.99'}</button>
-            <p class="small">${user ? `Signed in as ${user.email}: Pro is saved to this account.` : 'No sign-up needed. After paying you can save Pro to your Google account to use it on your phone and laptop.'} One card payment through Dodo Payments, no subscription.</p>
+            <p class="small">${REFUND}</p>
+            ${q.pro ? '' : had(user)}
+            <p class="small">${user ? `Signed in as ${user.email}: Pro will be saved to this account.` : 'No sign-up needed. After paying you can save Pro to your Google account to use it on your phone and laptop.'} One card payment through Dodo Payments, no subscription.</p>
             <p class="pro-pay">${['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'].map((p) => html`<span>${p}</span>`)}</p>
           </form>`}
         </article>
@@ -241,12 +254,31 @@ export default async function proView(outlet, params, query) {
     </section>`);
   reveal(outlet);
   drawRidge(outlet);
-  if (query.buy) $('#pro-buy', outlet)?.scrollIntoView(); // from "Pro ended" on Home: straight to the payment form
+  // Back from the checkout this page is the first one the buyer sees. Finish opens the checkout at once:
+  // its link may be the address that is already open.
+  const unpaid = $('.js-unpaid', outlet);
+  unpaid.addEventListener('click', (e) => {
+    if (!e.target.closest('.btn-primary')) return;
+    e.preventDefault();
+    from = 'unpaid';
+    $('.js-buy button', outlet).click();
+  });
+  if (!query.pro || query.pro === 'failed') askUnpaid(unpaid);
+  if (query.buy && !unpaid.firstElementChild) $('#pro-buy', outlet)?.scrollIntoView(); // from "Pro ended" on Home: straight to the payment form
 
   // Every Get Pro opens the checkout: a button that only scrolled to the form looked broken (Dec 2026).
   const lock = (off) => outlet.querySelectorAll('button.pro-cta').forEach((b) => { b.disabled = off; });
   outlet.querySelectorAll('.js-jump').forEach((b) => b.addEventListener('click', () => $('.js-buy button', outlet).click()));
-  $('.js-save-pro', outlet)?.addEventListener('click', () => signIn('#/pro').catch((err) => toast(err.message, 'error')));
+  outlet.querySelectorAll('.js-had-google').forEach((b) => b.addEventListener('click', () => {
+    track('already_paid', { how: 'google' });
+    signIn('#/pro').catch((err) => toast(err.message, 'error'));
+  }));
+  outlet.querySelectorAll('.js-had-code').forEach((b) => b.addEventListener('click', () => {
+    track('already_paid', { how: 'code' });
+    const field = $('.js-buy [name=code]', outlet);
+    field.placeholder = 'TP-… / pay_…'; // a Pro code or the payment ID from the invoice
+    field.focus();
+  }));
   $('.js-buy', outlet)?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button');
@@ -279,7 +311,7 @@ export default async function proView(outlet, params, query) {
         rememberCheckout(session);
         track('checkout_opened', { signed_in: !!currentUser() });
       }
-      window.addEventListener('pageshow', () => lock(false), { once: true }); // Back from the checkout
+      window.addEventListener('pageshow', () => { lock(false); askUnpaid(unpaid); unpaid.firstElementChild?.scrollIntoView({ block: 'center' }); }, { once: true }); // Back from the checkout
       if (url.startsWith('/')) lock(false);
       location.href = url;
     } catch {

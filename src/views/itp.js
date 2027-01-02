@@ -9,7 +9,7 @@ import { track } from '../core/track.js';
 import { remindRow } from './remind-row.js';
 import { onSeen } from './on-seen.js';
 import { againRow, againNote } from '../core/again.js';
-import { isPro, lockScreen } from '../core/access.js';
+import { isPro, lockScreen, askUnpaid } from '../core/access.js';
 import { ITP_SETS, itpSet, itpData, saveRun, runKey, scoreItp, spoken, ROLE } from '../core/itp.js';
 
 const total = (set) => set.sections.reduce((n, s) => n + s.total, 0);
@@ -65,6 +65,7 @@ function hub(outlet) {
       <div class="js-again"></div>
       ${open.map((r) => html`<section class="card plan-card itp-open"><p><strong>Finish your test</strong><span>${r.only ? `${itpSet(r.setId).sections.find((s) => s.id === r.only)?.name}, one section` : itpSet(r.setId).title}. Your answers and time are saved.</span></p>
         <a class="btn btn-primary" href="#/itp/${r.setId}${r.only ? `?section=${r.only}` : ''}">Continue</a></section>`)}
+      <div class="js-unpaid"></div>
       <div class="duo">
         <section class="card main-dial">
           <div class="dial-box">${dial(share == null ? null : 1 + share / 20)}<p><b class="${share == null ? 'is-count' : ''}">${share == null ? `${taken.length} of 3` : `${share}%`}</b><span>${share == null ? 'sections done' : 'correct answers'}</span></p></div>
@@ -100,6 +101,7 @@ function hub(outlet) {
       </div>
     </section>`);
   againRow($('.js-again', outlet), 'itp');
+  askUnpaid($('.js-unpaid', outlet));
 }
 
 function run(outlet, set, query) {
@@ -274,6 +276,7 @@ function report(outlet, id) {
     <p class="small muted">This is the number of correct answers, not an ITP score. ETS turns correct answers into a score from 310 to 677 with its own table. We do not have that table, so we do not guess.</p>
     ${r.weak.length ? weak.length ? html`<section class="section-block"><h2>What to work on first</h2><div class="card list">${weak}</div></section>` : '' : html`<p><strong>Every answer is correct.</strong></p>`}
     <div class="row gap-s wrap">${next ? html`<a class="btn btn-primary" href="#/itp/${next.id}">Next: ${next.title}${next.pro && !isPro() ? ' · Pro' : ''}</a>` : ''}<a class="btn btn-ghost" href="#/itp">All ITP practice</a></div>
+    <div class="js-unpaid"></div>
     ${offer ? html`<div class="card list js-itp2">${listRow({ href: `#/itp/${second.id}`, ic: 'tests', title: 'Practice Test 2', sub: `${total(second)} new questions, ${minutes(second.sections)} min`, value: 'Pro' })}</div>` : ''}
     ${againNote(Object.values(entry.answers).flat().filter((v) => v != null).length > r.sections.reduce((n, s) => n + s.correct, 0))}
     <div class="js-remind-place"></div>
@@ -289,6 +292,7 @@ function report(outlet, id) {
     })}</section>
   </section>`);
   weakSeen(outlet, 'result');
+  askUnpaid($('.js-unpaid', outlet));
   const row = $('.js-itp2', outlet);
   if (row) onSeen(row, () => { if (!sawOffer) track('itp_pro_seen', { set: set.id }); sawOffer = true; }); // once per visit
   const free = todo.find((s) => s.kind);
